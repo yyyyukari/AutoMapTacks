@@ -95,6 +95,10 @@ local function GetPlotTypes(plot, projectedSubjects)
     local resourceIndex = plot and plot:GetResourceType() or -1;
     local resource = resourceIndex and resourceIndex >= 0
         and GameInfo.Resources[resourceIndex] or nil;
+    if resource and (not IsResourceVisible
+        or not IsResourceVisible(Game.GetLocalPlayer(), resource.ResourceType)) then
+        resource = nil;
+    end
     local subject = plot and projectedSubjects
         and projectedSubjects[PlotKey(plot:GetX(), plot:GetY())] or nil;
     if subject then
@@ -396,7 +400,8 @@ end
 
 local function GetSubjectCityID(subject, plot)
     local cityID = subject
-        and (subject.cityID or subject.CityID) or nil;
+        and (subject.cityID or subject.CityID
+            or subject.planningParticipantID or subject.PlanningParticipantID) or nil;
     if cityID ~= nil then return cityID; end
     if plot and Cities and Cities.GetPlotPurchaseCity then
         local ok, city = pcall(Cities.GetPlotPurchaseCity, plot);
@@ -451,8 +456,8 @@ function AMT_WonderPlanner.RelationalRequirementsMet(
                     end
                 end
             end
-            local sameCity = GetSubjectCityID(subject, plot)
-                == wonderItem.cityID;
+            local supportOwner = GetSubjectCityID(subject, plot);
+            local sameCity = supportOwner ~= nil and supportOwner == GetSubjectCityID(wonderItem, nil);
             if sameCity and subjectType == MAP_PIN_TYPE_DISTRICT
                 and DistrictMatches(subjectKey, rules.adjacentDistrict) then
                 foundDistrict = true;
@@ -501,8 +506,8 @@ function AMT_WonderPlanner.GetMissingSupports(
                     end
                 end
             end
-            local sameCity = GetSubjectCityID(subject, plot)
-                == wonderItem.cityID;
+            local supportOwner = GetSubjectCityID(subject, plot);
+            local sameCity = supportOwner ~= nil and supportOwner == GetSubjectCityID(wonderItem, nil);
             if sameCity and subjectType == MAP_PIN_TYPE_DISTRICT
                 and DistrictMatches(subjectKey, rules.adjacentDistrict) then
                 foundDistrict = true;
@@ -517,8 +522,30 @@ function AMT_WonderPlanner.GetMissingSupports(
         foundImprovement and nil or rules.adjacentImprovement;
 end
 
+function AMT_WonderPlanner.PlanningOwnersValid(items, fixedSubjects)
+    local hasFuture = false;
+    for _, item in ipairs(items or {}) do
+        if item.futureSiteID then hasFuture = true; break; end
+    end
+    if not hasFuture then
+        for _, subject in ipairs(fixedSubjects or {}) do
+            if type(subject.PlanningParticipantID) == "string"
+                and string.match(subject.PlanningParticipantID, "^SITE:") then hasFuture = true; break; end
+        end
+    end
+    if hasFuture then
+        for _, item in ipairs(items or {}) do
+            if item.subjectType == MAP_PIN_TYPE_WONDER
+                and not AMT_WonderPlanner.RelationalRequirementsMet(item, items, fixedSubjects) then
+                return false, item;
+            end
+        end
+    end
+    return true;
+end
+
 local function EffectAppliesToCity(effect, wonderItem, cityID)
-    if effect.cityScoped then return cityID == wonderItem.cityID; end
+    if effect.cityScoped then return cityID ~= nil and cityID == GetSubjectCityID(wonderItem, nil); end
     return true;
 end
 
@@ -624,7 +651,7 @@ local function ScoreAdjacencyEffect(
 end
 
 function AMT_WonderPlanner.ScoreSelectedSpatialEffects(
-    playerID, items, fixedSubjects, weights, getCityPlots
+    playerID, items, fixedSubjects, weights, getCityPlots, planningCities
 )
     local player = Players[playerID];
     if not player then return 0; end
@@ -633,7 +660,8 @@ function AMT_WonderPlanner.ScoreSelectedSpatialEffects(
     for _, wonderItem in ipairs(items or {}) do
         if wonderItem.subjectType == MAP_PIN_TYPE_WONDER
             and wonderItem.subjectKey ~= "DISTRICT_WONDER" then
-            local wonderCity = player:GetCities():FindID(wonderItem.cityID);
+            local wonderCity = planningCities and planningCities[GetSubjectCityID(wonderItem, nil)]
+                or (wonderItem.cityID ~= nil and player:GetCities():FindID(wonderItem.cityID) or nil);
             if wonderCity then
                 for _, effect in ipairs(
                     AMT_WonderPlanner.GetSpatialEffects(wonderItem.subjectKey)
@@ -659,8 +687,8 @@ function AMT_WonderPlanner.ScoreSelectedSpatialEffects(
                                     or subject.Type == MAP_PIN_TYPE_WONDER
                                 );
                                 if not occupied then
-                                    local workFactor = plot:GetWorkerCount() > 0
-                                        and 1 or 0.35;
+                                    local workFactor = not wonderItem.futureSiteID
+                                        and plot:GetWorkerCount() > 0 and 1 or 0.35;
                                     for yieldType, amount in pairs(effectYields) do
                                         total = total + amount
                                             * (weights[yieldType] or 1)
@@ -675,9 +703,10 @@ function AMT_WonderPlanner.ScoreSelectedSpatialEffects(
                         local yieldRow = yieldType
                             and GameInfo.Yields[yieldType] or nil;
                         if yieldRow then
-                            local currentYield = wonderCity:GetYield(
-                                yieldRow.Index
-                            );
+                            -- An unfounded city has no existing native yield baseline.
+                            local nativeCity = wonderCity.isPlanningCity and wonderCity.nativeCity or wonderCity;
+                            local currentYield = wonderCity.isPlanningCity and not wonderCity.nativeCity and 0
+                                or nativeCity:GetYield(yieldRow.Index);
                             total = total + (tonumber(currentYield) or 0)
                                 * (tonumber(effect.arguments.Amount) or 0)
                                 / 100

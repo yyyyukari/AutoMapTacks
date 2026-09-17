@@ -1,11 +1,11 @@
 # 自动地图钉规划 / Auto Map Tacks Planner
 
-这是一个《文明 VI》地图钉规划辅助模组。r40 在同一入口提供“单城规划”与“四城联动（测试）”。点击“自动地图钉”按钮或按 `Shift+P`，可以规划区域、改良设施和奇观，并在真正写入地图钉之前查看完整报告。
+这是一个《文明 VI》地图钉规划辅助模组。r49 在同一入口提供单城规划与最多四座真实／未来城市的联合规划。点击“自动地图钉”按钮或按 `Shift+P`，可以规划区域、改良设施和奇观，并在真正写入地图钉之前查看完整报告。
 
 ## 下载与安装（Steam / Epic）
 
 - Steam 玩家可通过 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3771382002) 订阅。
-- Epic 和其他需要手动安装的玩家，请在 [GitHub Releases](../../releases/latest) 下载 `AutoMapTacks-v1.0.0-r40.zip` 和对应 SHA-256 文件。
+- Epic 和其他需要手动安装的玩家，请在 [GitHub Releases](../../releases/latest) 下载 `AutoMapTacks-v1.0.0-r49.zip` 和对应 SHA-256 文件。
 - 本模组必须与 [Detailed Map Tacks](https://github.com/hanweizhang/Civ6DetailedMapTacks) 一同安装并启用。
 
 Windows 手动安装：

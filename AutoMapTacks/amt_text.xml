@@ -1,10 +1,33 @@
 <?xml version='1.0' encoding='utf-8'?>
 <GameData>
     <EnglishText>
+        <Row Tag="LOC_AMT_MC_SINGLE_CONFIRM_NOTICE"><Text>Placement not completed ({1_Status}). Hover for details.</Text></Row>
+        <Row Tag="LOC_AMT_MC_NO_PLACEABLE_ITEMS"><Text>No items could be included in this plan. No map pins were changed; see the unplaced items below.</Text></Row>
+        <Row Tag="LOC_AMT_MC_OMITTED_NO_CANDIDATES"><Text>No candidates passed the current placement checks</Text></Row>
+        <Row Tag="LOC_AMT_MC_OMITTED_NOT_SELECTED"><Text>Not chosen for this layout; no more specific cause was established</Text></Row>
+        <Row Tag="LOC_AMT_MC_LOCK_REPAIR_SAVED"><Text>Automatically released {1_Count} lock(s) whose targets are no longer available.</Text></Row>
+        <Row Tag="LOC_AMT_MC_LOCK_REPAIR_RETRY"><Text>Unavailable-target locks were released for this session, but saving failed. Planning can continue; reopening will retry the repair.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_SOLVE_UNSUPPORTED"><Text>Cannot solve: an explicitly selected future site is unsupported. No real-city fallback or partial plan will run.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_TITLE"><Text>Future Sites (Review Only)</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_NOTICE"><Text>uses the real city selected in the parent four-city page. Select an existing city-center pin to review site inputs only. Sites are NOT solve participants. Only Save writes site settings; no pins or parent settings change.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_UNAVAILABLE"><Text>Future review unavailable. The four-city planner remains available.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_SELECT_PIN"><Text>Select one existing city-center pin</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_REAL_POP"><Text>current population</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_NAME"><Text>Site name (not pin)</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_POPULATION"><Text>Expected population</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_SLOTS"><Text>Input slots</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_DRAFT"><Text>Form changed. Review again; nothing has been saved by editing. Counts are inputs, not legal capacity.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_INVALID"><Text>Review refused/invalid. Return to the four-city page, check the selected real city, reopen and select the pin again. No automatic reset or rebind.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_REVIEWED"><Text>Inputs reviewed only. No layout, legality, or performance guarantee. Review does not save settings.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_SAVED"><Text>Site settings saved and read back successfully. No map pins were changed.</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_REVIEW"><Text>Review inputs</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_REVALIDATE"><Text>Revalidate inputs</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_SAVE"><Text>Save site settings only</Text></Row>
+        <Row Tag="LOC_AMT_MC_FUTURE_CLOSE"><Text>Back to four-city / discard input</Text></Row>
 
         <Row Tag="LOC_AMT_MC_MODE_TITLE"><Text>Choose Planning Mode</Text></Row>
         <Row Tag="LOC_AMT_MC_MODE_SINGLE"><Text>Single-City Planning</Text></Row>
-        <Row Tag="LOC_AMT_MC_MODE_MULTI"><Text>Four-City Planning (Test)</Text></Row>
+        <Row Tag="LOC_AMT_MC_MODE_MULTI"><Text>Four-City Planning </Text></Row>
         <Row Tag="LOC_AMT_MC_MODE_UNAVAILABLE"><Text>Multi-city modules unavailable. Single-city planning is still available.</Text></Row>
         <Row Tag="LOC_AMT_MC_MODE_BACK"><Text>Back</Text></Row>
         <Row Tag="LOC_AMT_MC_CURRENT_CITY"><Text>Planning city</Text></Row>
@@ -25,9 +48,9 @@
         <Row Tag="LOC_AMT_MC_CLOSE"><Text>Close</Text></Row>
         <Row Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS"><Text>Auto-select</Text></Row>
         <Row Tag="LOC_AMT_MC_UNDO_AUTO_SELECT"><Text>Undo auto</Text></Row>
-        <Row Tag="LOC_AMT_MC_SAVE_LIMIT"><Text>Four real cities already have saved settings. Clear one before saving another.</Text></Row>
+        <Row Tag="LOC_AMT_MC_SAVE_LIMIT"><Text>Four real cities are selected. Unselect one before selecting another; templates and pins are retained.</Text></Row>
         <Row Tag="LOC_AMT_MC_SAVE_OK"><Text>Settings saved as revision r{1_Revision}.</Text></Row>
-        <Row Tag="LOC_AMT_MC_CLEAR_OK"><Text>Current city's saved settings were cleared. No map pins were changed.</Text></Row>
+        <Row Tag="LOC_AMT_MC_CLEAR_OK"><Text>Current settings cleared; city remains selected. No map pins changed.</Text></Row>
         <Row Tag="LOC_AMT_MC_AUTO_SELECT_RESULT"><Text>Checked {1_Resources} revealed bonus/strategic resource types and added {2_Improvements} improvement types to this draft.</Text></Row>
         <Row Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE"><Text>Restored the improvement selection from before auto-select.</Text></Row>
         <Row Tag="LOC_AMT_MC_QUICK_SETUP_LABEL"><Text>Quick setup</Text></Row>
@@ -58,7 +81,7 @@
         <Row Tag="LOC_AMT_MC_SCOPE_REASON_REVIEW"><Text>settings need review</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_REASON_UNSET"><Text>no saved settings</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_REASON_UNSELECTED"><Text>saved, but not selected for this run</Text></Row>
-        <Row Tag="LOC_AMT_MC_SCOPE_EMPTY"><Text>Save settings for at least one city before solving.</Text></Row>
+        <Row Tag="LOC_AMT_MC_SCOPE_EMPTY"><Text>Select 1–4 real cities and save their valid settings before solving.</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_BACK"><Text>Back to settings</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_CONFIRM"><Text>Start solving</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_STALE"><Text>Saved settings changed after this page opened. Return and confirm the scope again.</Text></Row>
@@ -78,7 +101,7 @@
         <Row Tag="LOC_AMT_MC_REPORT_NONE"><Text>none</Text></Row>
         <Row Tag="LOC_AMT_MC_REPORT_CLEAR"><Text>Dry-run cleanup differences by city</Text></Row>
         <Row Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT"><Text>{1_Count} map pins would be included in cleanup.</Text></Row>
-        <Row Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT"><Text>No map pins were placed or removed. Joint solving is preview-only in this test package.</Text></Row>
+        <Row Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT"><Text>No map pins were placed or removed.</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_SOLVING_TITLE"><Text>Joint solve (M6)</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_SOLVING_NOTICE"><Text>Computing the full joint plan (districts, coverage, wonders, improvements). Nothing will be placed.</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_PREVIEW_TITLE"><Text>Joint plan preview (M6 full scope)</Text></Row>
@@ -110,7 +133,7 @@
         <Row Tag="LOC_AMT_MC_M3_REPORT_PER_CITY"><Text>Per-city plan</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_REPORT_PLANNED"><Text>planned: {1_Names}</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_REPORT_SLOTS"><Text>slot fulfillment: {1_Fulfilled}/{2_Slots}</Text></Row>
-        <Row Tag="LOC_AMT_MC_M3_REPORT_UNPLACED"><Text>unplaced (required): {1_Names}</Text></Row>
+        <Row Tag="LOC_AMT_MC_M3_REPORT_UNPLACED"><Text>not included: {1_Names}</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_REPORT_CROSS"><Text>cross-city adjacency: {1_Count} adjacent pairs</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_REPORT_SKIPPED"><Text>Skipped items</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_REPORT_DISTRICT_ONLY"><Text>M6 full preview scope: districts, coverage, wonders with same-city support, per-city improvement budgets, and player-unique districts.</Text></Row>
@@ -211,7 +234,7 @@
         <Row Tag="LOC_AMT_MC_UNIQUE_DEFERRED_ROW"><Text>{1_District} (deferred)</Text></Row>
         <Row Tag="LOC_AMT_MC_UNIQUE_DEFERRED_TOOLTIP"><Text>This district is past the current specialty slot budget. It stays visible in the order and is placed only when a real slot becomes available.</Text></Row>
         <Row Tag="LOC_AMT_MC_UNSAVED_TITLE"><Text>Unsaved city settings</Text></Row>
-        <Row Tag="LOC_AMT_MC_UNSAVED_BODY"><Text>One or more cities have draft changes, or the shared player-unique district settings have draft changes. Save all valid drafts, discard draft changes, or cancel closing.</Text></Row>
+        <Row Tag="LOC_AMT_MC_UNSAVED_BODY"><Text>One or more cities have draft changes, or the shared player-unique district settings have draft changes. Save selected drafts, explicitly discard all drafts (including unselected cities), or cancel closing. Unselected drafts must be reselected to save.</Text></Row>
         <Row Tag="LOC_AMT_MC_UNSAVED_SAVE"><Text>Save and close</Text></Row>
         <Row Tag="LOC_AMT_MC_UNSAVED_DISCARD"><Text>Discard drafts</Text></Row>
         <Row Tag="LOC_AMT_MC_UNSAVED_CANCEL"><Text>Cancel closing</Text></Row>
@@ -573,7 +596,7 @@
         <Row Tag="LOC_AMT_MC_UI_CANCEL"><Text>Cancel</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_COMPARE_TITLE"><Text>Compare plans</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_COMPARE_HINT"><Text>Select a plan to compare on the map. Hover Apply for per-city changes.</Text></Row>
-        <Row Tag="LOC_AMT_MC_UI_ISSUES_TITLE"><Text>Issues and omissions</Text></Row>
+        <Row Tag="LOC_AMT_MC_UI_ISSUES_TITLE"><Text>Unplaced items and notes</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_NO_ISSUES"><Text>No issues need your attention.</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_ISSUE_UNPLACED"><Text>{1_City}'s {2_Subject} was not placed: {3_Reason}.</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_BACK_SETTINGS"><Text>Settings</Text></Row>
@@ -597,19 +620,48 @@
         <Row Tag="LOC_AMT_MC_UI_YIELDS_UNAVAILABLE"><Text>Preview yields unavailable (not zero)</Text></Row>
         <Row Tag="LOC_AMT_MC_M7_UNDO_BLOCKED"><Text>Undo was not applied: a target pin changed or a restoration plot is occupied. Your pins and undo record were kept. Resolve the conflict before retrying.</Text></Row>
         <Row Tag="LOC_AMT_MC_M7_UNDO_FAILED"><Text>Undo failed; the state before undo was restored. Your original undo record is still available to retry.</Text></Row>
-    <Row Tag="LOC_AMT_R40_MOD_NAME"><Text>Auto Map Tacks Planner [r40]</Text></Row>
-        <Row Tag="LOC_AMT_R40_MOD_TEASER"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Row>
-        <Row Tag="LOC_AMT_R40_MOD_DESCRIPTION"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Row>
+    <Row Tag="LOC_AMT_R49_MOD_NAME"><Text>Auto Map Tacks Planner [r49]</Text></Row>
+        <Row Tag="LOC_AMT_R49_MOD_TEASER"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Row>
+        <Row Tag="LOC_AMT_R49_MOD_DESCRIPTION"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Row>
         </EnglishText>
     <LocalizedText>
+        <Replace Tag="LOC_AMT_MC_SINGLE_CONFIRM_NOTICE" Language="zh_Hans_CN"><Text>未完成放置（{1_Status}）；悬停查看详情。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SINGLE_CONFIRM_NOTICE" Language="zh_Hant_HK"><Text>未完成放置（{1_Status}）；懸停查看詳情。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_NO_PLACEABLE_ITEMS" Language="zh_Hans_CN"><Text>本次没有可放置项目，地图钉未改变；未安排项目及原因见下方。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_OMITTED_NO_CANDIDATES" Language="zh_Hans_CN"><Text>没有通过当前放置检查的候选地块</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_OMITTED_NOT_SELECTED" Language="zh_Hans_CN"><Text>未纳入当前方案，尚无更具体的判定原因</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_NO_PLACEABLE_ITEMS" Language="zh_Hant_HK"><Text>本次沒有可放置項目，地圖釘未改變；未安排項目及原因見下方。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_OMITTED_NO_CANDIDATES" Language="zh_Hant_HK"><Text>沒有通過目前放置檢查的候選地塊</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_OMITTED_NOT_SELECTED" Language="zh_Hant_HK"><Text>未納入目前方案，尚無更具體的判定原因</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_LOCK_REPAIR_SAVED" Language="zh_Hans_CN"><Text>已自动解除 {1_Count} 项目标失效的锁定。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_LOCK_REPAIR_RETRY" Language="zh_Hans_CN"><Text>本次已解除失效锁定，但自动保存失败；当前可继续规划，下次打开会重试修复。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_LOCK_REPAIR_SAVED" Language="zh_Hant_HK"><Text>已自動解除 {1_Count} 項目標失效的鎖定。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_LOCK_REPAIR_RETRY" Language="zh_Hant_HK"><Text>本次已解除失效鎖定，但自動儲存失敗；目前可繼續規劃，下次開啟會重試修復。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SOLVE_UNSUPPORTED" Language="zh_Hans_CN"><Text>拒绝求解：显式参与的未来站点尚不受支持；不会忽略该请求或退回仅真实城市求解。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_TITLE" Language="zh_Hans_CN"><Text>未来站点（仅审查）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_NOTICE" Language="zh_Hans_CN"><Text>沿用父四城页当前选中的真实城市。请选择已有市中心钉，仅审查站点输入；站点不参与求解。仅“保存”写站点设置，不改钉、不保存父页草稿。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_UNAVAILABLE" Language="zh_Hans_CN"><Text>未来输入审查不可用；原四城规划仍可使用。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SELECT_PIN" Language="zh_Hans_CN"><Text>选择一个已有市中心钉（每次必选）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REAL_POP" Language="zh_Hans_CN"><Text>当前人口</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_NAME" Language="zh_Hans_CN"><Text>站点名（不改钉名）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_POPULATION" Language="zh_Hans_CN"><Text>预计人口</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SLOTS" Language="zh_Hans_CN"><Text>输入槽位</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_DRAFT" Language="zh_Hans_CN"><Text>表单已改动，请重新审查；编辑不自动保存。人口／槽位只是输入，不代表合法容量。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_INVALID" Language="zh_Hans_CN"><Text>审查拒绝或已失效。请返回四城页确认当前真城，重新打开并选择钉；不自动清空或重绑。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVIEWED" Language="zh_Hans_CN"><Text>仅完成输入审查，不代表布局、合法性或性能通过；审查不保存设置。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SAVED" Language="zh_Hans_CN"><Text>站点设置已保存并读回核对，未改动地图钉。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVIEW" Language="zh_Hans_CN"><Text>审查输入</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVALIDATE" Language="zh_Hans_CN"><Text>重新验证输入</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SAVE" Language="zh_Hans_CN"><Text>仅保存站点设置</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_CLOSE" Language="zh_Hans_CN"><Text>返回四城／放弃未保存输入</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_TITLE" Language="zh_Hans_CN"><Text>选择规划模式</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_SINGLE" Language="zh_Hans_CN"><Text>单城规划</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_MODE_MULTI" Language="zh_Hans_CN"><Text>四城联动（测试）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_MODE_MULTI" Language="zh_Hans_CN"><Text>四城联动</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_UNAVAILABLE" Language="zh_Hans_CN"><Text>多城模块暂不可用，仍可使用单城规划。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_BACK" Language="zh_Hans_CN"><Text>返回</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_TITLE" Language="zh_Hant_HK"><Text>選擇規劃模式</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_SINGLE" Language="zh_Hant_HK"><Text>單城規劃</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_MODE_MULTI" Language="zh_Hant_HK"><Text>四城聯動（測試）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_MODE_MULTI" Language="zh_Hant_HK"><Text>四城聯動</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_UNAVAILABLE" Language="zh_Hant_HK"><Text>多城模組暫不可用，仍可使用單城規劃。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_MODE_BACK" Language="zh_Hant_HK"><Text>返回</Text></Replace>
         <Replace Tag="LOC_AMT_OPTIONS_HOTKEY_CATEGORY" Language="zh_Hans_CN">
@@ -619,7 +671,7 @@
             <Text>打开自动规划界面</Text>
         </Replace>
         <Replace Tag="LOC_AMT_ENTRY_BUTTON" Language="zh_Hans_CN"><Text>自动地图钉</Text></Replace>
-        <Replace Tag="LOC_AMT_ENTRY_TOOLTIP" Language="zh_Hans_CN"><Text>选择单城规划或四城联动（测试）；已打开时恢复当前规划。快捷键：Shift+P</Text></Replace>
+        <Replace Tag="LOC_AMT_ENTRY_TOOLTIP" Language="zh_Hans_CN"><Text>选择单城规划或四城联动；已打开时恢复当前规划。快捷键：Shift+P</Text></Replace>
         <Replace Tag="LOC_AMT_RULES_REFRESHED" Language="zh_Hans_CN"><Text>科技或市政已完成：已保留本城选项，并按最新规则刷新。</Text></Replace>
         <Replace Tag="LOC_AMT_POPUP_TITLE" Language="zh_Hans_CN">
             <Text>自动地图钉规划</Text>
@@ -903,10 +955,16 @@
         <Replace Tag="LOC_AMT_PLANNER_FOOTNOTE" Language="zh_Hans_CN"><Text>可预先放置区域、改良、奇观及“删除地貌 / 移除资源 / 种植树林”地图钉来指挥规划；每座城市会分别记住设置。解锁科技或市政后重新预览，即会按最新规则刷新规划。</Text></Replace>
 
 
+        <Replace Tag="LOC_AMT_MC_FUTURE_TITLE" Language="zh_Hant_HK"><Text>未來站點（僅審查）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_NOTICE" Language="zh_Hant_HK"><Text>沿用父四城頁目前選取的真實城市。請選擇已有市中心釘，僅審查站點輸入；站點不參與求解。僅「儲存」寫站點設定，不改釘、不儲存父頁草稿。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_UNAVAILABLE" Language="zh_Hant_HK"><Text>未來輸入審查不可用；原四城規劃仍可使用。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_INVALID" Language="zh_Hant_HK"><Text>審查拒絕或已失效。請返回四城頁確認目前真城，重新開啟並選擇釘；不自動清空或重新綁定。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_CLOSE" Language="zh_Hant_HK"><Text>返回四城／放棄未儲存輸入</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SOLVE_UNSUPPORTED" Language="zh_Hant_HK"><Text>拒絕求解：明確參與的未來站點尚不受支援；不會忽略該請求或退回僅真實城市求解。</Text></Replace>
         <Replace Tag="LOC_AMT_OPTIONS_HOTKEY_CATEGORY" Language="zh_Hant_HK"><Text>自動地圖釘</Text></Replace>
         <Replace Tag="LOC_AMT_OPTIONS_HOTKEY_AUTO_PLAN" Language="zh_Hant_HK"><Text>打開自動規劃界面</Text></Replace>
         <Replace Tag="LOC_AMT_ENTRY_BUTTON" Language="zh_Hant_HK"><Text>自動地圖釘</Text></Replace>
-        <Replace Tag="LOC_AMT_ENTRY_TOOLTIP" Language="zh_Hant_HK"><Text>選擇單城規劃或四城聯動（測試）；已開啟時恢復目前規劃。快捷鍵：Shift+P</Text></Replace>
+        <Replace Tag="LOC_AMT_ENTRY_TOOLTIP" Language="zh_Hant_HK"><Text>選擇單城規劃或四城聯動；已開啟時恢復目前規劃。快捷鍵：Shift+P</Text></Replace>
         <Replace Tag="LOC_AMT_RULES_REFRESHED" Language="zh_Hant_HK"><Text>科技或市政已完成：已保留本城選項，并按最新規則刷新。</Text></Replace>
         <Replace Tag="LOC_AMT_POPUP_TITLE" Language="zh_Hant_HK"><Text>自動地圖釘規劃</Text></Replace>
         <Replace Tag="LOC_AMT_TARGET_CITY_LABEL" Language="zh_Hant_HK"><Text>目標城市：</Text></Replace>
@@ -1166,9 +1224,9 @@
         <Replace Tag="LOC_AMT_MC_CLOSE" Language="zh_Hans_CN"><Text>关闭</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hans_CN"><Text>自动勾选</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNDO_AUTO_SELECT" Language="zh_Hans_CN"><Text>撤销自动</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hans_CN"><Text>已经有四座真实城市保存了设置。请先清除其中一座，再保存当前城市。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hans_CN"><Text>本轮已选择四座真实城市。请先取消勾选一座再选择其他城市；保存设置与地图钉保留。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_OK" Language="zh_Hans_CN"><Text>设置已保存为修订 r{1_Revision}。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hans_CN"><Text>已清除当前城市的保存设置；没有改动任何地图钉。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hans_CN"><Text>已清除当前设置；仍保留本轮参与资格，未改动地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hans_CN"><Text>依据 {1_Resources} 种已揭示加成/战略资源，为当前草稿新增 {2_Improvements} 种改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE" Language="zh_Hans_CN"><Text>已恢复自动勾选前的改良选择。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_LABEL" Language="zh_Hans_CN"><Text>快速设置</Text></Replace>
@@ -1199,7 +1257,7 @@
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_REVIEW" Language="zh_Hans_CN"><Text>设置需要复核</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_UNSET" Language="zh_Hans_CN"><Text>尚未保存设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_UNSELECTED" Language="zh_Hans_CN"><Text>已有设置，但本轮未选择</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_EMPTY" Language="zh_Hans_CN"><Text>请先为至少一座城市保存设置。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_EMPTY" Language="zh_Hans_CN"><Text>请先勾选1–4座真实城市并保存有效设置。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_BACK" Language="zh_Hans_CN"><Text>返回设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_CONFIRM" Language="zh_Hans_CN"><Text>开始求解</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_STALE" Language="zh_Hans_CN"><Text>打开本页后保存设置已变化。请返回并重新确认范围。</Text></Replace>
@@ -1219,7 +1277,7 @@
         <Replace Tag="LOC_AMT_MC_REPORT_NONE" Language="zh_Hans_CN"><Text>无</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR" Language="zh_Hans_CN"><Text>逐城清理差异（干运行）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT" Language="zh_Hans_CN"><Text>预计有 {1_Count} 个地图钉进入清理范围。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hans_CN"><Text>没有放置或删除地图钉。本测试包中联合求解仅生成预览。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hans_CN"><Text>没有放置或删除地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hans_CN"><Text>联合求解（M6）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_NOTICE" Language="zh_Hans_CN"><Text>正在计算完整联合规划（区域、覆盖、奇观、改良），分帧进行，不会放置任何地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_TITLE" Language="zh_Hans_CN"><Text>联合规划预览（M6 完整范围）</Text></Replace>
@@ -1251,7 +1309,7 @@
         <Replace Tag="LOC_AMT_MC_M3_REPORT_PER_CITY" Language="zh_Hans_CN"><Text>逐城方案</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_PLANNED" Language="zh_Hans_CN"><Text>规划项目：{1_Names}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_SLOTS" Language="zh_Hans_CN"><Text>槽位满足：{1_Fulfilled}/{2_Slots}</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_M3_REPORT_UNPLACED" Language="zh_Hans_CN"><Text>未放置（必需）：{1_Names}</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_M3_REPORT_UNPLACED" Language="zh_Hans_CN"><Text>未安排：{1_Names}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_CROSS" Language="zh_Hans_CN"><Text>跨城相邻收益：{1_Count} 组相邻区域</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_SKIPPED" Language="zh_Hans_CN"><Text>跳过项目</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_DISTRICT_ONLY" Language="zh_Hans_CN"><Text>M6 完整预览范围：区域、覆盖、同城支撑奇观、逐城预算改良与玩家唯一区域。</Text></Replace>
@@ -1344,7 +1402,7 @@
         <Replace Tag="LOC_AMT_MC_UNIQUE_DEFERRED_MARK" Language="zh_Hans_CN"><Text>·</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNIQUE_DEFERRED_ROW" Language="zh_Hans_CN"><Text>{1_District}（推迟）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNIQUE_DEFERRED_TOOLTIP" Language="zh_Hans_CN"><Text>该项目已超出当前专业区域槽位预算。它仍保留在顺序中，并在有真实槽位时进入放置。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UNSAVED_BODY" Language="zh_Hans_CN"><Text>一座或多座城市存在草稿修改，或共享的玩家唯一区域设置存在草稿修改。请保存全部有效草稿、放弃草稿，或取消关闭。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UNSAVED_BODY" Language="zh_Hans_CN"><Text>一座或多座城市存在草稿修改，或共享的玩家唯一区域设置存在草稿修改。保存仅处理已选城市；未选草稿须重新勾选保存。也可明确放弃所有草稿（含未选城市），或取消关闭。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_NO_PLACEMENT" Language="zh_Hans_CN"><Text>本次为预览：没有放置或删除任何地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_BUDGET_EXCEEDED" Language="zh_Hans_CN"><Text>评估预算已用完，未生成完整方案。请减少所选项目后重试。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_NO_PLAN" Language="zh_Hans_CN"><Text>所选项目没有找到合法布局。</Text></Replace>
@@ -1394,7 +1452,7 @@
         <Replace Tag="LOC_AMT_MC_REPORT_NO_RECOMMENDATIONS" Language="zh_Hant_HK"><Text>此修訂未使用自動勾選。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_NONE" Language="zh_Hant_HK"><Text>無</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT" Language="zh_Hant_HK"><Text>預計有 {1_Count} 個地圖釘進入清理範圍。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hant_HK"><Text>沒有放置或刪除地圖釘。本測試包中聯合求解僅生成預覽。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hant_HK"><Text>沒有放置或刪除地圖釘。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hant_HK"><Text>聯合求解（M6）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_NOTICE" Language="zh_Hant_HK"><Text>正在計算完整聯合規劃（區域、覆蓋、奇觀、改良），分幀進行，不會放置任何地圖釘。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_TITLE" Language="zh_Hant_HK"><Text>聯合規劃預覽（M6 完整範圍）</Text></Replace>
@@ -1426,7 +1484,7 @@
         <Replace Tag="LOC_AMT_MC_M3_REPORT_PER_CITY" Language="zh_Hant_HK"><Text>逐城方案</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_PLANNED" Language="zh_Hant_HK"><Text>規劃項目：{1_Names}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_SLOTS" Language="zh_Hant_HK"><Text>槽位滿足：{1_Fulfilled}/{2_Slots}</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_M3_REPORT_UNPLACED" Language="zh_Hant_HK"><Text>未放置（必需）：{1_Names}</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_M3_REPORT_UNPLACED" Language="zh_Hant_HK"><Text>未安排：{1_Names}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_CROSS" Language="zh_Hant_HK"><Text>跨城相鄰收益：{1_Count} 組相鄰區域</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_SKIPPED" Language="zh_Hant_HK"><Text>跳過項目</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_REPORT_DISTRICT_ONLY" Language="zh_Hant_HK"><Text>M6 完整預覽範圍：區域、覆蓋、同城支撐奇觀、逐城預算改良與玩家唯一區域。</Text></Replace>
@@ -1527,7 +1585,7 @@
         <Replace Tag="LOC_AMT_MC_M3_SKIP_NO_TILE" Language="zh_Hant_HK"><Text>{2_City} 的 {1_Name} 沒有合法地塊，已跳過。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SKIP_REQUIRED_DROPPED" Language="zh_Hant_HK"><Text>{2_City} 的必需項目 {1_Name} 無法放置，本次預覽在不包含它的前提下繼續。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNSAVED_TITLE" Language="zh_Hant_HK"><Text>存在未儲存設定</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UNSAVED_BODY" Language="zh_Hant_HK"><Text>一座或多座城市存在草稿修改，或共用的玩家唯一區域設定存在草稿修改。請儲存全部有效草稿、放棄草稿，或取消關閉。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UNSAVED_BODY" Language="zh_Hant_HK"><Text>一座或多座城市存在草稿修改，或共用的玩家唯一區域設定存在草稿修改。儲存僅處理已選城市；未選草稿須重新勾選儲存。也可明確放棄所有草稿（含未選城市），或取消關閉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNSAVED_SAVE" Language="zh_Hant_HK"><Text>儲存並關閉</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNSAVED_DISCARD" Language="zh_Hant_HK"><Text>放棄草稿</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNSAVED_CANCEL" Language="zh_Hant_HK"><Text>取消關閉</Text></Replace>
@@ -1541,8 +1599,8 @@
         <Replace Tag="LOC_AMT_MC_UI_QUICK_APPLIED" Language="zh_Hans_CN"><Text>{1_Template} · 已应用到 {2_Count} 城</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCEL" Language="zh_Hans_CN"><Text>撤销快速设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCELLED" Language="zh_Hans_CN"><Text>已撤销快速设置。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_ADVANCED_OPEN" Language="zh_Hans_CN"><Text>高级偏好</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_ADVANCED_TITLE" Language="zh_Hans_CN"><Text>高级偏好</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_ADVANCED_OPEN" Language="zh_Hans_CN"><Text>高级设置</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_ADVANCED_TITLE" Language="zh_Hans_CN"><Text>高级设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_ADVANCED_CLOSE" Language="zh_Hans_CN"><Text>收起</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_HIDE_PANEL" Language="zh_Hans_CN"><Text>隐藏面板</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_HIDE_PANEL_TOOLTIP" Language="zh_Hans_CN"><Text>暂时隐藏设置面板以查看和对照游戏地图；当前草稿不会关闭。</Text></Replace>
@@ -1565,7 +1623,8 @@
         <Replace Tag="LOC_AMT_MC_UI_CANCEL" Language="zh_Hans_CN"><Text>取消</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_COMPARE_TITLE" Language="zh_Hans_CN"><Text>方案比较</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_COMPARE_HINT" Language="zh_Hans_CN"><Text>选方案看地图；悬停“应用”查看逐城增删明细。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_ISSUES_TITLE" Language="zh_Hans_CN"><Text>问题与未完成项</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_ISSUES_TITLE" Language="zh_Hans_CN"><Text>未安排项目与说明</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_ISSUES_TITLE" Language="zh_Hant_HK"><Text>未安排項目與說明</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_NO_ISSUES" Language="zh_Hans_CN"><Text>没有需要注意的问题。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_ISSUE_UNPLACED" Language="zh_Hans_CN"><Text>{1_City}的{2_Subject}未能安排：{3_Reason}。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_BACK_SETTINGS" Language="zh_Hans_CN"><Text>返回设置</Text></Replace>
@@ -1648,41 +1707,52 @@
         <Replace Tag="LOC_AMT_MC_M7_UNDO_FAILED" Language="zh_Hans_CN"><Text>撤销失败，已恢复到撤销前的状态。原撤销记录仍保留，可重试。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M7_UNDO_BLOCKED" Language="zh_Hant_HK"><Text>未執行復原：目標釘已被修改或待恢復位置被佔用。現有地圖釘和原復原記錄均已保留；請解決衝突後重試。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M7_UNDO_FAILED" Language="zh_Hant_HK"><Text>復原失敗，已恢復到復原前的狀態。原復原記錄仍保留，可重試。</Text></Replace>
-    <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="zh_Hans_CN"><Text>自动地图钉规划 [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="zh_Hans_CN"><Text>从同一入口选择单城规划或最多四城联动（测试），支持区域、改良和奇观的预览、确认与撤销。[r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="zh_Hans_CN"><Text>从同一入口选择单城规划或最多四城联动（测试），支持区域、改良和奇观的预览、确认与撤销。[r40]</Text></Replace>
+    <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="zh_Hans_CN"><Text>自动地图钉规划 [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r49]</Text></Replace>
 
 
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="de_DE"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="de_DE"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="de_DE"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="es_ES"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="es_ES"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="es_ES"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="fr_FR"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="fr_FR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="fr_FR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="it_IT"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="it_IT"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="it_IT"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="ja_JP"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="ja_JP"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="ja_JP"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="ko_KR"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="ko_KR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="ko_KR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="pl_PL"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="pl_PL"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="pl_PL"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="pt_BR"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="pt_BR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="pt_BR"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="ru_RU"><Text>Auto Map Tacks Planner [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="ru_RU"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="ru_RU"><Text>Choose single-city planning or linked planning for up to four cities (test) from one entry. Preview, apply and undo district, improvement and wonder plans. [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_NAME" Language="zh_Hant_HK"><Text>自動地圖釘規劃 [r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_TEASER" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃或最多四城聯動（測試），支援區域、改良和奇觀的預覽、確認與復原。[r40]</Text></Replace>
-        <Replace Tag="LOC_AMT_R40_MOD_DESCRIPTION" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃或最多四城聯動（測試），支援區域、改良和奇觀的預覽、確認與復原。[r40]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="de_DE"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="es_ES"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="fr_FR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="it_IT"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ja_JP"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ko_KR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="pl_PL"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="pt_BR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ru_RU"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="zh_Hant_HK"><Text>自動地圖釘規劃 [r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SELECT_PIN" Language="zh_Hant_HK"><Text>選擇一個已有市中心釘（每次必選）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REAL_POP" Language="zh_Hant_HK"><Text>當前人口</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_NAME" Language="zh_Hant_HK"><Text>站點名（不改釘名）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_POPULATION" Language="zh_Hant_HK"><Text>預計人口</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SLOTS" Language="zh_Hant_HK"><Text>輸入槽位</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_DRAFT" Language="zh_Hant_HK"><Text>表單已改動，請重新審查；編輯不自動保存。人口／槽位只是輸入，不代表合法容量。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVIEWED" Language="zh_Hant_HK"><Text>僅完成輸入審查，不代表布局、合法性或性能通過；審查不保存設置。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SAVED" Language="zh_Hant_HK"><Text>站點設置已保存并讀回核對，未改動地圖釘。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVIEW" Language="zh_Hant_HK"><Text>審查輸入</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_REVALIDATE" Language="zh_Hant_HK"><Text>重新驗證輸入</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_FUTURE_SAVE" Language="zh_Hant_HK"><Text>僅保存站點設置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_PREVIOUS_CITY" Language="zh_Hant_HK"><Text>〈</Text></Replace>
         <Replace Tag="LOC_AMT_MC_NEXT_CITY" Language="zh_Hant_HK"><Text>〉</Text></Replace>
         <Replace Tag="LOC_AMT_MC_PREVIOUS_CITY_TOOLTIP" Language="zh_Hant_HK"><Text>上一座規劃城市</Text></Replace>
@@ -1693,9 +1763,9 @@
         <Replace Tag="LOC_AMT_MC_CLOSE" Language="zh_Hant_HK"><Text>關閉</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hant_HK"><Text>自動勾選</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNDO_AUTO_SELECT" Language="zh_Hant_HK"><Text>撤銷自動</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hant_HK"><Text>已經有四座真實城市保存了設置。請先清除其中一座，再保存當前城市。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hant_HK"><Text>本輪已選擇四座真實城市。請先取消勾選一座再選擇其他城市；保存設置與地圖釘保留。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_OK" Language="zh_Hant_HK"><Text>設置已保存為修訂 r{1_Revision}。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hant_HK"><Text>已清除當前城市的保存設置；沒有改動任何地圖釘。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hant_HK"><Text>已清除當前設置；仍保留本輪參與資格，未改動地圖釘。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hant_HK"><Text>依據 {1_Resources} 種已揭示加成/戰略資源，為當前草稿新增 {2_Improvements} 種改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE" Language="zh_Hant_HK"><Text>已恢復自動勾選前的改良選擇。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_PROFILE" Language="zh_Hant_HK"><Text>未來人口 {1_Population} · {2_Slots} 個專業槽位</Text></Replace>
@@ -1703,7 +1773,7 @@
         <Replace Tag="LOC_AMT_MC_SCOPE_NONE" Language="zh_Hant_HK"><Text>無</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_REVIEW" Language="zh_Hant_HK"><Text>設置需要復核</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_UNSET" Language="zh_Hant_HK"><Text>尚未保存設置</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_EMPTY" Language="zh_Hant_HK"><Text>請先為至少一座城市保存設置。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_EMPTY" Language="zh_Hant_HK"><Text>請先勾選1–4座真實城市并保存有效設置。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_STALE" Language="zh_Hant_HK"><Text>打開本頁后保存設置已變化。請返回并重新確認范圍。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SNAPSHOT_FAILED" Language="zh_Hant_HK"><Text>快照生成失敗：{1_Reason}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_SUMMARY" Language="zh_Hant_HK"><Text>城市群摘要</Text></Replace>

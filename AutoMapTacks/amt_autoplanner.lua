@@ -332,6 +332,19 @@ AMT_BundledModules["amt_mc_contract"] = function()
         "policies", "religion", "identity", "ruleEffects",
     };
 
+    function Contract.ValidateFutureAnchor(anchor, playerID, x, y)
+        if type(anchor) ~= "table" then return false; end
+        for _, value in ipairs({ x, y, anchor.pinID }) do
+            if type(value) ~= "number" or value ~= value or value < 0
+                or value == math.huge or value ~= math.floor(value) then return false; end
+        end
+        return x ~= nil and y ~= nil and anchor.pinID ~= nil
+            and anchor.playerID == playerID and anchor.x == x and anchor.y == y
+            and anchor.districtType == "DISTRICT_CITY_CENTER"
+            and anchor.revealed == true and anchor.ownerID == -1
+            and anchor.hasCity == false;
+    end
+
     -- Validates a snapshot against the schema.  Returns true, or false plus a
     -- reason string.
     function Contract.ValidateSnapshot(snapshot)
@@ -349,23 +362,27 @@ AMT_BundledModules["amt_mc_contract"] = function()
         end
         if type(snapshot.orderedParticipantIDs) ~= "table"
             or #snapshot.orderedParticipantIDs < 1
-            or #snapshot.orderedParticipantIDs > 6 then
-            return false, "orderedParticipantIDs must hold 1-6 ids";
+            or #snapshot.orderedParticipantIDs > 4 then
+            return false, "orderedParticipantIDs must hold 1-4 ids";
         end
         if type(snapshot.realCityIDs) ~= "table"
-            or #snapshot.realCityIDs < 1
             or #snapshot.realCityIDs > 4 then
-            return false, "realCityIDs must hold 1-4 city ids";
+            return false, "realCityIDs must hold 0-4 city ids";
         end
         if type(snapshot.futureSiteIDs) ~= "table"
-            or #snapshot.futureSiteIDs > 2 then
-            return false, "futureSiteIDs must hold 0-2 site ids";
+            or #snapshot.futureSiteIDs > 4 then
+            return false, "futureSiteIDs must hold 0-4 site ids";
+        end
+        if #snapshot.realCityIDs + #snapshot.futureSiteIDs ~= #snapshot.orderedParticipantIDs then
+            return false, "identity lists must match the 1-4 selected participants";
         end
         if type(snapshot.participants) ~= "table" then
             return false, "participants is not a table";
         end
         local seenParticipantIDs = {};
         local seenCityIDs = {};
+        local seenSiteIDs = {};
+        local realCount, futureCount = 0, 0;
         for _, participantID in ipairs(snapshot.orderedParticipantIDs) do
             if seenParticipantIDs[participantID] then
                 return false, "duplicate participant id: "
@@ -400,10 +417,23 @@ AMT_BundledModules["amt_mc_contract"] = function()
                         .. tostring(participant.cityID);
                 end
                 seenCityIDs[participant.cityID] = true;
+                realCount = realCount + 1;
             elseif participant.participantKind == "FUTURE_CITY" then
-                if participant.siteID == nil then
-                    return false, "future participant missing siteID";
+                if type(participant.siteID) ~= "string" or participant.siteID == ""
+                    or participant.cityID ~= nil then
+                    return false, "future participant requires siteID and no native cityID";
                 end
+                if seenSiteIDs[participant.siteID] then return false, "duplicate future site"; end
+                if participantID ~= "SITE:" .. tostring(snapshot.playerID) .. ":" .. participant.siteID
+                    or not Contract.ValidateFutureAnchor(participant.anchor, snapshot.playerID,
+                        participant.centerX, participant.centerY) then
+                    return false, "future identity or anchor invalid";
+                end
+                if type(participant.futureFacts) ~= "table" then
+                    return false, "future observation missing";
+                end
+                seenSiteIDs[participant.siteID] = true;
+                futureCount = futureCount + 1;
             else
                 return false, "unknown participant kind";
             end
@@ -417,6 +447,21 @@ AMT_BundledModules["amt_mc_contract"] = function()
                         .. " field is not an array: " .. arrayField;
                 end
             end
+        end
+        if realCount ~= #snapshot.realCityIDs or futureCount ~= #snapshot.futureSiteIDs then
+            return false, "participant identity lists disagree";
+        end
+        for _, id in ipairs(snapshot.realCityIDs) do
+            if not seenCityIDs[id] then return false, "real city list mismatch"; end
+            seenCityIDs[id] = nil;
+        end
+        for _, id in ipairs(snapshot.futureSiteIDs) do
+            if not seenSiteIDs[id] then return false, "future site list mismatch"; end
+            seenSiteIDs[id] = nil;
+        end
+        if type(snapshot.signatures) ~= "table" then return false, "signatures not a table"; end
+        if futureCount > 0 and type(snapshot.signatures.futureState) ~= "string" then
+            return false, "future observation signature missing";
         end
         local clearPolicy = snapshot.clearPolicy;
         if type(clearPolicy) ~= "table"
@@ -432,10 +477,25 @@ AMT_BundledModules["amt_mc_contract"] = function()
                 return false, "uniqueDistrictSaved entry invalid: "
                     .. tostring(subjectKey);
             end
-            if entry.mode == "LOCKED_CITY"
-                and tonumber(entry.lockedCityID) == nil then
-                return false, "uniqueDistrictSaved lock missing cityID: "
-                    .. tostring(subjectKey);
+            if entry.mode == "LOCKED_CITY" then
+                local lockedID = entry.lockedParticipantID;
+                if lockedID ~= nil then
+                    local target = type(lockedID) == "string" and snapshot.participants[lockedID];
+                    if entry.lockedCityID ~= nil or not seenParticipantIDs[lockedID]
+                        or not target or target.participantKind ~= "FUTURE_CITY" then
+                        return false, "uniqueDistrictSaved future lock target invalid: " .. tostring(subjectKey);
+                    end
+                else
+                    local cityID = tonumber(entry.lockedCityID);
+                    local found = false;
+                    for _, participantID in ipairs(snapshot.orderedParticipantIDs) do
+                        local target = snapshot.participants[participantID];
+                        if target.participantKind == "REAL_CITY" and target.cityID == cityID then found = true; end
+                    end
+                    if cityID == nil or not found then
+                        return false, "uniqueDistrictSaved real lock target invalid: " .. tostring(subjectKey);
+                    end
+                end
             end
         end
         for _, field in ipairs(Contract.SIGNATURE_FIELDS) do
@@ -1264,23 +1324,105 @@ AMT_BundledModules["amt_mc_cluster"] = function()
         };
     end
 
-    -- Builds the revised M2 snapshot from independently saved city profiles.
-    -- Profiles are already frozen by the UI scope-confirmation state and must be
-    -- ordered stably.  No profile is inferred, replaced, or template-propagated.
+    local function PlainFutureFacts(value, seen, depth, budget)
+        local kind = type(value);
+        if kind == "number" then return value == value and math.abs(value) ~= math.huge; end
+        if kind ~= "table" then return kind == "string" or kind == "boolean" or kind == "nil"; end
+        if depth > 12 or seen[value] then return false; end
+        seen[value] = true;
+        for key, item in pairs(value) do
+            budget.count = budget.count + 1;
+            if budget.count > 200000 or (type(key) ~= "string" and type(key) ~= "number")
+                or not PlainFutureFacts(key, seen, depth + 1, budget)
+                or not PlainFutureFacts(item, seen, depth + 1, budget) then return false; end
+        end
+        seen[value] = nil;
+        return true;
+    end
+
+    local function CaptureFutureFacts(playerID, profiles)
+        if #profiles == 0 then return {}; end
+        if type(Cluster.CaptureFutureStates) ~= "function" then
+            return nil, "future observation provider unavailable";
+        end
+        local ok, facts = pcall(Cluster.CaptureFutureStates, playerID, CopyPlain(profiles));
+        if not ok or type(facts) ~= "table"
+            or not PlainFutureFacts(facts, {}, 0, { count = 0 }) then
+            return nil, "future observation unavailable or not plain data";
+        end
+        for _, profile in ipairs(profiles) do
+            local current = facts[profile.participantID];
+            if type(current) ~= "table" or type(current.plots) ~= "table"
+                or not Contract.ValidateFutureAnchor(current.anchor, playerID,
+                    profile.centerX, profile.centerY)
+                or Contract.Hash(current.anchor) ~= Contract.Hash(profile.anchor) then
+                return nil, "future anchor changed: " .. tostring(profile.participantID);
+            end
+        end
+        return CopyPlain(facts);
+    end
+
+    local function BuildFutureParticipant(playerID, profile, facts)
+        if profile.cityID ~= nil or profile.playerID ~= playerID
+            or type(profile.siteID) ~= "string" or profile.siteID == ""
+            or profile.participantID ~= "SITE:" .. tostring(playerID) .. ":" .. profile.siteID
+            or not Contract.ValidateFutureAnchor(profile.anchor, playerID,
+                profile.centerX, profile.centerY) then
+            return nil, "future profile identity incomplete or native cityID present";
+        end
+        local intent = CopyPlain(profile.savedIntent or {});
+        local pinned = UniqueTypesExcluding(
+            (profile.cityInput or {}).manualPinnedSpecialtyTypes or {}, {}
+        );
+        local budget = Cluster.NormalizeCityBudget({
+            population = 1, currentAllowed = 0, zonedCount = 0, lockedSpecialty = 0,
+            pinnedSpecialty = #pinned, templateSlots = intent.specialtySlotCount,
+            templatePopulation = intent.futurePopulation, horizon = "LONG_TERM",
+        });
+        local order = Cluster.NormalizeSlotTypes({}, pinned, intent.specialtyOrder or {}, budget.normalizedSlots);
+        local resolved = CopyPlain(profile.resolvedPlan or intent);
+        resolved.futurePopulation = budget.targetPopulation;
+        resolved.specialtySlotCount = budget.normalizedSlots;
+        resolved.normalizedSlotTypes = CopyPlain(order);
+        resolved.currentPopulation = 0;
+        resolved.currentSpecialtyAllowed = 0;
+        return {
+            participantID = profile.participantID, participantKind = "FUTURE_CITY", playerID = playerID,
+            siteID = profile.siteID, name = tostring(profile.name or profile.siteID),
+            centerX = profile.centerX, centerY = profile.centerY, anchor = CopyPlain(profile.anchor),
+            currentPopulation = 0, futurePopulation = budget.targetPopulation,
+            currentSpecialtyAllowed = 0, existingSpecialtySlots = budget.existingSpecialtySlots,
+            normalizedSlots = budget.normalizedSlots, foundedSpecialtyTypes = {},
+            manualPinnedSpecialtyTypes = pinned, savedRevision = tonumber(profile.savedRevision) or 0,
+            savedIntent = intent, resolvedPlan = resolved, normalizedSlotTypes = order,
+            ownedPlotHash = Cluster.HashPlotKeys({}), districtStateHash = Cluster.HashDistrictState({}),
+            futureFacts = CopyPlain(facts),
+        };
+    end
+
+    -- Builds the snapshot from independently saved profiles in fixed slot order.
     function Cluster.BuildSnapshotFromProfiles(
         playerID, profiles, signatureInputs, selectionSource
     )
         if type(profiles) ~= "table"
             or #profiles < Cluster.MIN_CITIES
             or #profiles > Cluster.MAX_CITIES then
-            return nil, "saved profiles must contain 1-4 real cities";
+            return nil, "saved profiles must contain 1-4 participants";
         end
         local player = Players[playerID];
         local cityManager = player and player:GetCities() or nil;
         if not cityManager then return nil, "player cities unavailable"; end
 
+        local futureProfiles = {};
+        for _, profile in ipairs(profiles) do
+            if profile.participantKind == "FUTURE_CITY" then table.insert(futureProfiles, profile); end
+        end
+        local futureFacts, futureError = CaptureFutureFacts(playerID, futureProfiles);
+        if not futureFacts then return nil, futureError; end
         local orderedParticipantIDs = {};
         local realCityIDs = {};
+        local futureSiteIDs = {};
+        local seenSites = {};
         local participants = {};
         local legacyCities = {};
         local seen = {};
@@ -1296,6 +1438,26 @@ AMT_BundledModules["amt_mc_cluster"] = function()
 
         for _, profile in ipairs(profiles) do
             local participantID = profile.participantID;
+            if profile.participantKind == "FUTURE_CITY" then
+                local participant, reason = BuildFutureParticipant(playerID, profile, futureFacts[participantID]);
+                if not participant then return nil, reason; end
+                if seen[participantID] or seenSites[profile.siteID] then
+                    return nil, "duplicate future profile identity";
+                end
+                seen[participantID] = true;
+                seenSites[profile.siteID] = true;
+                participants[participantID] = participant;
+                table.insert(orderedParticipantIDs, participantID);
+                table.insert(futureSiteIDs, participant.siteID);
+                table.insert(clearPolicy.clearParticipantIDs, participantID);
+                clearPolicy.removeByParticipant = clearPolicy.removeByParticipant or {};
+                clearPolicy.removeByParticipant[participantID] = CopyPlain(profile.clearPreview or {});
+                local intentClear = participant.savedIntent.clearPolicy or {};
+                clearPolicy.clearAutoPins = clearPolicy.clearAutoPins or intentClear.clearAutoPins == true;
+                clearPolicy.clearManualPins = clearPolicy.clearManualPins or intentClear.clearManualPins == true;
+                table.insert(settingsParts, { participantID = participantID,
+                    savedRevision = participant.savedRevision, savedIntent = participant.savedIntent });
+            else
             local cityID = tonumber(profile.cityID);
             if type(participantID) ~= "string" or cityID == nil then
                 return nil, "profile identity incomplete";
@@ -1397,6 +1559,7 @@ AMT_BundledModules["amt_mc_cluster"] = function()
                 ownedPlotHash = participant.ownedPlotHash,
                 districtStateHash = participant.districtStateHash,
             };
+            end
         end
 
         local legacySignatures = Cluster.BuildInvalidationSignatures(
@@ -1411,11 +1574,11 @@ AMT_BundledModules["amt_mc_cluster"] = function()
         });
         local snapshot = {
             schemaVersion = Contract.SCHEMA_VERSION,
-            runID = Contract.NewRunID(realCityIDs[1]),
+            runID = Contract.NewRunID(realCityIDs[1] or orderedParticipantIDs[1]),
             playerID = playerID,
             orderedParticipantIDs = orderedParticipantIDs,
             realCityIDs = realCityIDs,
-            futureSiteIDs = {},
+            futureSiteIDs = futureSiteIDs,
             selectionSource = selectionSource
                 or "SAVED_SETTINGS_CONFIRMATION",
             participants = participants,
@@ -1439,10 +1602,11 @@ AMT_BundledModules["amt_mc_cluster"] = function()
                 ruleSchema = Contract.Hash({
                     snapshotSchema = Contract.SCHEMA_VERSION,
                     maxRealCities = Cluster.MAX_CITIES,
-                    maxFutureCities = 2,
+                    maxFutureCities = #futureSiteIDs > 0 and 4 or 2,
                 }),
             },
         };
+        if #futureSiteIDs > 0 then snapshot.signatures.futureState = Contract.Hash(futureFacts); end
         local ok, reason = Contract.ValidateSnapshot(snapshot);
         if not ok then
             return nil, "snapshot validation failed: " .. tostring(reason);
@@ -1456,6 +1620,18 @@ AMT_BundledModules["amt_mc_cluster"] = function()
     function Cluster.SnapshotStillValid(snapshot)
         if snapshot and snapshot.schemaVersion == Contract.SCHEMA_VERSION
             and snapshot.orderedParticipantIDs then
+            if #(snapshot.futureSiteIDs or {}) > 0 then
+                local profiles = {};
+                for _, id in ipairs(snapshot.orderedParticipantIDs) do
+                    local participant = snapshot.participants[id];
+                    if participant.participantKind == "FUTURE_CITY" then table.insert(profiles, participant); end
+                end
+                local facts = CaptureFutureFacts(snapshot.playerID, profiles);
+                if not facts or Contract.Hash(facts) ~= snapshot.signatures.futureState then
+
+                    return false;
+                end
+            end
             local liveCities = Cluster.CaptureLiveCityStates(
                 snapshot.playerID, snapshot.realCityIDs
             );
@@ -1583,7 +1759,8 @@ AMT_BundledModules["amt_mc_ui"] = function()
             -- Runtime-only solve selection.  Persisted settings are reusable
             -- templates, not an instruction to re-plan that city forever.
             includedParticipantIDs = {},
-            activeIndex = 1,
+            activeIndex = 0,
+            selectionRevision = 0,
         };
         local ordered = {};
         for _, source in ipairs(participants or {}) do
@@ -1634,11 +1811,93 @@ AMT_BundledModules["amt_mc_ui"] = function()
                 draftTouched = false,
             };
         end
+        session.unavailableProfiles = {};
+        for id, profile in pairs(storedProfiles or {}) do
+            if not session.profiles[id] then session.unavailableProfiles[id] = Copy(profile); end
+        end
         return session;
     end
 
+    function UIState.EnableSlots(session, fillSmallRoster)
+        if session.slotParticipantIDs then return true; end
+        if session.selectionBusy then return false, "selection busy"; end
+        local selected = UIState.SelectedIDs(session);
+        session.slotParticipantIDs = { false, false, false, false };
+        session.includedParticipantIDs = {};
+        session.activeIndex = 1;
+        if #selected == 0 and fillSmallRoster
+            and #session.orderedParticipantIDs <= 4 then
+            selected = session.orderedParticipantIDs;
+        end
+        for index, id in ipairs(selected) do
+            if index <= 4 then
+                session.slotParticipantIDs[index] = id;
+                session.includedParticipantIDs[id] = true;
+            end
+        end
+        session.selectionRevision = (session.selectionRevision or 0) + 1;
+        return true;
+    end
+
+    function UIState.AssignSlot(session, index, participantID)
+        if session.selectionBusy then return false, "selection busy"; end
+        if not session.slotParticipantIDs or type(index) ~= "number"
+            or index ~= math.floor(index) or index < 1 or index > 4 then
+            return false, "invalid slot";
+        end
+        if participantID ~= nil and participantID ~= false then
+            local participant = session.participants[participantID];
+            if not participant or (participant.participantKind ~= "REAL_CITY"
+                and participant.participantKind ~= "FUTURE_CITY") then
+                return false, "unknown participant";
+            end
+            for slot, id in ipairs(session.slotParticipantIDs) do
+                if slot ~= index and id == participantID then
+                    return false, "duplicate participant";
+                end
+            end
+        end
+        local old = session.slotParticipantIDs[index];
+        local nextID = participantID or false;
+        if old == nextID then return true; end
+        if old then session.includedParticipantIDs[old] = nil; end
+        session.slotParticipantIDs[index] = nextID;
+        if nextID then session.includedParticipantIDs[nextID] = true; end
+        session.selectionRevision = (session.selectionRevision or 0) + 1;
+        return true;
+    end
+
+    function UIState.SelectSlot(session, index)
+        if session.selectionBusy or not session.slotParticipantIDs
+            or type(index) ~= "number" or index ~= math.floor(index)
+            or index < 1 or index > 4 then return false; end
+        session.activeIndex = index;
+        return true;
+    end
+
+    function UIState.CountIncludedParticipants(session)
+        return #UIState.SelectedIDs(session);
+    end
+
+    function UIState.SelectedIDs(session)
+        local result = {};
+        if session.slotParticipantIDs then
+            for _, id in ipairs(session.slotParticipantIDs) do
+                if id then table.insert(result, id); end
+            end
+            return result;
+        end
+        for _, id in ipairs(session.orderedParticipantIDs or {}) do
+            if session.includedParticipantIDs[id] == true
+                and session.participants[id].participantKind == "REAL_CITY" then
+                table.insert(result, id);
+            end
+        end
+        return result;
+    end
+
     function UIState.SetActiveByID(session, participantID)
-        for index, value in ipairs(session.orderedParticipantIDs or {}) do
+        for index, value in ipairs(session.slotParticipantIDs or UIState.SelectedIDs(session)) do
             if value == participantID then
                 session.activeIndex = index;
                 return true;
@@ -1648,15 +1907,73 @@ AMT_BundledModules["amt_mc_ui"] = function()
     end
 
     function UIState.GetActiveID(session)
-        return session.orderedParticipantIDs
-            and session.orderedParticipantIDs[session.activeIndex] or nil;
+        if session.slotParticipantIDs then
+            return session.slotParticipantIDs[session.activeIndex] or nil;
+        end
+        return UIState.SelectedIDs(session)[session.activeIndex];
     end
 
     function UIState.Cycle(session, delta)
-        local count = #(session.orderedParticipantIDs or {});
+        if session.slotParticipantIDs then
+            local index = session.activeIndex or 1;
+            local step = delta < 0 and -1 or 1;
+            for _ = 1, 4 do
+                index = ((index - 1 + step) % 4) + 1;
+                if session.slotParticipantIDs[index] then
+                    session.activeIndex = index;
+                    return session.slotParticipantIDs[index];
+                end
+            end
+            return nil;
+        end
+        local count = #UIState.SelectedIDs(session);
         if count == 0 then return nil; end
         session.activeIndex = ((session.activeIndex - 1 + delta) % count) + 1;
         return UIState.GetActiveID(session);
+    end
+
+    function UIState.SetIncluded(session, participantID, included)
+        if session.selectionBusy then return false, "selection busy"; end
+        if session.slotParticipantIDs then
+            for slot, id in ipairs(session.slotParticipantIDs) do
+                if id == participantID then
+                    if included then return true; end
+                    local ok, reason = UIState.AssignSlot(session, slot, nil);
+                    if ok and session.activeIndex == slot then UIState.Cycle(session, 1); end
+                    return ok, reason;
+                end
+            end
+            if not included then return true; end
+            for slot, id in ipairs(session.slotParticipantIDs) do
+                if not id then
+                    local active = UIState.GetActiveID(session);
+                    local ok, reason = UIState.AssignSlot(session, slot, participantID);
+                    if ok and not active then session.activeIndex = slot; end
+                    return ok, reason;
+                end
+            end
+            return false, "real city limit";
+        end
+        local participant = session.participants[participantID];
+        if not participant or participant.participantKind ~= "REAL_CITY" then
+            return false, "not a real city";
+        end
+        included = included == true;
+        if (session.includedParticipantIDs[participantID] == true) == included then
+            return true;
+        end
+        if included and UIState.CountIncludedRealCities(session) >= UIState.MAX_REAL_CITIES then
+            return false, "real city limit";
+        end
+        local active = UIState.GetActiveID(session);
+        local oldIndex = session.activeIndex;
+        session.includedParticipantIDs[participantID] = included and true or nil;
+        session.selectionRevision = (session.selectionRevision or 0) + 1;
+        if not active or not UIState.SetActiveByID(session, active) then
+            local count = #UIState.SelectedIDs(session);
+            session.activeIndex = count == 0 and 0 or math.max(1, math.min(oldIndex, count));
+        end
+        return true;
     end
 
     function UIState.SetDraft(session, participantID, intent, touched)
@@ -1667,13 +1984,42 @@ AMT_BundledModules["amt_mc_ui"] = function()
         return true;
     end
 
+    local function WithoutUncheckedFlags(intent)
+        if type(intent) ~= "table" then return intent; end
+        local normalized = Copy(intent);
+        local selected = normalized.selectedSubjects;
+        if type(selected) == "table" then
+            for kind, subjects in pairs(selected) do
+                if type(subjects) == "table" then
+                    for key, value in pairs(subjects) do
+                        if value == false then subjects[key] = nil; end
+                    end
+                    if next(subjects) == nil then selected[kind] = nil; end
+                end
+            end
+            if next(selected) == nil then normalized.selectedSubjects = nil; end
+        end
+        local improvements = normalized.improvementSelections;
+        if type(improvements) == "table" then
+            for key, value in pairs(improvements) do
+                if value == false then improvements[key] = nil; end
+            end
+            if next(improvements) == nil then normalized.improvementSelections = nil; end
+        end
+        return normalized;
+    end
+
     function UIState.GetStatus(profile)
+        if profile.persistenceFailed then return UIState.STATUS_DIRTY; end
         if profile.reviewState == UIState.STATUS_REVIEW then
             return UIState.STATUS_REVIEW;
         end
         if profile.savedIntent ~= nil then
+            -- Rendering checkboxes may add false entries without changing a request.
             if profile.draftTouched
-                and not Equal(profile.draftIntent, profile.savedIntent) then
+                and not Equal(profile.draftIntent, profile.savedIntent)
+                and not Equal(WithoutUncheckedFlags(profile.draftIntent),
+                    WithoutUncheckedFlags(profile.savedIntent)) then
                 return UIState.STATUS_DIRTY;
             end
             if profile.reviewState == UIState.STATUS_REOPTIMIZE then
@@ -1711,42 +2057,20 @@ AMT_BundledModules["amt_mc_ui"] = function()
     end
 
     function UIState.IncludeInScope(session, participantID)
-        local profile = session.profiles[participantID];
-        if not profile or profile.savedIntent == nil then
-            return false, "participant has no saved settings";
-        end
-        session.includedParticipantIDs = session.includedParticipantIDs or {};
-        if session.includedParticipantIDs[participantID] == true then
-            return true;
-        end
-        if profile.participantKind == "REAL_CITY"
-            and UIState.CountIncludedRealCities(session)
-                >= UIState.MAX_REAL_CITIES then
-            return false, "real city limit";
-        end
-        session.includedParticipantIDs[participantID] = true;
-        return true;
+        return UIState.SetIncluded(session, participantID, true);
     end
 
     function UIState.Save(session, participantID, intent, resolvedPlan, intentHash)
         local profile = session.profiles[participantID];
         if not profile then return false, "unknown participant"; end
-        if profile.participantKind == "REAL_CITY"
-            and not (session.includedParticipantIDs
-                and session.includedParticipantIDs[participantID])
-            and UIState.CountIncludedRealCities(session)
-                >= UIState.MAX_REAL_CITIES then
-            return false, "real city limit";
-        end
         profile.savedRevision = (tonumber(profile.savedRevision) or 0) + 1;
         profile.savedIntent = Copy(intent);
         profile.draftIntent = Copy(intent);
         profile.resolvedPlan = Copy(resolvedPlan);
         profile.savedIntentHash = intentHash;
         profile.reviewState = nil;
+        profile.persistenceFailed = nil;
         profile.draftTouched = false;
-        session.includedParticipantIDs = session.includedParticipantIDs or {};
-        session.includedParticipantIDs[participantID] = true;
         return true, profile.savedRevision;
     end
 
@@ -1758,11 +2082,10 @@ AMT_BundledModules["amt_mc_ui"] = function()
         profile.savedIntentHash = nil;
         profile.resolvedPlan = nil;
         profile.reviewState = nil;
+        profile.persistenceFailed = nil;
         profile.draftIntent = Copy(defaultIntent);
         profile.draftTouched = false;
-        if session.includedParticipantIDs then
-            session.includedParticipantIDs[participantID] = nil;
-        end
+        -- Clearing configuration does not revoke explicit run membership.
         return true;
     end
 
@@ -1770,13 +2093,26 @@ AMT_BundledModules["amt_mc_ui"] = function()
         local scope = {
             included = {},
             excluded = {},
+            invalid = {},
+            selectionRevision = session.selectionRevision or 0,
         };
-        for _, participantID in ipairs(session.orderedParticipantIDs or {}) do
+        local scopeOrder = session.orderedParticipantIDs or {};
+        if session.slotParticipantIDs then
+            scopeOrder = UIState.SelectedIDs(session);
+            for _, id in ipairs(session.orderedParticipantIDs) do
+                if not session.includedParticipantIDs[id] then table.insert(scopeOrder, id); end
+            end
+        end
+        for _, participantID in ipairs(scopeOrder) do
             local participant = session.participants[participantID];
             local profile = session.profiles[participantID];
             local status = UIState.GetStatus(profile);
             local selected = session.includedParticipantIDs
                 and session.includedParticipantIDs[participantID] == true;
+            if selected and (profile.savedIntent == nil
+                or status == UIState.STATUS_REVIEW or status == UIState.STATUS_DIRTY) then
+                table.insert(scope.invalid, participantID);
+            end
             if selected and profile.savedIntent ~= nil
                 and status ~= UIState.STATUS_REVIEW then
                 table.insert(scope.included, {
@@ -1814,6 +2150,38 @@ AMT_BundledModules["amt_mc_ui"] = function()
         );
     end
 
+    function UIState.HasUnsavedSelectedDrafts(session)
+        for _, id in ipairs(UIState.SelectedIDs(session)) do
+            if UIState.GetStatus(session.profiles[id]) == UIState.STATUS_DIRTY then
+                return true;
+            end
+        end
+        return UIState.HasUnsavedSharedDrafts(session);
+    end
+
+    function UIState.ScopeMatches(session, scope)
+        if not scope or scope.selectionRevision ~= (session.selectionRevision or 0) then return false; end
+        local current = UIState.BuildScope(session);
+        return #current.invalid == 0 and #current.included > 0
+            and #current.included <= UIState.MAX_REAL_CITIES
+            and Equal(current.included, scope.included);
+    end
+
+    -- Keep UI membership outside the immutable solver snapshot and serialized
+    -- settings. Weak keys release the binding when the run snapshot is released.
+    local snapshotSelections = setmetatable({}, { __mode = "k" });
+
+    function UIState.BindSnapshotSelection(session, snapshot, scope)
+        snapshotSelections[snapshot] = { session = session, scope = Copy(scope) };
+    end
+
+    function UIState.SnapshotSelectionValid(session, snapshot)
+        local binding = snapshotSelections[snapshot];
+        -- Independent single and offline snapshots have no UI selection binding.
+        if not binding then return true; end
+        return session == binding.session and UIState.ScopeMatches(session, binding.scope);
+    end
+
     function UIState.HasUnsavedDrafts(session)
         for _, profile in pairs(session.profiles or {}) do
             if UIState.GetStatus(profile) == UIState.STATUS_DIRTY then
@@ -1826,7 +2194,7 @@ AMT_BundledModules["amt_mc_ui"] = function()
     function UIState.Export(session)
         local result = {
             schemaVersion = UIState.SCHEMA_VERSION,
-            profiles = {},
+            profiles = Copy(session.unavailableProfiles or {}),
             uniqueDistrictSaved = Copy(session.uniqueDistrictSaved or {}),
         };
         for participantID, profile in pairs(session.profiles or {}) do
@@ -1954,7 +2322,16 @@ AMT_BundledModules["amt_mc_requests"] = function()
         if type(request.priorityByParticipant) ~= "table" then
             return false, "priorityByParticipant is not a table";
         end
+        if request.bestEffort ~= nil and type(request.bestEffort) ~= "boolean" then
+            return false, "bestEffort must be a boolean";
+        end
         return true;
+    end
+
+    -- Only user-facing top-level requests opt in; embedded support requirements
+    -- retain their original mandatory bundle semantics.
+    function Requests.MarkBestEffort(requests)
+        for _, request in ipairs(requests or {}) do request.bestEffort = true; end
     end
 
     -- Defaults derived fields on a copy (never mutates the input).
@@ -1993,6 +2370,7 @@ AMT_BundledModules["amt_mc_requests"] = function()
     function Requests.RequestID(request)
         return Contract.Hash({
             scope = request.scope,
+            bestEffort = request.bestEffort,
             subjectType = request.subjectType,
             subjectOptions = request.subjectOptions,
             eligibleParticipantIDs = Contract.SortedArray(
@@ -2055,7 +2433,7 @@ AMT_BundledModules["amt_mc_requests"] = function()
 
     -- Two requests interact purely through their metadata when any of these
     -- holds:
-    --   * both consume slots of the same eligible city (population slots);
+    --   * both consume slots or improvement budget of the same participant;
     --   * they share a mutual-exclusion group and share an eligible city
     --     (one-per-city / exclusive districts);
     --   * both are player- or world-limited and share a limit group;
@@ -2063,6 +2441,13 @@ AMT_BundledModules["amt_mc_requests"] = function()
     --     (wonder support chains).
     function Requests.InteractByMetadata(first, second)
         if first.requestID == second.requestID then return false; end
+        if first.budgetByParticipant and second.budgetByParticipant then
+            for participantID in pairs(first.budgetByParticipant) do
+                if second.budgetByParticipant[participantID] ~= nil then
+                    return true;
+                end
+            end
+        end
         if Requests.ConsumesSpecialtySlot(first)
             and Requests.ConsumesSpecialtySlot(second)
             and Requests.ShareEligibleCity(first, second) then
@@ -2864,7 +3249,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
     -- ---------------------------------------------------------------------------
     function Solver.IsComplete(state, requests)
         for _, request in ipairs(requests or {}) do
-            if not request.optional then
+            if not request.optional and request.bestEffort ~= true then
                 local fulfilled =
                     state.fulfilledRequestIDs[request.requestID] or 0;
                 if fulfilled < (tonumber(request.cardinalityMin) or 0) then
@@ -2882,6 +3267,42 @@ AMT_BundledModules["amt_mc_solver"] = function()
             end
         end
         return true;
+    end
+
+    function Solver.DescribeUnplaced(requests, candidatesFor, state)
+        local result = {};
+        for _, request in ipairs(requests or {}) do
+            local desired = math.max(1, tonumber(request.cardinalityMin) or 0);
+            local fulfilled = state and state.fulfilledRequestIDs[request.requestID] or 0;
+            if request.bestEffort == true and fulfilled < desired then
+                local candidates = candidatesFor and candidatesFor[request.requestID] or {};
+                local reason = "not selected";
+                if #candidates == 0 then
+                    reason = "no candidates";
+                elseif state then
+                    local allSlotsFull = (tonumber(request.slotCost) or 0) > 0;
+                    local commonReason = nil;
+                    local sameReason = true;
+                    for index, candidate in ipairs(candidates) do
+                        local owner = candidate.planningParticipantID;
+                        if (state.specialtyUsedByParticipant[owner] or 0) + (tonumber(request.slotCost) or 0)
+                            <= (tonumber(state.participantSlots[owner]) or 0) then allSlotsFull = false; end
+                        local canAdd, rejected = Solver.CanAddCandidate(state, candidate, request);
+                        if index == 1 then commonReason = rejected; end
+                        if canAdd or rejected ~= commonReason then sameReason = false; end
+                    end
+                    if allSlotsFull then reason = "specialty slots exhausted";
+                    elseif sameReason and commonReason then reason = commonReason; end
+                end
+                table.insert(result, {
+                    requestID = request.requestID, scope = request.scope,
+                    subjectType = request.subjectType, subjectOptions = request.subjectOptions,
+                    eligibleCityIDs = request.eligibleCityIDs,
+                    eligibleParticipantIDs = request.eligibleParticipantIDs, reason = reason,
+                });
+            end
+        end
+        return result;
     end
 
     -- Per-slot fulfillment vector across participants (plan section 6 items
@@ -3141,6 +3562,8 @@ AMT_BundledModules["amt_mc_solver"] = function()
         local beamWidth = tonumber(config.beamWidth)
             or Solver.DEFAULT_BEAM_WIDTH;
         local maxEvaluations = tonumber(config.maxEvaluations) or 0;
+        local evaluationBudgetLimited = maxEvaluations > 0
+            or config.evaluationBudgetExhausted == true;
         local run = {
             evaluations = 0,
             cache = config.evaluationCache or {},
@@ -3241,7 +3664,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
                 MaybeRememberPartial(state);
                 return cached;
             end
-            if maxEvaluations > 0 and run.evaluations >= maxEvaluations then
+            if evaluationBudgetLimited and run.evaluations >= maxEvaluations then
                 return nil;
             end
             run.evaluations = run.evaluations + 1;
@@ -3385,96 +3808,198 @@ AMT_BundledModules["amt_mc_solver"] = function()
                     return nil, "BUDGET_EXCEEDED";
                 end
             end
+            local function TrimRepeated(states)
+                Solver.SortStates(states, config.participantOrder,
+                    config.slotLevels, componentRequests, nil);
+                local quota = type(config.seedStates) == "table"
+                    and #config.seedStates > 0
+                    and math.max(1, math.floor(beamWidth / #config.seedStates)) or nil;
+                local result, seen, groups = {}, {}, {};
+                for _, state in ipairs(states) do
+                    local signature = Solver.SignatureOf(state);
+                    local group = quota and (state.seedGroup or "__SEED_NONE__") or nil;
+                    if not seen[signature] and #result < beamWidth
+                        and (not quota or (groups[group] or 0) < quota) then
+                        seen[signature] = true;
+                        if group then groups[group] = (groups[group] or 0) + 1; end
+                        table.insert(result, state);
+                    end
+                end
+                return result;
+            end
+
+            local function ExpandRepeatedImprovement(parents, request)
+                local candidates = SortedCandidates(request.requestID);
+                local maximum = tonumber(request.cardinalityMax) or 0;
+                local minimum = tonumber(request.cardinalityMin) or 0;
+                local plots, plotCount = {}, 0;
+                for _, candidate in ipairs(candidates) do
+                    if not plots[candidate.plotKey] then
+                        plots[candidate.plotKey] = true;
+                        plotCount = plotCount + 1;
+                    end
+                end
+                local frontier, finished = parents, {};
+                -- Keep stopping alternatives separately from the next count layer:
+                -- a low-value first improvement may enable a valuable cluster.
+                -- Occupied plots bound depth even when the requested cap is large.
+                for depth = 0, math.min(maximum, plotCount) do
+                    for _, state in ipairs(frontier) do
+                        local fulfilled = state.fulfilledRequestIDs[request.requestID] or 0;
+                        if state.legal and (request.optional or request.bestEffort == true or fulfilled >= minimum) then
+                            table.insert(finished, state);
+                        end
+                    end
+                    finished = TrimRepeated(finished);
+                    if depth == math.min(maximum, plotCount) or #frontier == 0 then break; end
+                    local nextFrontier, seen = {}, {};
+                    for _, state in ipairs(frontier) do
+                        if (state.fulfilledRequestIDs[request.requestID] or 0) < maximum then
+                            for _, candidate in ipairs(candidates) do
+                                local canAdd, reason = Solver.CanAddCandidate(state, candidate, request);
+                                if not canAdd then
+                                    run.reasonCounts[reason] = (run.reasonCounts[reason] or 0) + 1;
+                                    if #run.rejectionExamples < 20 then
+                                        table.insert(run.rejectionExamples, {
+                                            reason = reason, plotKey = candidate.plotKey,
+                                            subjectType = candidate.subjectType, subjectKey = candidate.subjectKey,
+                                            requestID = request.requestID, planningCityID = candidate.planningCityID,
+                                        });
+                                    end
+                                else
+                                    local nextState = Solver.CopyState(state);
+                                    Solver.ApplyCandidate(nextState, candidate, request);
+                                    local signature = Solver.SignatureOf(nextState);
+                                    if not seen[signature] then
+                                        seen[signature] = true;
+                                        if Evaluate(nextState, componentRequests) == nil then
+                                            return nil, "BUDGET_EXCEEDED";
+                                        end
+                                        if nextState.legal then
+                                            table.insert(nextFrontier, nextState);
+                                            -- The same total order and seed quotas make
+                                            -- streaming top-k identical to one final trim.
+                                            if #nextFrontier >= beamWidth * 2 then
+                                                nextFrontier = TrimRepeated(nextFrontier);
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    frontier = TrimRepeated(nextFrontier);
+                end
+                return finished;
+            end
+
             local beam = initialStates;
             for _, request in ipairs(componentRequests) do
-                local nextBeam = {};
-                for _, state in ipairs(beam) do
-                    local candidates = SortedCandidates(request.requestID);
-                    for _, candidate in ipairs(candidates) do
-                        local canAdd, reason = Solver.CanAddCandidate(
-                            state, candidate, request
-                        );
-                        if not canAdd then
-                            state.lastSkipReason = reason;
-                            run.reasonCounts[reason] =
-                                (run.reasonCounts[reason] or 0) + 1;
-                            if #run.rejectionExamples < 20 then
-                                table.insert(run.rejectionExamples, {
-                                    reason = reason,
-                                    plotKey = candidate.plotKey,
-                                    subjectType = candidate.subjectType,
-                                    subjectKey = candidate.subjectKey,
-                                    requestID = request.requestID,
-                                    planningCityID = candidate.planningCityID,
-                                });
-                            end
-                        else
-                            local nextState = Solver.CopyState(state);
-                            Solver.ApplyCandidate(nextState, candidate, request);
-                            local verdict = Evaluate(
-                                nextState, componentRequests
+                if request.subjectType == "IMPROVEMENT"
+                    and (tonumber(request.cardinalityMax) or 0) > 1 then
+                    local expanded, failure = ExpandRepeatedImprovement(beam, request);
+                    if not expanded then return nil, failure; end
+                    if #expanded > 0 then beam = expanded; end
+                else
+                    local nextBeam = {};
+                    for _, state in ipairs(beam) do
+                        local candidates = SortedCandidates(request.requestID);
+                        for _, candidate in ipairs(candidates) do
+                            local canAdd, reason = Solver.CanAddCandidate(
+                                state, candidate, request
                             );
-                            if verdict == nil then
-                                return nil, "BUDGET_EXCEEDED";
-                            end
-                            if nextState.legal then
-                                table.insert(nextBeam, nextState);
+                            if not canAdd then
+                                state.lastSkipReason = reason;
+                                run.reasonCounts[reason] =
+                                    (run.reasonCounts[reason] or 0) + 1;
+                                if #run.rejectionExamples < 20 then
+                                    table.insert(run.rejectionExamples, {
+                                        reason = reason,
+                                        plotKey = candidate.plotKey,
+                                        subjectType = candidate.subjectType,
+                                        subjectKey = candidate.subjectKey,
+                                        requestID = request.requestID,
+                                        planningCityID = candidate.planningCityID,
+                                    });
+                                end
+                            else
+                                local nextState = Solver.CopyState(state);
+                                Solver.ApplyCandidate(nextState, candidate, request);
+                                local verdict = Evaluate(
+                                    nextState, componentRequests
+                                );
+                                if verdict == nil then
+                                    return nil, "BUDGET_EXCEEDED";
+                                end
+                                if nextState.legal then
+                                    table.insert(nextBeam, nextState);
+                                end
                             end
                         end
+                        -- Optional requests may be left unsatisfied, and requests
+                        -- already satisfied through a wonder support bundle must
+                        -- not empty the beam: carry the parent state forward
+                        -- (plan 5.3 optional semantics + 8.2 explicit support).
+                        if request.bestEffort == true
+                            or (tonumber(request.cardinalityMin) or 0) == 0
+                            or (state.fulfilledRequestIDs[request.requestID] or 0)
+                                >= (tonumber(request.cardinalityMax) or 0) then
+                            table.insert(nextBeam, state);
+                        end
                     end
-                    -- Optional requests may be left unsatisfied, and requests
-                    -- already satisfied through a wonder support bundle must
-                    -- not empty the beam: carry the parent state forward
-                    -- (plan 5.3 optional semantics + 8.2 explicit support).
-                    if (tonumber(request.cardinalityMin) or 0) == 0
-                        or (state.fulfilledRequestIDs[request.requestID] or 0)
-                            >= (tonumber(request.cardinalityMax) or 0) then
-                        table.insert(nextBeam, state);
+                    -- Keep the last legal states to explore later requests. Missing
+                    -- required items still fail IsComplete and cannot become an OK plan.
+                    if #nextBeam == 0 then
+                        nextBeam = beam;
                     end
-                end
-                if #nextBeam == 0 then
-                    break;
-                end
-                -- Deterministic beam truncation: best first, signature
-                -- tie-break, no duplicates.  A seeded stage-two run gives every
-                -- stage-one skeleton its own width slice so the strongest seed
-                -- cannot crowd the alternatives out of the beam early.
-                Solver.SortStates(
-                    nextBeam, config.participantOrder,
-                    config.slotLevels, componentRequests, nil
-                );
-                local seedQuota = nil;
-                if type(config.seedStates) == "table"
-                    and #config.seedStates > 0 then
-                    seedQuota = math.max(
-                        1, math.floor(beamWidth / #config.seedStates)
+                    -- Deterministic beam truncation: best first, signature
+                    -- tie-break, no duplicates.  A seeded stage-two run gives every
+                    -- stage-one skeleton its own width slice so the strongest seed
+                    -- cannot crowd the alternatives out of the beam early.
+                    Solver.SortStates(
+                        nextBeam, config.participantOrder,
+                        config.slotLevels, componentRequests, nil
                     );
-                end
-                local deduped = {};
-                local seen = {};
-                local groupCounts = {};
-                for _, state in ipairs(nextBeam) do
-                    local signature = Solver.SignatureOf(state);
-                    if not seen[signature] and #deduped < beamWidth then
-                        local group = seedQuota
-                            and (state.seedGroup or "__SEED_NONE__") or nil;
-                        local groupCount = group
-                            and (groupCounts[group] or 0) or 0;
-                        if not seedQuota or groupCount < seedQuota then
-                            seen[signature] = true;
-                            if group then
-                                groupCounts[group] = groupCount + 1;
+                    local seedQuota = nil;
+                    if type(config.seedStates) == "table"
+                        and #config.seedStates > 0 then
+                        seedQuota = math.max(
+                            1, math.floor(beamWidth / #config.seedStates)
+                        );
+                    end
+                    local deduped = {};
+                    local seen = {};
+                    local groupCounts = {};
+                    for _, state in ipairs(nextBeam) do
+                        local signature = Solver.SignatureOf(state);
+                        if not seen[signature] and #deduped < beamWidth then
+                            local group = seedQuota
+                                and (state.seedGroup or "__SEED_NONE__") or nil;
+                            local groupCount = group
+                                and (groupCounts[group] or 0) or 0;
+                            if not seedQuota or groupCount < seedQuota then
+                                seen[signature] = true;
+                                if group then
+                                    groupCounts[group] = groupCount + 1;
+                                end
+                                table.insert(deduped, state);
                             end
-                            table.insert(deduped, state);
                         end
                     end
+                    beam = deduped;
                 end
-                beam = deduped;
             end
             local frontier = {};
             for _, state in ipairs(beam) do
                 if state.legal and Solver.IsComplete(state, componentRequests) then
                     table.insert(frontier, state);
+                end
+            end
+            -- A failed component still contributes its legal partial frontier;
+            -- the merged layout is evaluated and checked for completeness below.
+            if #frontier == 0 then
+                for _, state in ipairs(beam) do
+                    if state.legal then table.insert(frontier, state); end
                 end
             end
             Solver.SortStates(
@@ -3614,7 +4139,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
         local diagnosticReference = best or run.bestPartial;
         local unfulfilledRequired = {};
         for _, request in ipairs(requestsForGraph) do
-            if not request.optional
+            if not request.optional and request.bestEffort ~= true
                 and ((diagnosticReference
                     and diagnosticReference.fulfilledRequestIDs[request.requestID])
                     or 0) < (tonumber(request.cardinalityMin) or 1) then
@@ -3645,6 +4170,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
             diagnostics = {
                 reasonCounts = reasonList,
                 unfulfilledRequired = unfulfilledRequired,
+                unplacedRequests = Solver.DescribeUnplaced(requestsForGraph, candidatesFor, diagnosticReference),
                 rejectionExamples = run.rejectionExamples,
             },
         });
@@ -3671,7 +4197,10 @@ AMT_BundledModules["amt_mc_solver"] = function()
         local stage1 = Solver.Solve(
             stage1Requests, candidatesFor, stage1Config, evaluator
         );
-        if stage1.status ~= "OK" or not stage1.best then
+        local incompleteStage1 = stage1.status == "NO_PLAN"
+            and stage1.partialBest and stage1.partialBest.legal == true;
+        if ((stage1.status ~= "OK" or not stage1.best) and not incompleteStage1)
+            or (incompleteStage1 and #(stage2Requests or {}) == 0) then
             return stage1;
         end
         local seeds = {};
@@ -3679,7 +4208,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
             table.insert(seeds, entry.state);
         end
         if #seeds == 0 then
-            table.insert(seeds, stage1.best);
+            table.insert(seeds, stage1.best or stage1.partialBest);
         end
 
         local stage2Config = Copy(config) or {};
@@ -3688,11 +4217,13 @@ AMT_BundledModules["amt_mc_solver"] = function()
         -- re-run stage two once per seed.  All suboptimal stage-one layouts are
         -- seeded into the SAME stage-two beam, so one pass improves them all and
         -- the final pool selects layout-distinct alternatives from that pass.
-        stage2Config.maxEvaluations = math.max(
-            1,
-            (tonumber(config.maxEvaluations) or 0)
-                - (tonumber(stage1.evaluations) or 0)
-        );
+        local totalBudget = tonumber(config.maxEvaluations) or 0;
+        stage2Config.maxEvaluations = totalBudget > 0
+            and math.max(0, totalBudget - (tonumber(stage1.evaluations) or 0)) or 0;
+        -- Zero normally means unbounded. An exhausted shared budget is different;
+        -- cache hits remain usable, but no new full evaluation may be performed.
+        stage2Config.evaluationBudgetExhausted = totalBudget > 0
+            and stage2Config.maxEvaluations == 0;
         stage2Config.seedStates = seeds;
         stage2Config.seedState = nil;
         -- All seeds share one stage-two beam, and each seed receives its own
@@ -3726,11 +4257,37 @@ AMT_BundledModules["amt_mc_solver"] = function()
                 partial = partialBest ~= nil,
             };
         end
+        local function DescribePlanOmissions(state)
+            local omissions = Solver.DescribeUnplaced(stage1Requests, candidatesFor, state);
+            for _, entry in ipairs(Solver.DescribeUnplaced(stage2Requests, candidatesFor, state)) do
+                table.insert(omissions, entry);
+            end
+            return omissions;
+        end
+        if incompleteStage1 then
+            -- Improvements can enrich the preview, never erase a missing district
+            -- requirement or turn an incomplete first stage into an applicable plan.
+            stage1.partialBest = stage2.best or stage2.partialBest or stage1.partialBest;
+            stage1.evaluations = totalEvaluations;
+            if stage2.diagnostics then
+                for _, field in ipairs({ "unfulfilledRequired", "reasonCounts", "rejectionExamples" }) do
+                    stage1.diagnostics[field] = stage1.diagnostics[field] or {};
+                    for _, entry in ipairs(stage2.diagnostics[field] or {}) do
+                        table.insert(stage1.diagnostics[field], entry);
+                    end
+                end
+            end
+            stage1.diagnostics.unplacedRequests = DescribePlanOmissions(stage1.partialBest);
+            return stage1;
+        end
         if stage2.status == "OK" and stage2.best then
+            stage2.diagnostics = stage2.diagnostics or {};
+            stage2.diagnostics.unplacedRequests = DescribePlanOmissions(stage2.best);
             return {
                 status = "OK",
                 best = stage2.best,
                 pool = stage2.pool,
+                diagnostics = stage2.diagnostics,
                 evaluations = totalEvaluations,
                 components = stage1.components,
                 partialBest = stage2.partialBest or stage1.best,
@@ -3922,7 +4479,7 @@ AMT_BundledModules["amt_mc_solver"] = function()
         for service in pairs(coverageServices or {}) do
             local baseline = (baselineCovered or {})[service] or {};
             for participantID in pairs(participants or {}) do
-                local cityID = participants[participantID].cityID;
+                local cityID = participants[participantID].cityID or participantID;
                 if not baseline[cityID] then
                     local byParticipant =
                         (state.coverageByServiceAndParticipant or {})[service]
@@ -4042,6 +4599,10 @@ AMT_BundledModules["amt_mc_unique_district"] = function()
     -- Validates and normalizes a draft/saved entry.  When validCityIDs is
     -- supplied, LOCKED_CITY must reference one of those stable city IDs (never
     -- a name or a navigation index).
+    function UD.LockedKey(entry)
+        return entry and (tonumber(entry.lockedCityID) or entry.lockedParticipantID) or nil;
+    end
+
     function UD.NormalizeEntry(subjectKey, entry, validCityIDs)
         if type(entry) ~= "table" then
             return nil, "unique district entry must be a table";
@@ -4053,6 +4614,18 @@ AMT_BundledModules["amt_mc_unique_district"] = function()
             return nil, "unknown unique district mode: " .. tostring(mode);
         end
         local lockedCityID = nil;
+        if mode == UD.MODE_LOCKED_CITY and entry.lockedParticipantID ~= nil then
+            local id = entry.lockedParticipantID;
+            if entry.lockedCityID ~= nil or type(id) ~= "string" or not string.match(id, "^SITE:") then
+                return nil, "invalid future unique district lock";
+            end
+            if validCityIDs then
+                local found = false;
+                for _, key in ipairs(validCityIDs) do if key == id then found = true; break; end end
+                if not found then return nil, "locked city is not a saved participant"; end
+            end
+            return { mode = mode, lockedParticipantID = id, revision = tonumber(entry.revision) or 0 };
+        end
         if mode == UD.MODE_LOCKED_CITY then
             lockedCityID = tonumber(entry.lockedCityID);
             if lockedCityID == nil then
@@ -4136,6 +4709,7 @@ AMT_BundledModules["amt_mc_unique_district"] = function()
         local saved = {
             mode = draft.mode,
             lockedCityID = draft.lockedCityID,
+            lockedParticipantID = draft.lockedParticipantID,
             revision = revision,
         };
         session.uniqueDistrictSaved[subjectKey] = saved;
@@ -4179,12 +4753,47 @@ AMT_BundledModules["amt_mc_unique_district"] = function()
                     table.insert(missing, subjectKey);
                 end
             elseif entry.mode == UD.MODE_LOCKED_CITY
-                and not citySet[entry.lockedCityID] then
+                and not citySet[UD.LockedKey(entry)] then
                 table.insert(missing, subjectKey);
             end
         end
         table.sort(missing);
         return #missing == 0, missing;
+    end
+
+    -- Availability is the complete roster, not the currently selected scope.
+    -- Unknown observation must never be interpreted as a deleted target.
+    function UD.ReleaseUnavailableLocks(stored, participants, playerID, availability)
+        local result = Copy(stored or {});
+        local present = {};
+        for _, participant in ipairs(participants or {}) do
+            local key = participant.participantID or (participant.cityID ~= nil
+                and "CITY:" .. tostring(playerID) .. ":" .. tostring(participant.cityID));
+            if key then present[key] = true; end
+        end
+        local released = {};
+        for subjectKey, entry in pairs(result.uniqueDistrictSaved or {}) do
+            if type(entry) == "table" and entry.mode == UD.MODE_LOCKED_CITY then
+                local missing = false;
+                if entry.lockedParticipantID ~= nil and entry.lockedCityID == nil then
+                    local id = entry.lockedParticipantID;
+                    missing = availability.future == true and type(id) == "string"
+                        and string.match(id, "^SITE:" .. tostring(playerID) .. ":FUTURE_SITE_[1-9][0-9]*$")
+                        and not present[id];
+                elseif entry.lockedParticipantID == nil and tonumber(entry.lockedCityID) ~= nil then
+                    local id = "CITY:" .. tostring(playerID) .. ":" .. tostring(tonumber(entry.lockedCityID));
+                    missing = availability.real == true and not present[id];
+                end
+                if missing then
+                    result.uniqueDistrictSaved[subjectKey] = {
+                        mode = UD.MODE_OFF, revision = (tonumber(entry.revision) or 0) + 1,
+                    };
+                    table.insert(released, subjectKey);
+                end
+            end
+        end
+        table.sort(released);
+        return result, released;
     end
 
     -- ---------------------------------------------------------------------------
@@ -4404,6 +5013,73 @@ AMT_BundledModules["amt_mc_transaction"] = function()
     end
     Transaction.Key = Key;
 
+    function Transaction.ResolvePinParticipant(pin, participants, context)
+        local function realOwner(cityID)
+            if tonumber(cityID) == nil then return nil; end
+            for id, participant in pairs(participants) do
+                if participant.participantKind ~= "FUTURE_CITY"
+                    and tonumber(participant.cityID) == tonumber(cityID) then return id; end
+            end
+            return nil;
+        end
+        local function zoneOwner(zone)
+            local participant = zone.participantID and participants[zone.participantID];
+            if participant and participant.participantKind == "FUTURE_CITY"
+                and participant.playerID == context.playerID
+                and participant.centerX == zone.x and participant.centerY == zone.y then
+                return zone.participantID;
+            end
+            return nil;
+        end
+        local registry = pin.registry or {};
+        if registry.futureSiteID ~= nil then
+            if pin.purchaseCityID ~= nil then return realOwner(pin.purchaseCityID); end
+            if pin.registrationMatches and pin.establishedCityID ~= nil then
+                return realOwner(pin.establishedCityID);
+            end
+            if not pin.registrationMatches then return nil, "UNVERIFIED_FUTURE_PIN"; end
+            local owner;
+            for id, participant in pairs(participants) do
+                if participant.participantKind == "FUTURE_CITY"
+                    and participant.playerID == context.playerID
+                    and participant.siteID == registry.futureSiteID then
+                    if owner or (registry.participantID and registry.participantID ~= id)
+                        or tonumber(registry.futureCenterX) ~= participant.centerX
+                        or tonumber(registry.futureCenterY) ~= participant.centerY then
+                        return nil, "UNVERIFIED_FUTURE_PIN";
+                    end
+                    owner = id;
+                end
+            end
+            if owner then return owner; end
+            return nil, "NONPARTICIPANT";
+        end
+        if registry.cityID ~= nil then return realOwner(pin.legacyCityID); end
+        if pin.purchaseCityID ~= nil and not pin.isAnchor then return realOwner(pin.purchaseCityID); end
+        if pin.isAnchor then
+            for _, zone in ipairs(context.futureCenters or {}) do
+                if zone.pinID == pin.pinID and zone.x == pin.x and zone.y == pin.y then
+                    return zoneOwner(zone);
+                end
+            end
+            return realOwner(pin.legacyCityID);
+        end
+        local zones = {};
+        for _, zone in ipairs(context.futureCenters or {}) do
+            if context.distance(pin.x, pin.y, zone.x, zone.y) <= 3 then table.insert(zones, zone); end
+        end
+        if #zones > 0 then
+            if #zones > 1 then return nil, "AMBIGUOUS_OWNER"; end
+            for _, city in ipairs(context.realCities or {}) do
+                if context.distance(pin.x, pin.y, city.x, city.y) <= 3 then
+                    return nil, "AMBIGUOUS_OWNER";
+                end
+            end
+            return zoneOwner(zones[1]);
+        end
+        return realOwner(pin.legacyCityID);
+    end
+
     function Transaction.NewDiff()
         return {
             schemaVersion = Transaction.SCHEMA_VERSION,
@@ -4461,12 +5137,22 @@ AMT_BundledModules["amt_mc_transaction"] = function()
             end
         end
 
+        local policies = params.policiesByParticipant;
+        local desiredByKey = {};
+        for _, item in ipairs(params.desiredItems or {}) do
+            if item and participants[item.participantID] then
+                local key = Key(item.x, item.y);
+                if desiredByKey[key] then return nil, "duplicate desired plot: " .. key; end
+                desiredByKey[key] = item;
+            end
+        end
         local removalByKey = {};
         local existingByKey = {};
         for _, pin in ipairs(params.existingPins or {}) do
-            local participantID = pin and pin.participantID;
-            if participantID and participants[participantID] then
-                existingByKey[Key(pin.x, pin.y)] = pin;
+            if pin then
+                local key = Key(pin.x, pin.y);
+                if existingByKey[key] then return nil, "duplicate existing plot: " .. key; end
+                existingByKey[key] = pin;
             end
         end
 
@@ -4475,11 +5161,21 @@ AMT_BundledModules["amt_mc_transaction"] = function()
             if participantID and participants[participantID] then
                 local key = Key(pin.x, pin.y);
                 local remove = false;
-                local staleResource = stale[key] == true and pin.isAuto == true;
-                if pin.isAuto then
-                    remove = clearAutoPins or staleResource
-                        or false;
-                elseif clearManualPins then
+                local policy = policies and (policies[participantID] or {}) or nil;
+                local clearAuto = policy and policy.clearAutoPins == true
+                    or (not policies and clearAutoPins);
+                local clearManual = policy and clearAuto and policy.clearManualPins == true
+                    or (not policies and clearManualPins);
+                local desired = desiredByKey[key];
+                local replaceAuto = policy and policy.overwriteAutoPins == true
+                    and desired and desired.participantID == participantID;
+                local staleResource = not policies and stale[key] == true and pin.isAuto == true;
+                if pin.isProtected or pin.isAnchor then
+                    -- User edits and future center anchors survive every clear mode.
+                    remove = false;
+                elseif pin.isAuto then
+                    remove = clearAuto or staleResource or replaceAuto or false;
+                elseif clearManual then
                     remove = true;
                 end
                 if remove then
@@ -4515,7 +5211,18 @@ AMT_BundledModules["amt_mc_transaction"] = function()
                 end
                 addByKey[key] = true;
                 local existing = existingByKey[key];
+                if existing and existing.participantID ~= participantID
+                    and not removalByKey[key] then
+                    return nil, "other participant pin conflicts with desired plot: " .. key;
+                end
                 if existing and not removalByKey[key] then
+                    if existing.isProtected or existing.isAnchor then
+                        return nil, "protected pin conflicts with desired plot: " .. key;
+                    end
+                    if policies and (existing.subjectType ~= item.subjectType
+                        or existing.subjectKey ~= item.subjectKey) then
+                        return nil, "retained pin conflicts with desired plot: " .. key;
+                    end
                     if not existing.isAuto then
                         diff.blockedPlots[key] = {
                             x = existing.x,
@@ -4531,6 +5238,9 @@ AMT_BundledModules["amt_mc_transaction"] = function()
                         subjectKey = item.subjectKey,
                         iconName = item.iconName,
                         cityID = item.cityID,
+                        futureSiteID = item.futureSiteID,
+                        futureCenterX = item.futureCenterX,
+                        futureCenterY = item.futureCenterY,
                         participantID = participantID,
                         district = item.subjectType == "DISTRICT"
                             and item.subjectKey or nil,
@@ -4782,10 +5492,11 @@ AMT_BundledModules["amt_mc_transaction"] = function()
             end);
         end
         Attempt("storage", function() return adapter.restoreStorage(journal); end);
-        Attempt("broadcast", adapter.broadcast);
         if #errors == 0 then
             Attempt("clear journal", function() return adapter.saveRecovery(nil); end);
         end
+        -- Publish the terminal recovery state together with the restored storage.
+        Attempt("broadcast", adapter.broadcast);
         if #errors > 0 then
             journal.recoveryErrors = errors;
             pcall(function() adapter.saveRecovery(journal); end);
@@ -4818,8 +5529,9 @@ AMT_BundledModules["amt_mc_transaction"] = function()
                 adapter.apply(operation, journal);
             end
             adapter.commit(journal);
-            adapter.broadcast();
+            -- Broadcasting first would publish the still-active journal.
             adapter.saveRecovery(nil);
+            adapter.broadcast();
         end);
         if ok then return true, "APPLIED"; end
         journal.failure = tostring(failure);
@@ -4979,6 +5691,1158 @@ AMT_BundledModules["amt_mc_quick_setup"] = function()
 
 
 end;
+AMT_BundledModules["amt_mc_futurecity"] = function()
+    -- Generated by build_multicity.py; edit independent source only.
+
+    AMT_MC_FutureFoundation = (function()
+    -- Experimental, pure observation review only. No engine imports or global writes.
+    -- Lua 5.1. Persistence belongs to the caller; retain deleted entries and nextID.
+    local M = {}
+    local MAX = 9007199254740991
+
+    local function requireThat(ok, reason)
+      if not ok then error(reason, 0) end
+    end
+
+    local function finite(v)
+      return type(v) == "number" and v == v and v > -math.huge and v < math.huge
+    end
+    local function integer(v, minimum)
+      return finite(v) and v >= minimum and v <= MAX and v == math.floor(v)
+    end
+    local function natural(v) return integer(v, 0) end
+    local function positive(v) return integer(v, 1) end
+    local function owner(v) return integer(v, -1) end
+    local function text(v) return type(v) == "string" and #v > 0 end
+    local function boolean(v) return type(v) == "boolean" end
+    local function siteID(v)
+      return text(v) and string.match(v, "^FUTURE_SITE_[1-9][0-9]*$") ~= nil
+    end
+
+    -- Only finite, plain data trees: no cycles, functions, metatables, mixed/sparse
+    -- lists or excessive nesting. This also validates opaque request parameters.
+    local function tree(value)
+      local active, count = {}, 0
+      local function visit(v, depth)
+        count = count + 1
+        requireThat(count <= 10000 and depth <= 64, "data limit exceeded")
+        local kind = type(v)
+        if kind == "number" then requireThat(finite(v), "non-finite number"); return end
+        if kind == "string" or kind == "boolean" then return end
+        requireThat(kind == "table" and getmetatable(v) == nil, "expected plain data")
+        requireThat(not active[v], "cyclic data")
+        active[v] = true
+        local numeric, strings, n, highest = false, false, 0, 0
+        for k, child in pairs(v) do
+          if type(k) == "number" then
+            requireThat(positive(k), "invalid list key")
+            numeric = true
+            if k > highest then highest = k end
+          else
+            requireThat(type(k) == "string", "invalid object key")
+            strings = true
+          end
+          n = n + 1
+          visit(child, depth + 1)
+        end
+        requireThat(not (numeric and strings), "mixed object/list")
+        requireThat(not numeric or highest == n, "sparse list")
+        active[v] = nil
+      end
+      visit(value, 0)
+    end
+
+    local function copy(v)
+      if type(v) ~= "table" then return v end
+      local out = {}
+      for k, child in pairs(v) do out[k] = copy(child) end
+      return out
+    end
+    local function same(a, b)
+      if type(a) ~= type(b) then return false end
+      if type(a) ~= "table" then return a == b end
+      for k, v in pairs(a) do if not same(v, b[k]) then return false end end
+      for k in pairs(b) do if a[k] == nil then return false end end
+      return true
+    end
+    local function object(v, fields)
+      requireThat(type(v) == "table", "expected object")
+      for k in pairs(v) do requireThat(fields[k] ~= nil, "unknown field: " .. tostring(k)) end
+      for k, check in pairs(fields) do
+        requireThat(v[k] ~= nil and check(v[k]), "invalid field: " .. k)
+      end
+      return true
+    end
+    local function list(v, check)
+      requireThat(type(v) == "table", "expected list")
+      local n = 0
+      for k, item in pairs(v) do
+        requireThat(positive(k) and check(item), "invalid list item")
+        n = n + 1
+      end
+      requireThat(n == #v, "sparse list")
+      return true
+    end
+    local function parameters(v) return type(v) == "table" end
+    local function request(v)
+      return object(v, {requestID=text, rule=text, parameters=parameters})
+    end
+    local function requests(v)
+      list(v, request)
+      local ids = {}
+      for _, r in ipairs(v) do
+        requireThat(not ids[r.requestID], "duplicate requestID")
+        ids[r.requestID] = true
+      end
+      return true
+    end
+    local function profile(v)
+      return object(v, {revision=positive, expectedPopulation=positive,
+        slots=natural, requests=requests})
+    end
+    local function pin(v)
+      return object(v, {pinID=natural, playerID=natural, districtType=text,
+        x=natural, y=natural, revealed=boolean, ownerID=owner, hasCity=boolean})
+    end
+    local function usable(p, player)
+      requireThat(p.playerID == player and p.districtType == "DISTRICT_CITY_CENTER",
+        "anchor must be player's canonical city-center pin")
+      requireThat(p.revealed and p.ownerID == -1 and not p.hasCity,
+        "anchor must be revealed, unowned and without a real city")
+    end
+    local function city(v)
+      local fields = {cityID=natural, playerID=natural, x=natural, y=natural,
+        population=positive, hasCity=boolean}
+      -- Legacy callers retain revision. Engine callers supply an observed-fields
+      -- signature instead, never a fabricated engine revision. Mutually exclusive.
+      if type(v) == "table" and v.observationSignature ~= nil then
+        fields.observationSignature = text
+      else
+        fields.revision = positive
+      end
+      return object(v, fields)
+    end
+    local function site(v)
+      return object(v, {siteID=siteID, name=text, revision=positive,
+        deleted=boolean, anchor=pin, profile=profile})
+    end
+    local function samePlot(a, b) return a.x == b.x and a.y == b.y end
+    local function validateRegistry(r)
+      tree(r)
+      object(r, {schemaVersion=function(v) return v == 1 end, playerID=natural,
+        revision=natural, nextID=positive, sites=function(v) return list(v, site) end})
+      requireThat(r.nextID == #r.sites + 1, "broken allocation history")
+      local revisions = 0
+      for i, s in ipairs(r.sites) do
+        requireThat(s.siteID == "FUTURE_SITE_" .. tostring(i), "broken site identity")
+        usable(s.anchor, r.playerID)
+        revisions = revisions + s.revision
+        for j = 1, i - 1 do
+          local prior = r.sites[j]
+          local pinMatch = prior.anchor.pinID == s.anchor.pinID
+          local plotMatch = samePlot(prior.anchor, s.anchor)
+          if not prior.deleted and not s.deleted then
+            requireThat(pinMatch == plotMatch, "active anchor rebinding unsupported")
+            requireThat(not pinMatch, "duplicate active site")
+          end
+        end
+      end
+      requireThat(r.revision >= revisions, "broken registry revision")
+      return r
+    end
+    local function findSite(r, id)
+      requireThat(siteID(id), "invalid siteID")
+      for _, s in ipairs(r.sites) do
+        if s.siteID == id and not s.deleted then return s end
+      end
+      error("site missing or deleted", 0)
+    end
+    local function observedAnchor(pins, id, player)
+      tree(pins)
+      list(pins, pin)
+      local found
+      for _, p in ipairs(pins) do
+        if p.pinID == id then
+          requireThat(not found, "duplicate pinID")
+          found = p
+        end
+      end
+      requireThat(found ~= nil, "anchor pin missing")
+      usable(found, player)
+      for _, p in ipairs(pins) do
+        requireThat(p == found or not samePlot(p, found), "duplicate anchor plot")
+      end
+      return found
+    end
+    local function increment(v)
+      requireThat(v < MAX, "integer counter exhausted")
+      return v + 1
+    end
+    local function guarded(fn)
+      return function(...)
+        local ok, result, extra = pcall(fn, ...)
+        if not ok then return nil, tostring(result) end
+        return result, extra
+      end
+    end
+
+    M.newRegistry = guarded(function(player)
+      requireThat(natural(player), "invalid playerID")
+      return {schemaVersion=1, playerID=player, revision=0, nextID=1, sites={}}
+    end)
+    M.restore = guarded(function(r)
+      validateRegistry(r)
+      return copy(r)
+    end)
+    M.register = guarded(function(r, pins, pinIDValue, name, savedProfile)
+      validateRegistry(r)
+      requireThat(natural(pinIDValue) and text(name), "invalid registration")
+      tree(savedProfile); profile(savedProfile)
+      local anchor = observedAnchor(pins, pinIDValue, r.playerID)
+      for _, s in ipairs(r.sites) do
+        local pinMatch, plotMatch = s.anchor.pinID == anchor.pinID, samePlot(s.anchor, anchor)
+        if not s.deleted then
+          requireThat(pinMatch == plotMatch, "anchor rebinding unsupported")
+          requireThat(not pinMatch, "site already registered")
+        end
+      end
+      local out = copy(r)
+      local id = "FUTURE_SITE_" .. tostring(r.nextID)
+      out.nextID = increment(r.nextID)
+      out.revision = increment(r.revision)
+      out.sites[#out.sites + 1] = {siteID=id, name=name, revision=1, deleted=false,
+        anchor=copy(anchor), profile=copy(savedProfile)}
+      -- Individually valid inputs can exceed limits after enclosing/accumulating.
+      validateRegistry(out)
+      return out, id
+    end)
+    local function change(r, id, name, deleting)
+      validateRegistry(r)
+      findSite(r, id)
+      if not deleting then requireThat(text(name), "invalid site name") end
+      local out = copy(r)
+      local s = findSite(out, id)
+      if deleting then s.deleted = true else s.name = name end
+      s.revision = increment(s.revision)
+      out.revision = increment(r.revision)
+      validateRegistry(out)
+      return out
+    end
+    M.rename = guarded(function(r, id, name) return change(r, id, name, false) end)
+    M.delete = guarded(function(r, id) return change(r, id, nil, true) end)
+    M.updateProfile = guarded(function(r, id, population, slots)
+      validateRegistry(r)
+      requireThat(positive(population) and natural(slots), "invalid profile counts")
+      local out = copy(r)
+      local s = findSite(out, id)
+      s.profile.expectedPopulation, s.profile.slots = population, slots
+      s.profile.revision = increment(s.profile.revision)
+      s.revision = increment(s.revision)
+      out.revision = increment(r.revision)
+      validateRegistry(out)
+      return out
+    end)
+
+    local function review(r, input)
+      validateRegistry(r)
+      tree(input)
+      object(input, {playerID=natural, siteID=siteID, pins=function(v) return list(v, pin) end,
+        rulesVersion=text, city=city, profile=profile})
+      requireThat(input.playerID == r.playerID, "registry player mismatch")
+      requireThat(input.city.playerID == r.playerID and input.city.hasCity,
+        "one owned real city required")
+      local s = findSite(r, input.siteID)
+      local anchor = observedAnchor(input.pins, s.anchor.pinID, r.playerID)
+      requireThat(same(s.anchor, anchor), "anchor changed; rebinding unsupported")
+      requireThat(not samePlot(input.city, anchor), "real city occupies anchor")
+      requireThat(same(s.profile, input.profile), "saved profile mismatch")
+      local unsupported = {}
+      for i, req in ipairs(input.profile.requests) do
+        unsupported[i] = {requestID=req.requestID, rule=req.rule,
+          status="unsupported", reason="foundation does not evaluate request rules"}
+      end
+      return {status="INPUT_REVIEW_ONLY", applicable=false, registryRevision=r.revision,
+        rulesVersion=input.rulesVersion, site=copy(s), city=copy(input.city),
+        profile=copy(input.profile), unsupported=unsupported}
+    end
+
+    M.freeze = guarded(function(r, input)
+      local report = review(r, input)
+      -- Private copies are never exposed. inspect() returns a disposable deep copy.
+      local frozenRegistry, frozenInput = copy(r), copy(input)
+      return {
+        inspect=function() return copy(report) end,
+        revalidate=guarded(function(currentRegistry, currentInput)
+          review(currentRegistry, currentInput)
+          requireThat(same(frozenRegistry, currentRegistry) and same(frozenInput, currentInput),
+            "snapshot invalidated; explicit new review required")
+          return true
+        end)
+      }
+    end)
+
+    return M
+    end)()
+
+
+end;
+AMT_BundledModules["amt_mc_futurecity_observer"] = function()
+    -- Generated by build_multicity.py; edit independent source only.
+
+    AMT_MC_FutureObserver = (function()
+    -- Experimental read-only engine adapter, Lua 5.1. Explicitly built into MC r41.
+    -- Dependencies are explicit; this module never imports or writes engine globals.
+    local M = {}
+    local MAX = 9007199254740991
+
+    local function check(ok, message)
+      if not ok then error("error: " .. message, 0) end
+    end
+    local function integer(v, minimum)
+      return type(v) == "number" and v == v and v >= minimum and v <= MAX
+        and v == math.floor(v)
+    end
+    local function object(v, label)
+      if type(v) ~= "table" and type(v) ~= "userdata" then
+        error("capability: missing " .. label, 0)
+      end
+      return v
+    end
+    local function method(v, key)
+      object(v, key)
+      local fn = v[key]
+      if type(fn) ~= "function" then error("capability: missing " .. key, 0) end
+      return fn
+    end
+    local function call(v, key, ...)
+      return method(v, key)(v, ...)
+    end
+
+    local function collect(env, playerID)
+      check(integer(playerID, 0), "invalid playerID")
+      object(env, "env")
+      local cfg = object(object(env.PlayerConfigurations, "PlayerConfigurations")[playerID],
+        "player configuration")
+      local vis = object(object(env.PlayersVisibility, "PlayersVisibility")[playerID],
+        "player visibility")
+      local getPlot = method(env.Map, "GetPlot") -- Map uses a static (dot) call.
+      method(vis, "IsRevealed")
+      local source = call(cfg, "GetMapPins")
+      -- Base UI enumerates this as a map with pairs, not an ipairs list.
+      -- A metatable/proxy cannot certify a complete enumeration here.
+      check(type(source) == "table" and getmetatable(source) == nil,
+        "GetMapPins must return a complete plain table")
+      local pins, names, seen = {}, {}, {}
+      for _, pin in pairs(source) do
+        local icon = call(pin, "GetIconName")
+        check(type(icon) == "string", "unreadable pin icon")
+        if icon == "ICON_DISTRICT_CITY_CENTER" then
+          local owner = call(pin, "GetPlayerID")
+          check(integer(owner, 0) and owner == playerID, "pin player mismatch")
+          local id = call(pin, "GetID")
+          check(integer(id, 0) and not seen[id], "invalid or duplicate pinID")
+          seen[id] = true
+          local x, y = call(pin, "GetHexX"), call(pin, "GetHexY")
+          check(integer(x, 0) and integer(y, 0), "invalid pin coordinates")
+          local name = call(pin, "GetName")
+          -- DMT explicitly permits nil for an unlabeled pin; do not coerce other types.
+          check(name == nil or type(name) == "string", "invalid pin name")
+          if name == nil then name = "" end
+          local plot = object(getPlot(x, y), "plot")
+          check(call(plot, "GetX") == x and call(plot, "GetY") == y,
+            "plot coordinates mismatch (including wrapped coordinates)")
+          local index = call(plot, "GetIndex")
+          check(integer(index, 0), "invalid plot index")
+          -- Coordinates/index are geometry. Do not read ownership/city facts until
+          -- reveal is explicitly true. Hidden anchors cannot fit the strict schema
+          -- without inventing facts, so reject the WHOLE observation instead.
+          check(call(vis, "IsRevealed", index) == true, "canonical pin not explicitly revealed")
+          local hasCity = call(plot, "IsCity")
+          local isOwned = call(plot, "IsOwned")
+          local ownerID = call(plot, "GetOwner")
+          check(type(hasCity) == "boolean", "invalid IsCity result")
+          check(type(isOwned) == "boolean" and integer(ownerID, -1), "invalid ownership facts")
+          check(isOwned == (ownerID >= 0), "inconsistent ownership facts")
+          pins[#pins + 1] = {pinID=id, playerID=playerID,
+            districtType="DISTRICT_CITY_CENTER", x=x, y=y, revealed=true,
+            ownerID=ownerID, hasCity=hasCity}
+          names[id] = name -- Presentation only; never included in foundation anchors.
+        end
+      end
+      table.sort(pins, function(a, b) return a.pinID < b.pinID end)
+      -- Do not select/register sites, fabricate real cities/revisions, or persist.
+      return {playerID=playerID, pins=pins, names=names}
+    end
+
+    function M.collect(env, playerID)
+      local ok, result = pcall(collect, env, playerID)
+      if not ok then
+        -- Exceptions from API lookup/call also reject the full snapshot.
+        if type(result) ~= "string" then return nil, "error: engine exception" end
+        if string.match(result, "^capability:") or string.match(result, "^error:") then
+          return nil, result
+        end
+        return nil, "error: " .. result
+      end
+      return result
+    end
+
+    return M
+    end)()
+
+
+end;
+AMT_BundledModules["amt_mc_futurecity_storage"] = function()
+    -- Generated by build_multicity.py; edit independent source only.
+
+    AMT_MC_FutureStorage = (function()
+    -- Strict data-only registry codec. Never evaluates saved Lua or uses DMT decode.
+    local M = {KEY="AMT_LINKED_FUTURE_SITES_V1"}
+    local LIMIT = 262144
+    local function guard(fn)
+      return function(...)
+        local ok, a, b = pcall(fn, ...)
+        if not ok then return nil, tostring(a) end
+        return a, b
+      end
+    end
+    local function atom(tag, s) return tag .. tostring(#s) .. ":" .. s end
+    local function encode(v)
+      local kind = type(v)
+      if kind == "string" then return atom("s", v) end
+      if kind == "number" then return atom("n", string.format("%.17g", v)) end
+      if kind == "boolean" then return v and "b1" or "b0" end
+      assert(kind == "table", "unsupported data")
+      local keys, parts = {}, {}
+      for k in pairs(v) do keys[#keys+1] = k end
+      table.sort(keys, function(a,b)
+        if type(a) ~= type(b) then return type(a) < type(b) end
+        return a < b
+      end)
+      parts[1] = "t" .. tostring(#keys) .. ":"
+      for _, k in ipairs(keys) do
+        parts[#parts+1] = encode(k); parts[#parts+1] = encode(v[k])
+      end
+      return table.concat(parts)
+    end
+    M.encode = guard(function(F, registry)
+      local checked, reason = F.restore(registry); assert(checked, reason)
+      local raw = "AMTF1:" .. encode(checked)
+      assert(#raw <= LIMIT, "registry byte limit exceeded")
+      return raw
+    end)
+    M.decode = guard(function(F, raw, playerID)
+      assert(type(raw) == "string" and #raw <= LIMIT and string.sub(raw,1,6)=="AMTF1:",
+        "invalid future registry encoding")
+      local pos, nodes = 7, 0
+      local function length()
+        local stop = string.find(raw, ":", pos, true)
+        assert(stop and stop-pos <= 6, "invalid length")
+        local s = string.sub(raw,pos,stop-1)
+        assert(string.match(s,"^%d+$") and (#s==1 or string.sub(s,1,1)~="0"), "invalid length")
+        pos = stop+1
+        local n = tonumber(s); assert(n <= LIMIT, "length limit")
+        return n
+      end
+      local read
+      read = function(depth)
+        nodes=nodes+1; assert(nodes <= 20000 and depth <= 65, "decode limit")
+        local tag=string.sub(raw,pos,pos); pos=pos+1
+        if tag=="b" then
+          local b=string.sub(raw,pos,pos); pos=pos+1
+          assert(b=="0" or b=="1", "invalid boolean"); return b=="1"
+        end
+        if tag=="s" or tag=="n" then
+          local n=length(); assert(pos+n-1<=#raw, "truncated atom")
+          local s=string.sub(raw,pos,pos+n-1); pos=pos+n
+          if tag=="s" then return s end
+          local v=tonumber(s)
+          assert(v and v==v and v>-math.huge and v<math.huge, "invalid number")
+          return v
+        end
+        assert(tag=="t", "invalid data tag")
+        local n=length(); assert(n<=10000, "table limit")
+        local t={}
+        for i=1,n do
+          local k=read(depth+1)
+          assert(type(k)=="string" or type(k)=="number", "invalid key")
+          assert(t[k]==nil, "duplicate key")
+          t[k]=read(depth+1)
+        end
+        return t
+      end
+      local value=read(0); assert(pos==#raw+1, "trailing data")
+      local checked, reason=F.restore(value); assert(checked,reason)
+      assert(checked.playerID==playerID, "registry player mismatch")
+      -- Reject alternate numeric spellings and noncanonical encodings too.
+      assert(M.encode(F,checked)==raw, "noncanonical encoding")
+      return checked
+    end)
+    M.load = guard(function(F,cfg,playerID)
+      local raw=cfg:GetValue(M.KEY)
+      if raw==nil then return assert(F.newRegistry(playerID)), nil end
+      local r, reason=M.decode(F,raw,playerID); assert(r,reason)
+      return r, raw
+    end)
+    M.save = guard(function(F,cfg,playerID,registry,expectedRaw)
+      assert(registry.playerID==playerID, "registry player mismatch")
+      local raw, reason=M.encode(F,registry); assert(raw,reason)
+      assert(M.decode(F,raw,playerID))
+      assert(cfg:GetValue(M.KEY)==expectedRaw, "registry changed; reopen required")
+      cfg:SetValue(M.KEY,raw)
+      local readback=cfg:GetValue(M.KEY)
+      assert(readback==raw, "save readback failed; persistence unknown, reopen required")
+      assert(M.decode(F,readback,playerID))
+      return raw
+    end)
+    return M
+    end)()
+
+
+end;
+AMT_BundledModules["amt_mc_futurecity_controller"] = function()
+    -- Generated by build_multicity.py; edit independent source only.
+
+    AMT_MC_FutureController = (function()
+    -- Session-only input review controller. No engine globals, solver, pins or undo.
+    local M = {}
+    local RULES="r41-input-v1"
+    local function clone(v)
+      if type(v)~="table" then return v end
+      local out={}; for k,x in pairs(v) do out[k]=clone(x) end; return out
+    end
+    local function equal(a,b)
+      if type(a)~=type(b) then return false end
+      if type(a)~="table" then return a==b end
+      for k,v in pairs(a) do if not equal(v,b[k]) then return false end end
+      for k in pairs(b) do if a[k]==nil then return false end end
+      return true
+    end
+    function M.open(F,S,cfg,playerID,collect)
+      local registry,token=S.load(F,cfg,playerID)
+      if not registry then return nil,token end
+      local initial,why=collect(); if not initial then return nil,why end
+      local active=true
+      local selectedCity,selectedPin,selectedSite,handle,frozenRegistry,frozenInput
+      local api={}
+      local function invalidate()
+        handle,frozenRegistry,frozenInput=nil,nil,nil
+      end
+      local function guard(fn)
+        return function(...)
+          if not active then return nil,"session closed; reopen required" end
+          local ok,a,b=pcall(fn,...)
+          if not ok then
+            invalidate(); selectedCity,selectedPin,selectedSite=nil,nil,nil
+            return nil,tostring(a)
+          end
+          return a,b
+        end
+      end
+      local function observe()
+        local current,raw=S.load(F,cfg,playerID); assert(current,raw)
+        assert(raw==token,"registry changed or damaged; reopen required")
+        local observed,reason=collect(); assert(observed,reason)
+        return observed
+      end
+      local function find(list,key,value)
+        local found
+        for _,v in ipairs(list) do if v[key]==value then assert(not found,"duplicate identity"); found=v end end
+        assert(found,"selected identity missing"); return found
+      end
+      local function facts()
+        assert(selectedCity and selectedPin,"explicitly select one real city and one center pin")
+        local obs=observe()
+        local city=find(obs.cities,"cityID",selectedCity.cityID)
+        local pin=find(obs.pins,"pinID",selectedPin.pinID)
+        assert(equal(city,selectedCity),"real city changed; explicitly select again")
+        assert(equal(pin,selectedPin),"anchor changed; rebinding unsupported")
+        return obs,city
+      end
+      local function stage(name,population,slots)
+        local obs,city=facts()
+        assert(type(name)=="string" and #name>0 and #name<=120,"site name requires 1-120 bytes")
+        local nextRegistry,id
+        if selectedSite then
+          nextRegistry=registry; id=selectedSite
+          local saved=find(registry.sites,"siteID",id)
+          if saved.name~=name then nextRegistry=assert(F.rename(nextRegistry,id,name)) end
+          if saved.profile.expectedPopulation~=population or saved.profile.slots~=slots then
+            nextRegistry=assert(F.updateProfile(nextRegistry,id,population,slots))
+          end
+        else
+          nextRegistry,id=F.register(registry,obs.pins,selectedPin.pinID,name,
+            {revision=1,expectedPopulation=population,slots=slots,requests={}})
+          assert(nextRegistry,id)
+        end
+        local site=find(nextRegistry.sites,"siteID",id)
+        local input={playerID=playerID,siteID=id,pins=obs.pins,city=city,
+          profile=site.profile,rulesVersion=RULES}
+        local nextHandle,reason=F.freeze(nextRegistry,input); assert(nextHandle,reason)
+        return nextRegistry,input,nextHandle
+      end
+      api.choices=guard(function() return clone(observe()) end)
+      api.selectCity=guard(function(id)
+        invalidate(); selectedCity=clone(find(observe().cities,"cityID",id))
+        return clone(selectedCity)
+      end)
+      api.selectPin=guard(function(id)
+        invalidate(); selectedPin,selectedSite=nil,nil
+        local obs=observe(); local pin=find(obs.pins,"pinID",id)
+        for _,s in ipairs(registry.sites) do
+          if not s.deleted and (s.anchor.pinID==id or (s.anchor.x==pin.x and s.anchor.y==pin.y)) then
+            assert(equal(s.anchor,pin),"saved anchor changed; rebinding unsupported")
+            -- Validate duplicates using the foundation, with a real city only when selected.
+            selectedSite=s.siteID
+          end
+        end
+        if selectedSite then
+          local site=find(registry.sites,"siteID",selectedSite)
+          -- Duplicate plot/ID checks without creating a new persistent registry.
+          local count=0
+          for _,p in ipairs(obs.pins) do
+            if p.pinID==id or (p.x==pin.x and p.y==pin.y) then count=count+1 end
+          end
+          assert(count==1,"duplicate anchor")
+          selectedPin=clone(pin); return clone(site)
+        end
+        local trial,reason=F.register(registry,obs.pins,id,"Draft",
+          {revision=1,expectedPopulation=1,slots=0,requests={}})
+        assert(trial,reason); selectedPin=clone(pin)
+        return {name="",profile={expectedPopulation=1,slots=0}}
+      end)
+      api.review=guard(function(name,population,slots)
+        local nextRegistry,input,nextHandle=stage(name,population,slots)
+        frozenRegistry,frozenInput,handle=nextRegistry,clone(input),nextHandle
+        return handle.inspect()
+      end)
+      api.save=guard(function(name,population,slots)
+        local nextRegistry,input=stage(name,population,slots)
+        local raw,reason=S.save(F,cfg,playerID,nextRegistry,token)
+        if not raw then active=false; error(reason,0) end
+        registry,token=nextRegistry,raw; selectedSite=input.siteID; invalidate()
+        return clone(find(registry.sites,"siteID",selectedSite))
+      end)
+      api.revalidate=guard(function(name,population,slots)
+        assert(handle,"no review; explicitly select and review again")
+        if name~=nil or population~=nil or slots~=nil then
+          local report=handle.inspect()
+          assert(name==report.site.name and population==report.profile.expectedPopulation
+            and slots==report.profile.slots,"form changed; explicit new review required")
+        end
+        local obs,city=facts()
+        local input=clone(frozenInput); input.pins,input.city=obs.pins,city
+        local ok,reason=handle.revalidate(frozenRegistry,input); assert(ok,reason)
+        return true
+      end)
+      api.summary=guard(function()
+        assert(api.revalidate())
+        local r=handle.inspect(); local s=r.site; local c=r.city; local p=r.profile
+        local nameHex=string.gsub(s.name,".",function(ch) return string.format("%02x",string.byte(ch)) end)
+        return string.format("[AMT] INPUT_REVIEW_ONLY applicable=false\n"
+          .."nameUTF8Hex=%s\n"
+          .."player=%.0f cityID=%.0f city=(%.0f,%.0f) population=%.0f signature=%s\n"
+          .."siteID=%s pinID=%.0f anchor=(%.0f,%.0f) registryRevision=%.0f siteRevision=%.0f\n"
+          .."expectedPopulation=%.0f slots=%.0f profileRevision=%.0f unsupported=%d rules=%s\n"
+          .."persistence=%s; no layout / legality / performance claim",
+          nameHex,playerID,c.cityID,c.x,c.y,c.population,c.observationSignature or "legacy",
+          s.siteID,s.anchor.pinID,s.anchor.x,s.anchor.y,r.registryRevision,s.revision,
+          p.expectedPopulation,p.slots,p.revision,#r.unsupported,RULES,
+          equal(frozenRegistry,registry) and "saved" or "unsaved draft")
+      end)
+      api.close=function() active=false; invalidate(); selectedCity,selectedPin,selectedSite=nil,nil,nil end
+      return api
+    end
+    return M
+    end)()
+
+
+end;
+AMT_BundledModules["amt_mc_futurecity_adapter"] = function()
+    -- Generated by build_multicity.py; edit independent source only.
+
+    AMT_MC_FutureAdapter = (function()
+    -- Read-only engine collection. Signature means ONLY these observed city fields.
+    local M = {}
+    local function integer(v,min)
+      return type(v)=="number" and v==v and v>=min and v<=9007199254740991 and v==math.floor(v)
+    end
+    function M.collect(Observer,env,playerID)
+      local ok,result=pcall(function()
+        local out,reason=Observer.collect(env,playerID); assert(out,reason)
+        local player=env.Players[playerID]; assert(player,"player unavailable")
+        out.cities={}
+        local seen={}
+        for _,city in player:GetCities():Members() do
+          local id,owner=city:GetID(),city:GetOwner()
+          local x,y,pop=city:GetX(),city:GetY(),city:GetPopulation()
+          assert(integer(id,0) and not seen[id] and owner==playerID,"invalid real city identity")
+          assert(integer(x,0) and integer(y,0) and integer(pop,1),"invalid real city facts")
+          seen[id]=true
+          local signature=string.format("city-fields-v1:%.0f:%.0f:%.0f:%.0f:%.0f",owner,id,x,y,pop)
+          out.cities[#out.cities+1]={cityID=id,playerID=owner,x=x,y=y,population=pop,
+            hasCity=true,observationSignature=signature}
+        end
+        table.sort(out.cities,function(a,b) return a.cityID<b.cityID end)
+        return out
+      end)
+      if not ok then return nil,"city observation unavailable: "..tostring(result) end
+      return result
+    end
+    local function copy(value)
+      if type(value)~="table" then return value end
+      local result={};for key,item in pairs(value) do result[key]=copy(item) end
+      return result
+    end
+
+    function M.buildRoster(Foundation,registry,observed,defaultName)
+      local ok,roster,nextRegistry=pcall(function()
+        local staged,reason=Foundation.restore(registry);assert(staged,reason)
+        assert(observed.playerID==staged.playerID,"roster player mismatch")
+        -- Collection is complete before reconciliation; only explicit save persists
+        -- these tombstones. A replacement gets a new siteID, never the old profile.
+        for _,saved in ipairs(staged.sites) do
+          if not saved.deleted then
+            local present=false
+            for _,pin in ipairs(observed.pins or {}) do
+              local matches=true
+              for key,value in pairs(saved.anchor) do
+                if pin[key]~=value then matches=false;break end
+              end
+              if matches then present=true;break end
+            end
+            if not present then
+              local nextRegistry,why=Foundation.delete(staged,saved.siteID)
+              assert(nextRegistry,why)
+              staged=nextRegistry
+            end
+          end
+        end
+        local result={}
+        for _,pin in ipairs(observed.pins or {}) do
+          if pin.revealed==true and pin.ownerID==-1 and pin.hasCity==false then
+            local site
+            for _,saved in ipairs(staged.sites) do
+              local anchor=saved.anchor
+              if not saved.deleted and (anchor.pinID==pin.pinID
+                or (anchor.x==pin.x and anchor.y==pin.y)) then
+                assert(not site,"duplicate future anchor")
+                for key,value in pairs(anchor) do assert(pin[key]==value,"future anchor changed; reopen required") end
+                site=saved
+              end
+            end
+            local name=(observed.names or {})[pin.pinID]
+            if name==nil or name=="" then name=defaultName(pin.pinID) end
+            assert(type(name)=="string" and #name>0,"future display name unavailable")
+            if not site then
+              local id
+              staged,id=Foundation.register(staged,observed.pins,pin.pinID,name,
+                {revision=1,expectedPopulation=1,slots=0,requests={}})
+              assert(staged,id)
+              for _,saved in ipairs(staged.sites) do if saved.siteID==id then site=saved;break end end
+            end
+            result[#result+1]={participantKind="FUTURE_CITY",playerID=observed.playerID,
+              participantID="SITE:"..observed.playerID..":"..site.siteID,siteID=site.siteID,
+              name=name,centerX=pin.x,centerY=pin.y,anchor=copy(pin),profile=copy(site.profile)}
+          end
+        end
+        return result,staged
+      end)
+      if not ok then return nil,"future roster unavailable: "..tostring(roster) end
+      return roster,nextRegistry
+    end
+
+    function M.planningView(participant)
+      assert(participant.participantKind=="FUTURE_CITY" and participant.cityID==nil,
+        "future view requires a site identity, not a cityID")
+      local p=copy(participant)
+      return {isFuturePlanningTarget=true,participantID=p.participantID,siteID=p.siteID,
+        GetOwner=function() return p.playerID end,
+        GetX=function() return p.centerX end,GetY=function() return p.centerY end,
+        GetName=function() return p.name end,GetPopulation=function() return 1 end}
+    end
+    return M
+    end)()
+
+
+end;
+AMT_BundledModules["amt_mc_futurecity_ui"] = function()
+
+    -- Optional input-only child page. The four-city parent owns session and queue.
+    AMT_MC_FutureUI = {open=false}
+    local U=AMT_MC_FutureUI
+    local ctl,playerID,parent
+    local population,slots=1,0
+    local TEXT={
+      TITLE="LOC_AMT_MC_FUTURE_TITLE", NOTICE="LOC_AMT_MC_FUTURE_NOTICE",
+      SELECT_PIN="LOC_AMT_MC_FUTURE_SELECT_PIN",
+      REAL_POP="LOC_AMT_MC_FUTURE_REAL_POP", INVALID="LOC_AMT_MC_FUTURE_INVALID",
+      DRAFT="LOC_AMT_MC_FUTURE_DRAFT", REVIEWED="LOC_AMT_MC_FUTURE_REVIEWED",
+      SAVED="LOC_AMT_MC_FUTURE_SAVED"
+    }
+    local function L(key) return Locale.Lookup(assert(TEXT[key],"unknown future text key")) end
+    local function status(key,detail)
+      Controls.FutureStatus:SetText(L(key)..(detail and (" "..tostring(detail)) or ""))
+    end
+    local function counts()
+      Controls.FuturePopulation:SetText(tostring(population))
+      Controls.FutureSlots:SetText(tostring(slots))
+    end
+    function U.Available()
+      return AMT_MC_FutureFoundation and AMT_MC_FutureObserver and AMT_MC_FutureStorage
+        and AMT_MC_FutureController and AMT_MC_FutureAdapter
+        and type(AMT_MC_FutureController.open)=="function"
+        and type(AMT_MC_FutureFoundation.freeze)=="function"
+        and type(AMT_MC_FutureStorage.save)=="function"
+        and type(AMT_MC_FutureObserver.collect)=="function"
+        and type(AMT_MC_FutureAdapter.collect)=="function"
+    end
+    function U.InvalidateForProgression()
+      if not U.open then return end
+      -- The city observation signature does not include research/civics. End
+      -- this review controller explicitly; a new review requires parent return.
+      if ctl then ctl.close(); ctl=nil end
+      Controls.FutureSummary:SetText("")
+      status("INVALID",Locale.Lookup("LOC_AMT_RULES_REFRESHED"))
+    end
+    function U.Close(returnToParent)
+      local previous=parent
+      if ctl then ctl.close(); ctl=nil end
+      Controls.FutureBlocker:SetHide(true)
+      Controls.FutureSummary:SetText("")
+      U.open=false; playerID=nil; parent=nil
+      if returnToParent~=false and previous then previous.returnToParent() end
+    end
+    local function action(fn)
+      return function(...)
+        if not U.open or not ctl then return end
+        if Game.GetLocalPlayer()~=playerID or not parent.valid() then U.Close(); return end
+        local ok,err=pcall(fn,...)
+        if not ok then
+          -- No deferred work or auto-save. Unexpected UI failure abandons session.
+          U.Close()
+        end
+      end
+    end
+    local function failed(reason)
+      Controls.FutureSummary:SetText("")
+      Controls.FuturePinPull:GetButton():SetText(L("SELECT_PIN"))
+      status("INVALID",reason)
+    end
+    local function labelCity(c)
+      return string.format("cityID %.0f (%d,%d) / %s %.0f",c.cityID,c.x,c.y,L("REAL_POP"),c.population)
+    end
+    local function labelPin(p)
+      return string.format("pinID %.0f (%d,%d)",p.pinID,p.x,p.y)
+    end
+    function U.Open(context)
+      if U.open or not U.Available() or type(context)~="table"
+        or type(context.valid)~="function" or not context.valid()
+        or not UIManager:IsInPopupQueue(ContextPtr) then return false end
+      parent=context
+      playerID=Game.GetLocalPlayer()
+      local env={PlayerConfigurations=PlayerConfigurations,PlayersVisibility=PlayersVisibility,Map=Map,Players=Players}
+      local reason
+      ctl,reason=AMT_MC_FutureController.open(AMT_MC_FutureFoundation,AMT_MC_FutureStorage,
+        PlayerConfigurations[playerID],playerID,function()
+          assert(Game.GetLocalPlayer()==playerID,"active player changed")
+          return AMT_MC_FutureAdapter.collect(AMT_MC_FutureObserver,env,playerID)
+        end)
+      if not ctl then print("[AMT] open refused: "..tostring(reason)); return false,reason end
+      local choices; choices,reason=ctl.choices()
+      if not choices then U.Close(); return false,reason end
+      population,slots=1,0; counts()
+      Controls.FutureNameEdit:SetText("")
+      Controls.FutureSummary:SetText("")
+      Controls.FuturePinPull:ClearEntries()
+      Controls.FuturePinPull:GetButton():SetText(L("SELECT_PIN"))
+      local city; city,reason=ctl.selectCity(context.cityID)
+      if not city then U.Close(); return false,reason end
+      Controls.FutureCityContext:SetText(tostring(context.cityName or "").." / "..labelCity(city))
+      for _,pin in ipairs(choices.pins) do
+        local id,text=pin.pinID,labelPin(pin); local entry={}
+        Controls.FuturePinPull:BuildEntry("InstanceOne",entry)
+        entry.Button:SetText(text)
+        entry.Button:RegisterCallback(Mouse.eLClick,action(function()
+          local selected,why=ctl.selectPin(id)
+          Controls.FutureSummary:SetText("")
+          if not selected then failed(why); return end
+          Controls.FuturePinPull:GetButton():SetText(text..(selected.siteID and (" / "..selected.siteID) or ""))
+          Controls.FutureNameEdit:SetText(selected.name)
+          population,slots=selected.profile.expectedPopulation,selected.profile.slots; counts(); status("DRAFT")
+        end))
+      end
+      Controls.FuturePinPull:CalculateInternals()
+      status("NOTICE")
+      Controls.SettingsBlocker:SetHide(true)
+      Controls.FutureBlocker:SetHide(false)
+      U.open=true
+      return true
+    end
+    function U.Initialize()
+      local function changed(which,delta)
+        if which=="population" then population=math.max(1,math.min(999,population+delta))
+        else slots=math.max(0,math.min(999,slots+delta)) end
+        counts(); Controls.FutureSummary:SetText(""); status("DRAFT")
+      end
+      Controls.FuturePopulationMinus:RegisterCallback(Mouse.eLClick,action(function() changed("population",-1) end))
+      Controls.FuturePopulationPlus:RegisterCallback(Mouse.eLClick,action(function() changed("population",1) end))
+      Controls.FutureSlotsMinus:RegisterCallback(Mouse.eLClick,action(function() changed("slots",-1) end))
+      Controls.FutureSlotsPlus:RegisterCallback(Mouse.eLClick,action(function() changed("slots",1) end))
+      local function review()
+        local report,reason=ctl.review(Controls.FutureNameEdit:GetText(),population,slots)
+        if not report then failed(reason); return false end
+        local text; text,reason=ctl.summary()
+        if not text then failed(reason); return false end
+        Controls.FutureSummary:SetText((string.gsub(text,"\n","[NEWLINE]")))
+        Controls.FutureSummaryScroll:CalculateInternalSize()
+        status("REVIEWED"); return true
+      end
+      Controls.FutureReviewButton:RegisterCallback(Mouse.eLClick,action(review))
+      Controls.FutureSaveButton:RegisterCallback(Mouse.eLClick,action(function()
+        local saved,reason=ctl.save(Controls.FutureNameEdit:GetText(),population,slots)
+        Controls.FutureSummary:SetText("")
+        if not saved then failed(reason); return end
+        status("SAVED",saved.siteID)
+      end))
+      Controls.FutureRevalidateButton:RegisterCallback(Mouse.eLClick,action(function()
+        local ok,reason=ctl.revalidate(Controls.FutureNameEdit:GetText(),population,slots)
+        if not ok then failed(reason); return end
+        -- Re-review current form too; edited fields must not export an old summary.
+        review()
+      end))
+      Controls.FutureCloseButton:RegisterCallback(Mouse.eLClick,U.Close)
+    end
+
+end;
+AMT_BundledModules["amt_mc_future_planning"] = function()
+
+
+    AMT_MultiCity = AMT_MultiCity or {};
+    AMT_MultiCity.FuturePlanning = AMT_MultiCity.FuturePlanning or {};
+    local FuturePlanning = AMT_MultiCity.FuturePlanning;
+
+    local function Copy(value)
+        if type(value) ~= "table" then return value; end
+        local result = {};
+        for key, item in pairs(value) do result[key] = Copy(item); end
+        return result;
+    end
+
+    local function TypeAt(rows, index, field)
+        if index == nil or index < 0 then return nil; end
+        local row = rows and rows[index];
+        assert(row and type(row[field]) == "string", "visible map type unavailable: " .. field);
+        return row[field];
+    end
+
+    function FuturePlanning.Observe(playerID, participants, env)
+        local ok, result = pcall(function()
+            assert(playerID == env.Game.GetLocalPlayer(), "future observer player changed");
+            local observed, reason = env.Observer.collect({
+                PlayerConfigurations = env.PlayerConfigurations,
+                PlayersVisibility = env.PlayersVisibility, Map = env.Map,
+            }, playerID);
+            assert(observed, reason);
+            local anchors = {};
+            for _, pin in ipairs(observed.pins) do anchors[pin.pinID] = pin; end
+            local cities = {};
+            for _, city in env.Players[playerID]:GetCities():Members() do
+                table.insert(cities, { cityID = city:GetID(), playerID = city:GetOwner(),
+                    x = city:GetX(), y = city:GetY() });
+            end
+            table.sort(cities, function(a, b) return a.cityID < b.cityID; end);
+            local facts = {};
+            for _, participant in ipairs(participants) do
+                assert(participant.participantKind == "FUTURE_CITY" and participant.cityID == nil,
+                    "future observation requires a site identity");
+                local anchor = participant.anchor and anchors[participant.anchor.pinID];
+                assert(AMT_MultiCity.Contract.ValidateFutureAnchor(anchor, playerID,
+                    participant.centerX, participant.centerY), "future center changed or unavailable");
+                local plots, seen = {}, {};
+                -- The outer ring records neighbors used by complete-layout adjacency.
+                for _, plot in ipairs(env.GetPlotsWithinXTiles(participant.centerX, participant.centerY, 4)) do
+                    local index = plot:GetIndex();
+                    if not seen[index] then
+                        seen[index] = true;
+                        local row = { index = index, x = plot:GetX(), y = plot:GetY(),
+                            revealed = env.PlayersVisibility[playerID]:IsRevealed(index) == true };
+                        if row.revealed then
+                            row.ownerID = plot:GetOwner();
+                            row.hasCity = plot:IsCity();
+                            row.terrainType = TypeAt(env.GameInfo.Terrains, plot:GetTerrainType(), "TerrainType");
+                            row.featureType = TypeAt(env.GameInfo.Features, plot:GetFeatureType(), "FeatureType");
+                            row.improvementType = TypeAt(env.GameInfo.Improvements, plot:GetImprovementType(), "ImprovementType");
+                            row.districtType = TypeAt(env.GameInfo.Districts, plot:GetDistrictType(), "DistrictType");
+                            row.wonderType = TypeAt(env.GameInfo.Buildings, plot:GetWonderType(), "BuildingType");
+                            for field, method in pairs({ water = "IsWater", mountain = "IsMountain",
+                                hills = "IsHills", lake = "IsLake", river = "IsRiver", freshWater = "IsFreshWater",
+                                coastalLand = "IsCoastalLand", impassable = "IsImpassable", appeal = "GetAppeal" }) do
+                                if type(plot[method]) == "function" then row[field] = plot[method](plot); end
+                            end
+                            local resource = env.ReadVisibleResource(plot, playerID);
+                            if resource then
+                                row.resourceType = resource.ResourceType;
+                                row.resourceClass = resource.ResourceClassType;
+                            end
+                            local purchase = env.GetPurchaseCity(plot);
+                            if purchase then row.purchaseCityID = purchase:GetID(); end
+                        end
+                        table.insert(plots, row);
+                    end
+                end
+                table.sort(plots, function(a, b) return a.index < b.index; end);
+                facts[participant.participantID] = { anchor = Copy(anchor), plots = plots,
+                    realCityCenters = Copy(cities) };
+            end
+            return facts;
+        end);
+        if not ok then return nil, tostring(result); end
+        return result;
+    end
+
+    function FuturePlanning.BuildProfileInput(item, participant, pins, env)
+        assert(participant and participant.participantKind == "FUTURE_CITY"
+            and participant.playerID == env.playerID and participant.cityID == nil
+            and item.cityID == nil and item.participantID == participant.participantID
+            and item.siteID == participant.siteID, "future profile identity changed");
+        local diff, reason = AMT_MultiCity.Transaction.BuildDiff(pins);
+        assert(diff, reason);
+        local removed, seen, pinned = {}, {}, {};
+        for _, pin in ipairs(diff.rollbackRecords.removed) do removed[pin.x .. "_" .. pin.y] = true; end
+        for _, pin in ipairs(pins.existingPins) do
+            if pin.participantID == item.participantID and not removed[pin.x .. "_" .. pin.y]
+                and pin.subjectType == "DISTRICT" and env.IsPopulationDistrict(pin.subjectKey) then
+                local strategy = env.DistrictStrategy(pin.subjectKey);
+                if strategy and not seen[strategy] then
+                    seen[strategy] = true;
+                    table.insert(pinned, pin.subjectKey);
+                end
+            end
+        end
+        table.sort(pinned);
+        return { participantID = item.participantID, participantKind = "FUTURE_CITY",
+            playerID = participant.playerID, siteID = participant.siteID, name = item.name,
+            centerX = participant.centerX, centerY = participant.centerY, anchor = Copy(participant.anchor),
+            savedRevision = item.savedRevision, savedIntent = Copy(item.savedIntent),
+            resolvedPlan = Copy(item.resolvedPlan or item.savedIntent),
+            cityInput = { manualPinnedSpecialtyTypes = pinned }, clearPreview = Copy(diff.rollbackRecords.removed) };
+    end
+
+    function FuturePlanning.VisibleTilePenalty(plot, weights, gameInfo)
+        local yields = {};
+        local function Add(rows, field, key)
+            if not rows or not key then return; end
+            for row in rows() do
+                if row[field] == key then
+                    yields[row.YieldType] = (yields[row.YieldType] or 0) + (tonumber(row.YieldChange) or 0);
+                end
+            end
+        end
+        Add(gameInfo.Terrain_YieldChanges, "TerrainType", plot.terrainType);
+        Add(gameInfo.Feature_YieldChanges, "FeatureType", plot.featureType);
+        Add(gameInfo.Resource_YieldChanges, "ResourceType", plot.resourceType);
+        local penalty = 0;
+        for kind, amount in pairs(yields) do penalty = penalty + math.max(0, amount) * (weights[kind] or 0); end
+        penalty = penalty + math.max(0, yields.YIELD_FOOD or 0) * 0.45
+            + math.max(0, yields.YIELD_PRODUCTION or 0) * 0.65;
+        if plot.resourceType then penalty = penalty + 2; end
+        return penalty * 0.65;
+    end
+
+    function FuturePlanning.ValidateSubjects(snapshot, getRow, isUnique)
+        for _, participantID in ipairs(snapshot.orderedParticipantIDs) do
+            local intent = snapshot.participants[participantID].savedIntent or {};
+            for kind, selection in pairs(intent.selectedSubjects or {}) do
+                for key, enabled in pairs(selection) do
+                    if enabled and not getRow(kind, key) then return false, "unknown planning subject: " .. tostring(key); end
+                end
+            end
+            for _, key in ipairs(intent.specialtyOrder or {}) do
+                if not getRow("DISTRICT", key) then return false, "unknown planning subject: " .. tostring(key); end
+            end
+            for key, enabled in pairs(intent.improvementSelections or {}) do
+                if enabled and not getRow("IMPROVEMENT", key) then return false, "unknown planning subject: " .. tostring(key); end
+            end
+        end
+        for key, entry in pairs(snapshot.uniqueDistrictSaved or {}) do
+            if entry.mode ~= "OFF" and (not getRow("DISTRICT", key) or not isUnique(key)) then
+                return false, "unknown planning subject: " .. tostring(key);
+            end
+        end
+        return true;
+    end
+
+    function FuturePlanning.CompleteCandidateContexts(snapshot, inputs, env)
+        local function limitRequest(request)
+            for id, limit in pairs(request and request.slotLimitByParticipant or {}) do
+                local participant = snapshot.participants[id];
+                local city = participant and inputs.planningCities[participant.cityID or id];
+                if city then request.slotLimitByParticipant[id] = math.min(limit, city.availableSpecialtySlots); end
+            end
+        end
+        for _, request in ipairs(inputs.requests) do limitRequest(request); end
+        for _, request in ipairs(inputs.improvementRequests) do limitRequest(request); end
+        local function complete(candidate)
+            local raw = candidate.legacy;
+            if raw and raw.futureSiteID then candidate.influenceScope = "UNKNOWN"; end
+            if raw and candidate.subjectType == "DISTRICT" and env.IsCoverage(candidate.subjectKey) then
+                local service = env.Strategy(candidate.subjectKey);
+                candidate.coverageService = service;
+                candidate.coveredParticipantIDs = {};
+                inputs.coverageServices[service] = true;
+                local baseline = inputs.baselineCovered[service] or {};
+                for _, id in ipairs(snapshot.orderedParticipantIDs) do
+                    local other = snapshot.participants[id];
+                    if not baseline[other.cityID or id]
+                        and env.Distance(raw.x, raw.y, other.centerX, other.centerY) <= 6 then
+                        table.insert(candidate.coveredParticipantIDs, id);
+                    end
+                end
+            end
+            for _, support in ipairs(candidate.supportCandidates or {}) do
+                limitRequest(support.request);
+                complete(support.candidate);
+            end
+        end
+        for _, candidates in pairs(inputs.candidatesFor) do
+            for _, candidate in ipairs(candidates) do complete(candidate); end
+        end
+    end
+
+    function FuturePlanning.MakePlanningCity(participant, nativeCity, weights, gameInfo)
+        local future = participant.participantKind == "FUTURE_CITY";
+        assert(future or participant.participantKind == "REAL_CITY", "unknown planning city kind");
+        assert(not future or (participant.cityID == nil and nativeCity == nil
+            and type(participant.siteID) == "string" and participant.siteID ~= ""), "future native city identity");
+        local city = {
+            isPlanningCity = true, participantID = participant.participantID,
+            participantKind = participant.participantKind,
+            key = participant.cityID or participant.participantID,
+            cityID = participant.cityID, siteID = participant.siteID,
+            centerX = participant.centerX, centerY = participant.centerY,
+            name = participant.name, nativeCity = nativeCity,
+            futurePopulation = participant.futurePopulation,
+            availableSpecialtySlots = math.max(0, (tonumber(participant.normalizedSlots) or 0)
+                - #(participant.foundedSpecialtyTypes or {}) - #(participant.manualPinnedSpecialtyTypes or {})),
+            futureFacts = future and Copy(participant.futureFacts) or nil,
+            visibleTilePenalties = {},
+        };
+        if future then
+            assert(city.futureFacts and city.futureFacts.plots, "missing frozen future map facts");
+            for _, plot in ipairs(city.futureFacts.plots) do
+                if plot.revealed then
+                    city.visibleTilePenalties[plot.x .. "_" .. plot.y] =
+                        FuturePlanning.VisibleTilePenalty(plot, weights, gameInfo);
+                end
+            end
+        end
+        return city;
+    end
+
+
+
+end;
 
 include("civ6common");
 include("InstanceManager");
@@ -5016,6 +6880,16 @@ else
 
 end
 
+-- The pure transaction core also protects the independent single-city path.
+-- A failed optional multi-city editor must not prevent loading this core.
+if not (AMT_MultiCity and AMT_MultiCity.Transaction
+    and AMT_MultiCity.Transaction.ApplyAtomic) then
+    local coreOK, coreError = pcall(AMT_BundledModules["amt_mc_transaction"]);
+    if not coreOK then
+
+    end
+end
+
 -- Quick setup is an optional beginner helper module; a missing or broken
 -- module must never disable the unified editor or the single-city path.
 function AMT_MC_IncludeQuickSetupModule()
@@ -5028,6 +6902,17 @@ AMT_MC_QuickSetupState.loadOK, AMT_MC_QuickSetupState.loadError = pcall(
 if not AMT_MC_QuickSetupState.loadOK then
 
 end
+
+-- Optional future input review loads independently from existing solver modules.
+AMT_MC_FutureLoadOK, AMT_MC_FutureLoadError = pcall(function()
+    AMT_BundledModules["amt_mc_futurecity"]();
+    AMT_BundledModules["amt_mc_futurecity_observer"]();
+    AMT_BundledModules["amt_mc_futurecity_storage"]();
+    AMT_BundledModules["amt_mc_futurecity_controller"]();
+    AMT_BundledModules["amt_mc_futurecity_adapter"]();
+    AMT_BundledModules["amt_mc_futurecity_ui"]();
+    AMT_BundledModules["amt_mc_future_planning"]();
+end);
 
 local ENABLE_VERBOSE_LOGGING = false;
 local ENABLE_WONDER_DEBUG = false;
@@ -5653,9 +7538,14 @@ local function IsAutoMapPin(pin, registry)
 end
 
 local function RegisterAutoMapPin(
-    pin, subjectType, subjectKey, iconName, registry, cityID
+    pin, subjectType, subjectKey, iconName, registry, cityID, planningOwner
 )
     if not pin or not registry then return; end
+    if planningOwner and planningOwner.futureSiteID then
+        assert(cityID == nil and type(planningOwner.futureSiteID) == "string"
+            and type(planningOwner.futureCenterX) == "number"
+            and type(planningOwner.futureCenterY) == "number", "invalid future pin owner");
+    end
     local x, y = pin:GetHexX(), pin:GetHexY();
     registry[Key(x, y)] = {
         id = pin:GetID(),
@@ -5664,6 +7554,9 @@ local function RegisterAutoMapPin(
         iconName = iconName,
         district = subjectType == MAP_PIN_TYPE_DISTRICT and subjectKey or nil,
         cityID = cityID,
+        futureSiteID = planningOwner and planningOwner.futureSiteID or nil,
+        futureCenterX = planningOwner and planningOwner.futureCenterX or nil,
+        futureCenterY = planningOwner and planningOwner.futureCenterY or nil,
         x = x,
         y = y,
     };
@@ -5696,7 +7589,8 @@ end
 
 local function RefreshUndoButton(playerID)
     if m_UndoButton then
-        m_UndoButton:SetDisabled(not HasUndoableTransaction(playerID));
+        m_UndoButton:SetDisabled(m_IsPlanning or m_QueuedPlan ~= nil
+            or not HasUndoableTransaction(playerID));
     end
 end
 
@@ -5740,7 +7634,7 @@ end
 local function GetCityPurchasedPlots(city)
     local plots = {};
     local seen = {};
-    if not city then return plots; end
+    if not city or city.isFuturePlanningTarget then return plots; end
 
     -- The CityPlots binding differs slightly between game builds and custom
     -- rulesets.  Prefer the native collection, but never let a signature
@@ -5781,7 +7675,8 @@ local function GetCityPurchasedPlots(city)
 end
 
 local function IsDistrictAlreadyInCity(city, dt)
-    if not city then return false; end
+    if city and city.isPlanningCity then city = city.nativeCity; end
+    if not city or city.isFuturePlanningTarget then return false; end
     local districtRow = GameInfo.Districts[dt];
     local cityDistricts = city:GetDistricts();
     if not districtRow or not cityDistricts then return false; end
@@ -5930,7 +7825,18 @@ local function GetSelectedCity()
             local cities = player and player:GetCities() or nil;
             local city = cities and cities:FindID(participant.cityID) or nil;
             if city and city:GetOwner() == playerID then return city; end
+        elseif participant and participant.participantKind == "FUTURE_CITY"
+            and AMT_MC_FutureAdapter and AMT_MC_FutureAdapter.planningView then
+            return AMT_MC_FutureAdapter.planningView(participant);
         end
+        return nil; -- Empty multi membership must never fall back to the head city.
+    end
+    if AMT_MC_ModeSelector and AMT_MC_ModeSelector.singleCityID ~= nil then
+        local player = Players[playerID];
+        local cities = player and player:GetCities();
+        local selected = cities and cities:FindID(AMT_MC_ModeSelector.singleCityID);
+        if selected and selected:GetOwner() == playerID then return selected; end
+        AMT_MC_ModeSelector.singleCityID = nil;
     end
     local city = UI.GetHeadSelectedCity();
     if city and city:GetOwner() == playerID then return city; end
@@ -5944,6 +7850,7 @@ end
 
 local function GetCityPlanKey(city)
     if not city then return nil; end
+    if city.isFuturePlanningTarget then return city.participantID; end
     return tostring(city:GetOwner()) .. ":" .. tostring(city:GetID());
 end
 
@@ -6022,7 +7929,7 @@ end
 
 local function GetManualDistrictPinsForCity(city)
     local result = {};
-    if not city then return result; end
+    if not city or city.isFuturePlanningTarget then return result; end
     local playerID = Game.GetLocalPlayer();
     local cfg = PlayerConfigurations[playerID];
     local pins = cfg and cfg:GetMapPins() or {};
@@ -7073,6 +8980,11 @@ local function RepopulatePopup()
         Controls.CityName:SetText(Locale.Lookup("LOC_AMT_NO_CITY"));
     end
 
+    if m_MCMode and not city then
+        m_MCSuppressDraftTracking = false;
+        AMT_MC_RefreshHeader();
+        return;
+    end
     -- The shared unique-district draft is authoritative across city switches.
     if m_MCMode and AMT_MC_M6U_ReconcileDraftPlans then
         AMT_MC_M6U_ReconcileDraftPlans();
@@ -7137,6 +9049,7 @@ local function RepopulatePopup()
     RefreshClearManualControl();
     m_MCSuppressDraftTracking = false;
     if AMT_MC_RefreshHeader then AMT_MC_RefreshHeader(); end
+    if not m_MCMode then AMT_MC_RefreshSingleCityNavigation(); end
 end
 
 local function ReadSelectedSubjects()
@@ -7378,9 +9291,11 @@ local function GetExistingPlannedDistricts(cities, ignoredKeys)
             and subject.Type ~= "UNKNOWN"
             and not (ignoredKeys and ignoredKeys[key]) then
             local subjectPlot = Map.GetPlot(subject.X, subject.Y);
-            local owningCity = AMT_GetPlotPurchaseCity(subjectPlot);
+            local plannedCenter = subject.Key == "DISTRICT_CITY_CENTER"
+                and (not subjectPlot or not subjectPlot:IsCity());
+            local owningCity = not plannedCenter and AMT_GetPlotPurchaseCity(subjectPlot) or nil;
             local owningCityID = owningCity and owningCity:GetID() or nil;
-            if owningCityID == nil and GetPinPlanningCityID then
+            if owningCityID == nil and GetPinPlanningCityID and not plannedCenter then
                 owningCityID = GetPinPlanningCityID(playerID, pin, nil);
             end
             subject.CityID = owningCityID;
@@ -8112,7 +10027,24 @@ local function BuildPlanningRunCache(playerID)
     return cache;
 end
 
+function AMT_MC_PlanningCityFields(city)
+    if city.isPlanningCity then return city; end
+    return { isPlanningCity = true, key = city:GetID(), cityID = city:GetID(),
+        centerX = city:GetX(), centerY = city:GetY(), name = Locale.Lookup(city:GetName()),
+        nativeCity = city };
+end
+
+function AMT_MC_PlanningOwner(item)
+    return item and (item.cityID or item.CityID
+        or item.planningParticipantID or item.PlanningParticipantID) or nil;
+end
+
 local function GetCityOwnedPlotKeys(city, runCache)
+    if city and city.isPlanningCity then
+        if not city.nativeCity then return {}; end
+        city = city.nativeCity;
+    end
+    if city and city.isFuturePlanningTarget then return {}; end
     local cityID = city and city:GetID();
     if runCache and cityID ~= nil
         and runCache.cityOwnedPlotKeys[cityID] then
@@ -8129,13 +10061,27 @@ local function GetCityOwnedPlotKeys(city, runCache)
 end
 
 local function GetCityRangePlots(city, runCache)
-    local cityID = city and city:GetID();
-    if runCache and cityID ~= nil and runCache.cityRangePlots[cityID] then
-        return runCache.cityRangePlots[cityID];
+    if city and city.isPlanningCity then
+        if city.nativeCity then return GetCityRangePlots(city.nativeCity, runCache); end
+        local cached = runCache and runCache.cityRangePlots[city.key];
+        if cached then return cached; end
+        local plots = {};
+        for _, fact in ipairs(city.futureFacts.plots) do
+            if fact.revealed and Map.GetPlotDistance(city.centerX, city.centerY, fact.x, fact.y) <= 3 then
+                local plot = Map.GetPlot(fact.x, fact.y);
+                if plot then table.insert(plots, plot); end
+            end
+        end
+        if runCache then runCache.cityRangePlots[city.key] = plots; end
+        return plots;
+    end
+    local targetKey = city and (city.isFuturePlanningTarget and city.participantID or city:GetID());
+    if runCache and targetKey ~= nil and runCache.cityRangePlots[targetKey] then
+        return runCache.cityRangePlots[targetKey];
     end
     local plots = GetPlotsWithinXTiles(city:GetX(), city:GetY(), 3);
-    if runCache and cityID ~= nil then
-        runCache.cityRangePlots[cityID] = plots;
+    if runCache and targetKey ~= nil then
+        runCache.cityRangePlots[targetKey] = plots;
     end
     return plots;
 end
@@ -8165,6 +10111,7 @@ local function MakePinSubject(item)
         Key = item.subjectKey or item.district,
         Type = item.subjectType or MAP_PIN_TYPE_DISTRICT,
         CityID = item.cityID,
+        PlanningParticipantID = item.planningParticipantID,
     };
 end
 
@@ -8807,7 +10754,7 @@ local function GetStrategicLayoutScore(items, fixedSubjects, options)
     if scoped then
         scopeCityIDs = {};
         for _, city in ipairs(scoped) do
-            scopeCityIDs[city:GetID()] = true;
+            scopeCityIDs[AMT_MC_PlanningCityFields(city).key] = true;
         end
     end
     for _, item in ipairs(items or {}) do
@@ -8825,17 +10772,18 @@ local function GetStrategicLayoutScore(items, fixedSubjects, options)
             total = total + GetPreservePotentialScore(
                 item, items, fixedSubjects, Game.GetLocalPlayer()
             );
-            cityDistricts[item.cityID] = cityDistricts[item.cityID] or {};
-            cityDistricts[item.cityID][baseType] = true;
+            local ownerKey = item.planningParticipantID or item.cityID;
+            cityDistricts[ownerKey] = cityDistricts[ownerKey] or {};
+            cityDistricts[ownerKey][baseType] = true;
             if coverage[baseType] and player then
                 if scoped then
                     local base = baselineCovered
                         and baselineCovered[baseType] or nil;
                     for _, city in ipairs(scoped) do
-                        local cityID = city:GetID();
+                        local cityID = AMT_MC_PlanningCityFields(city).key;
                         if not (base and base[cityID]) then
                             if Map.GetPlotDistance(
-                                item.x, item.y, city:GetX(), city:GetY()
+                                item.x, item.y, AMT_MC_PlanningCityFields(city).centerX, AMT_MC_PlanningCityFields(city).centerY
                             ) <= 6 then
                                 coverage[baseType][cityID] =
                                     (coverage[baseType][cityID] or 0) + 1;
@@ -8845,9 +10793,9 @@ local function GetStrategicLayoutScore(items, fixedSubjects, options)
                 else
                     for _, city in player:GetCities():Members() do
                         if Map.GetPlotDistance(
-                            item.x, item.y, city:GetX(), city:GetY()
-                        ) <= 6 and not coverage[baseType][city:GetID()] then
-                            coverage[baseType][city:GetID()] = true;
+                            item.x, item.y, AMT_MC_PlanningCityFields(city).centerX, AMT_MC_PlanningCityFields(city).centerY
+                        ) <= 6 and not coverage[baseType][AMT_MC_PlanningCityFields(city).key] then
+                            coverage[baseType][AMT_MC_PlanningCityFields(city).key] = true;
                             total = total + 1.4;
                         end
                     end
@@ -8864,7 +10812,7 @@ local function GetStrategicLayoutScore(items, fixedSubjects, options)
             local base = baselineCovered
                 and baselineCovered[baseType] or nil;
             for _, city in ipairs(scoped) do
-                local cityID = city:GetID();
+                local cityID = AMT_MC_PlanningCityFields(city).key;
                 if not (base and base[cityID])
                     and (cityCounts[cityID] or 0) == 0 then
                     participantUncovered = true;
@@ -8891,12 +10839,12 @@ local function GetStrategicLayoutScore(items, fixedSubjects, options)
                         or GetDistrictStrategyType(item.subjectKey);
                     if coverage[baseType] then
                         for _, city in player:GetCities():Members() do
-                            local cityID = city:GetID();
+                            local cityID = AMT_MC_PlanningCityFields(city).key;
                             if not scopeCityIDs[cityID]
                                 and not bonusCovered[cityID]
                                 and Map.GetPlotDistance(
                                     item.x, item.y,
-                                    city:GetX(), city:GetY()
+                                    AMT_MC_PlanningCityFields(city).centerX, AMT_MC_PlanningCityFields(city).centerY
                                 ) <= 6 then
                                 bonusCovered[cityID] = true;
                                 bonusCities = bonusCities + 1;
@@ -8954,8 +10902,7 @@ local function GetMissingWonderSupports(wonderItem, items, fixedSubjects)
                 and (subject.subjectType or subject.Type) or nil;
             local subjectKey = subject
                 and (subject.subjectKey or subject.Key) or nil;
-            local subjectCityID = subject
-                and (subject.cityID or subject.CityID) or nil;
+            local subjectCityID = AMT_MC_PlanningOwner(subject);
             if not subject then
                 local districtIndex = plot:GetDistrictType();
                 if districtIndex and districtIndex >= 0 then
@@ -8975,7 +10922,7 @@ local function GetMissingWonderSupports(wonderItem, items, fixedSubjects)
                 local purchaseCity = AMT_GetPlotPurchaseCity(plot);
                 subjectCityID = purchaseCity and purchaseCity:GetID() or nil;
             end
-            local sameCity = subjectCityID == wonderItem.cityID;
+            local sameCity = subjectCityID ~= nil and subjectCityID == AMT_MC_PlanningOwner(wonderItem);
             if sameCity and requiredStrategy
                 and subjectType == MAP_PIN_TYPE_DISTRICT
                 and GetDistrictStrategyType(subjectKey)
@@ -9726,6 +11673,10 @@ end
 
 function AMT_InfluenceScope.LocalYieldCacheIsSafe(runCache, target, items)
     if not runCache or not target then return false, "missing_context"; end
+    if target.futureSiteID then return false, "future_context"; end
+    for _, item in ipairs(items or {}) do
+        if item.futureSiteID then return false, "future_layout"; end
+    end
     local ownScope = AMT_InfluenceScope.Get(runCache, target);
     if ownScope.kind == "UNKNOWN" or ownScope.kind == "CITY"
         or ownScope.kind == "GLOBAL"
@@ -10348,11 +12299,24 @@ local function EvaluatePlan(
         overlay[key] = MakePinSubject(item);
     end
 
+    if AMT_WonderPlanner and AMT_WonderPlanner.PlanningOwnersValid then
+        local valid, item = AMT_WonderPlanner.PlanningOwnersValid(items, fixedSubjects);
+        if not valid then
+            return -math.huge, nil, { stage = "RELATION_REJECT", detail = "SUPPORT_OWNER_MISMATCH",
+                subjectType = item.subjectType, subjectKey = item.subjectKey, x = item.x, y = item.y };
+        end
+    end
     local score, yieldsByItem, diagnostic = WithSimulationOverlay(playerID, overlay, ignoredKeys, function()
         for _, item in ipairs(items) do
             local subject = overlay[Key(item.x, item.y)];
             local locallyLegal = item.placementLegal
                 or ImprovementPlacement.CanPlan(item, playerID, runCache);
+            if locallyLegal and item.subjectType == MAP_PIN_TYPE_WONDER
+                and AMT_WonderPlanner and AMT_WonderPlanner.CanUseRawCandidate then
+                -- placementLegal is not permission to skip a wonder's hard
+                -- tile rules. Deferred supports still go through full DMT below.
+                locallyLegal = AMT_WonderPlanner.CanUseRawCandidate(playerID, item);
+            end
             if not locallyLegal then
                 return -math.huge, nil, {
                     stage = "LOCAL_PLACEMENT_REJECT",
@@ -10387,11 +12351,8 @@ local function EvaluatePlan(
                     detail = tostring(canPlaceToolTip or ""),
                 };
             end
-            -- DMT has now checked the item with every fixed and projected
-            -- subject visible in the same simulation overlay.  Do not repeat
-            -- wonder adjacency validation with AMT's approximate relationship
-            -- model: replacement districts, modded rules, and ownership data
-            -- can otherwise make the two validators disagree.
+            -- DMT owns spatial legality. The separate future-owner contract
+            -- cannot be inferred from its city-center tack projection.
         end
 
         local total = 0;
@@ -10462,7 +12423,10 @@ local function EvaluatePlan(
                 yieldEntry, yields, weights, scoreMultiplier
             );
             if item.subjectType ~= MAP_PIN_TYPE_IMPROVEMENT then
-                if item.plot then
+                if item.futureSiteID then
+                    assert(type(item.futureTilePenalty) == "number", "future visible tile penalty unavailable");
+                    total = total - item.futureTilePenalty;
+                elseif item.plot then
                     if m_MCMode then
                         -- Multi-city candidate tables can carry a plot-like
                         -- object whose GetYield method is missing; one bad
@@ -10577,7 +12541,14 @@ local function EvaluatePlan(
             and AMT_WonderPlanner.ScoreSelectedSpatialEffects then
             total = total + AMT_WonderPlanner.ScoreSelectedSpatialEffects(
                 playerID, items, fixedSubjects, weights,
-                GetCityPurchasedPlots
+                function(city)
+                    if city.isPlanningCity then
+                        if not city.nativeCity then return GetCityRangePlots(city, runCache); end
+                        city = city.nativeCity;
+                    end
+                    return GetCityPurchasedPlots(city);
+                end,
+                runCache and runCache.planningCities
             );
         end
         return total, allYields;
@@ -10696,9 +12667,12 @@ local function BuildWonderSupportItem(
     autoRegistry, runCache
 )
     if not plot then return nil; end
+    local planning = AMT_MC_PlanningCityFields(city);
     local x, y = plot:GetX(), plot:GetY();
     local key = Key(x, y);
     if x == wonderItem.x and y == wonderItem.y then return nil; end
+    if runCache and runCache.singleProtectedPinKeys
+        and runCache.singleProtectedPinKeys[key] then return nil; end
     if not IsPlotRevealedToPlayer(plot, playerID)
         or (reservedKeys and reservedKeys[key])
         or (plot:IsOwned() and plot:GetOwner() ~= playerID) then
@@ -10711,7 +12685,7 @@ local function BuildWonderSupportItem(
     end
     local cityRangeKeys = runCache
         and runCache.wonderSupportCityRangeKeys
-        and runCache.wonderSupportCityRangeKeys[city:GetID()] or nil;
+        and runCache.wonderSupportCityRangeKeys[planning.key] or nil;
     if not cityRangeKeys then
         cityRangeKeys = {};
         for _, cityPlot in ipairs(GetCityRangePlots(city, runCache)) do
@@ -10720,11 +12694,11 @@ local function BuildWonderSupportItem(
         if runCache then
             runCache.wonderSupportCityRangeKeys =
                 runCache.wonderSupportCityRangeKeys or {};
-            runCache.wonderSupportCityRangeKeys[city:GetID()] = cityRangeKeys;
+            runCache.wonderSupportCityRangeKeys[planning.key] = cityRangeKeys;
         end
     end
     if not cityRangeKeys[key]
-        or (m_PlanningHorizon == "CURRENT" and not cityOwnedKeys[key]) then
+        or (m_PlanningHorizon == "CURRENT" and planning.nativeCity ~= nil and not cityOwnedKeys[key]) then
         return nil;
     end
     local existingPin = FindMapPinAt(playerID, x, y, runCache);
@@ -10758,8 +12732,13 @@ local function BuildWonderSupportItem(
             and IsUniqueDistrict(subjectKey) or false,
         iconName = GetSubjectIcon(subjectType, subjectKey),
         district = subjectType == MAP_PIN_TYPE_DISTRICT and subjectKey or nil,
-        cityID = city:GetID(),
-        cityName = Locale.Lookup(city:GetName()),
+        cityID = planning.cityID,
+        planningParticipantID = planning.participantID,
+        futureSiteID = planning.siteID,
+        futureCenterX = planning.siteID and planning.centerX or nil,
+        futureCenterY = planning.siteID and planning.centerY or nil,
+        futureTilePenalty = planning.siteID and planning.visibleTilePenalties[key] or nil,
+        cityName = planning.name,
         x = x,
         y = y,
         plot = plot,
@@ -10791,7 +12770,7 @@ local function FixedSubjectsContainDistrict(
     for _, subject in ipairs(fixedSubjects or {}) do
         local subjectType = subject.Type or subject.subjectType;
         local subjectKey = subject.Key or subject.subjectKey;
-        local subjectCityID = subject.CityID or subject.cityID;
+        local subjectCityID = AMT_MC_PlanningOwner(subject);
         if subjectType == MAP_PIN_TYPE_DISTRICT
             and subjectCityID == cityID
             and GetDistrictStrategyType(subjectKey) == requiredStrategy then
@@ -10821,15 +12800,18 @@ local function BuildWonderSupportBundles(
             wonderItem, { wonderItem }, fixedSubjects
         );
     if not missingDistrict and not missingImprovement then return {}; end
-    local city = Players[playerID]
-        and Players[playerID]:GetCities():FindID(wonderItem.cityID) or nil;
+    local ownerKey = AMT_MC_PlanningOwner(wonderItem);
+    local city = runCache and runCache.planningCities and runCache.planningCities[ownerKey];
+    if not city and wonderItem.cityID ~= nil then
+        city = Players[playerID] and Players[playerID]:GetCities():FindID(wonderItem.cityID) or nil;
+    end
     if not city then return {}; end
     if missingDistrict then
         -- A manual/existing district tack is a fixed anchor. Never invent a
         -- second copy elsewhere; only wonder candidates adjacent to that tack
         -- may survive relational validation.
         if FixedSubjectsContainDistrict(
-            fixedSubjects, wonderItem.cityID, missingDistrict
+            fixedSubjects, ownerKey, missingDistrict
         ) then
             return {};
         end
@@ -10992,6 +12974,7 @@ local function BuildRawCandidates(
         local wonderDiagnostic = GetWonderDiagnostic(request, subjectKey);
         local subjectRow = GetSubjectRow(subjectType, subjectKey);
         for _, city in ipairs(request.cities) do
+            local planning = AMT_MC_PlanningCityFields(city);
             local cityOwnedKeys = GetCityOwnedPlotKeys(city, runCache);
             local plots = GetCityRangePlots(city, runCache);
             for plotIndex, plot in ipairs(plots) do
@@ -11007,13 +12990,14 @@ local function BuildRawCandidates(
                 local x, y = plot:GetX(), plot:GetY();
                 local key = Key(x, y);
                 local candidateKey =
-                    subjectType .. ":" .. subjectKey .. "@" .. key;
+                    subjectType .. ":" .. subjectKey .. "@" .. key
+                        .. (planning.siteID and (":" .. planning.key) or "");
                 local ownedByAnotherPlayer = plot:IsOwned() and plot:GetOwner() ~= playerID;
                 local ownedByAnotherCity = plot:IsOwned()
                     and plot:GetOwner() == playerID
                     and not cityOwnedKeys[key];
                 local unavailableInCurrentMode =
-                    m_PlanningHorizon == "CURRENT"
+                    m_PlanningHorizon == "CURRENT" and planning.nativeCity ~= nil
                     and not cityOwnedKeys[key];
                 local existingPin = FindMapPinAt(playerID, x, y, runCache);
                 local occupiedByAutoPin = IsAutoMapPin(existingPin, autoRegistry);
@@ -11025,11 +13009,13 @@ local function BuildRawCandidates(
                     subjectType ~= MAP_PIN_TYPE_DISTRICT
                     or not subjectRow
                     or not subjectRow.Aqueduct
-                    or Map.GetPlotDistance(city:GetX(), city:GetY(), x, y) == 1;
+                    or Map.GetPlotDistance(planning.centerX, planning.centerY, x, y) == 1;
 
                 if not seen[candidateKey]
                     and IsPlotRevealedToPlayer(plot, playerID)
                     and not reservedKeys[key]
+                    and not (runCache and runCache.singleProtectedPinKeys
+                        and runCache.singleProtectedPinKeys[key])
                     and not ownedByAnotherPlayer
                     and not ownedByAnotherCity
                     and not unavailableInCurrentMode
@@ -11054,8 +13040,8 @@ local function BuildRawCandidates(
                             and IsPopulationDistrict(subjectKey) or false,
                         specialtyOrder = subjectType == MAP_PIN_TYPE_DISTRICT
                             and (((request.subjectOrdersByCity
-                                    and request.subjectOrdersByCity[city:GetID()]
-                                    and request.subjectOrdersByCity[city:GetID()]
+                                    and request.subjectOrdersByCity[planning.key]
+                                    and request.subjectOrdersByCity[planning.key]
                                         [subjectKey])
                                 or (request.subjectOrders
                                     and request.subjectOrders[subjectKey]))
@@ -11068,8 +13054,13 @@ local function BuildRawCandidates(
                         iconName = GetSubjectIcon(subjectType, subjectKey),
                         district = subjectType == MAP_PIN_TYPE_DISTRICT
                             and subjectKey or nil,
-                        cityID = city:GetID(),
-                        cityName = Locale.Lookup(city:GetName()),
+                        cityID = planning.cityID,
+                        planningParticipantID = planning.participantID,
+                        futureSiteID = planning.siteID,
+                        futureCenterX = planning.siteID and planning.centerX or nil,
+                        futureCenterY = planning.siteID and planning.centerY or nil,
+                        futureTilePenalty = planning.siteID and planning.visibleTilePenalties[key] or nil,
+                        cityName = planning.name,
                         x = x,
                         y = y,
                         plot = plot,
@@ -11082,7 +13073,8 @@ local function BuildRawCandidates(
                     item.resourceClass = visibleResource
                         and visibleResource.ResourceClassType or nil;
                     local placementKey = subjectType .. ":"
-                        .. subjectKey .. "@" .. key;
+                        .. subjectKey .. "@" .. key
+                        .. (planning.siteID and (":" .. planning.key) or "");
                     local passesPlacementRules = nil;
                     if runCache then
                         passesPlacementRules =
@@ -11100,7 +13092,8 @@ local function BuildRawCandidates(
                     end
                     local passesQuickPinCheck = true;
                     local hasDeferredWonderRequirement = false;
-                    if passesPlacementRules and not existingPin then
+                    if passesPlacementRules and (not existingPin
+                        or subjectType == MAP_PIN_TYPE_WONDER) then
                         local cachedQuick = runCache
                             and runCache.quickPinChecks[placementKey] or nil;
                         if cachedQuick ~= nil
@@ -11124,29 +13117,11 @@ local function BuildRawCandidates(
                                     passesQuickPinCheck = canPlace;
                                 end
                             end
-                            if subjectType == MAP_PIN_TYPE_WONDER then
-                                -- DMT deliberately reports a wonder as illegal
-                                -- until its adjacent support tack exists.  Read
-                                -- the database fields here, outside the optional
-                                -- helper module, and retain the tile for exact
-                                -- projected-pair validation below.
-                                local wonderRow = GameInfo.Buildings
-                                    and GameInfo.Buildings[subjectKey] or nil;
-                                local requiredDistrict = wonderRow
-                                    and wonderRow.AdjacentDistrict or nil;
-                                local requiredImprovement = wonderRow
-                                    and wonderRow.AdjacentImprovement or nil;
-                                if requiredDistrict or requiredImprovement then
-                                    hasDeferredWonderRequirement = true;
-                                    -- A relational wonder is not meaningful in
-                                    -- isolation.  Retain every locally usable
-                                    -- tile here and let the complete DMT overlay
-                                    -- below decide whether an existing/manual
-                                    -- support or a generated support makes the
-                                    -- exact layout legal.
-                                    passesQuickPinCheck = true;
-                                end
-                            end
+                            -- The wonder helper separates hard tile rejection
+                            -- from deferred support. Never turn its false verdict
+                            -- back into true merely because the row needs support.
+                            -- Without the optional helper, keep DMT's conservative
+                            -- verdict rather than inventing a deferral permission.
                             if runCache then
                                 runCache.quickPinChecks[placementKey] =
                                     passesQuickPinCheck;
@@ -12110,13 +14085,37 @@ function SearchBestPlan(
     return beam[1], skippedRequests;
 end
 
+function AMT_MC_M7_FutureEstablishedCityID(playerID, record, pin)
+    local ok, cityID = pcall(function()
+        if type(record.futureSiteID) ~= "string" or record.futureSiteID == "" then return nil; end
+        if record.iconName ~= pin:GetIconName() then return nil; end
+        local x, y = tonumber(record.futureCenterX), tonumber(record.futureCenterY);
+        if not x or not y or x ~= x or y ~= y or x < 0 or y < 0
+            or x ~= math.floor(x) or y ~= math.floor(y) then return nil; end
+        local center = Map.GetPlot(x, y);
+        if not center or center:GetX() ~= x or center:GetY() ~= y
+            or not IsPlotRevealedToPlayer(center, playerID) or not center:IsCity() then return nil; end
+        local city = AMT_GetPlotPurchaseCity(center);
+        if not city or city:GetOwner() ~= playerID then return nil; end
+        local player = Players[playerID];
+        local live = player and player:GetCities():FindID(city:GetID());
+        if live and live:GetOwner() == playerID and live:GetX() == x and live:GetY() == y then
+            return live:GetID();
+        end
+    end);
+    return ok and cityID or nil;
+end
+
 function GetPinPlanningCityID(playerID, pin, registryRecord)
     if not pin then return nil; end
-    if registryRecord and registryRecord.cityID ~= nil then
+    if registryRecord and registryRecord.cityID ~= nil and registryRecord.futureSiteID == nil
+        and pin:GetIconName() ~= "ICON_DISTRICT_CITY_CENTER" then
         return tonumber(registryRecord.cityID) or registryRecord.cityID;
     end
 
     local plot = Map.GetPlot(pin:GetHexX(), pin:GetHexY());
+    if pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER"
+        and (not plot or not plot:IsCity()) then return nil; end
     local purchaseCity = AMT_GetPlotPurchaseCity(plot);
     if purchaseCity then
         local ownerMatches = true;
@@ -12127,6 +14126,44 @@ function GetPinPlanningCityID(playerID, pin, registryRecord)
             ownerMatches = not ok or owner == playerID;
         end
         if ownerMatches then return purchaseCity:GetID(); end
+    end
+
+    if pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER" then return nil; end
+    if registryRecord and registryRecord.futureSiteID ~= nil then
+        return AMT_MC_M7_FutureEstablishedCityID(playerID, registryRecord, pin);
+    end
+
+    -- Fixed-subject/UI callers do not already carry the registry. A joint
+    -- plan may assign an unowned boundary plot to a city other than the
+    -- geographically nearest one. Preserve that verified planning identity
+    -- without changing explicit-record or native purchase-city precedence.
+    if registryRecord == nil then
+        local registry = LoadAutoPinRegistry(playerID);
+        local savedRecord = registry[Key(pin:GetHexX(), pin:GetHexY())];
+        if type(savedRecord) == "table" and savedRecord.futureSiteID ~= nil then
+            return AMT_MC_M7_FutureEstablishedCityID(playerID, savedRecord, pin);
+        end
+        if type(savedRecord) == "table" and savedRecord.cityID ~= nil then
+            -- ID equality is not identity: native IDs can be reused for a
+            -- different subject. Do not change IsAutoMapPin's cleanup contract.
+            local subject = CreateMapPinSubject(pin);
+            local savedType = savedRecord.subjectType
+                or (savedRecord.district and MAP_PIN_TYPE_DISTRICT);
+            local savedKey = savedRecord.subjectKey or savedRecord.district;
+            local icon = savedRecord.iconName
+                or (savedType and savedKey and GetSubjectIcon(savedType, savedKey));
+            local cityID = tonumber(savedRecord.cityID);
+            local valid, city = pcall(function()
+                local player = Players[playerID];
+                local manager = player and player:GetCities();
+                local current = cityID and manager and manager:FindID(cityID);
+                if current and current:GetOwner() == playerID then return current; end
+            end);
+            if valid and city and subject and subject.Type == savedType
+                and subject.Key == savedKey and pin:GetIconName() == icon then
+                return cityID;
+            end
+        end
     end
 
     -- Old generated pins do not contain a city identifier.  For unowned plots,
@@ -12156,6 +14193,10 @@ function GetPinPlanningCityID(playerID, pin, registryRecord)
     return bestCity and bestCity:GetID() or nil;
 end
 
+function AMT_MC_M7_IsCityCenterPin(pin)
+    return pin ~= nil and pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER";
+end
+
 function BuildClearPinKeysForCity(
     playerID, city, autoRegistry, includeManualPins
 )
@@ -12172,6 +14213,7 @@ function BuildClearPinKeysForCity(
             playerID, pin, registryRecord
         );
         if key
+            and not AMT_MC_M7_IsCityCenterPin(pin)
             and cityID == targetCityID
             and (isAuto or includeManualPins) then
             keys[key] = true;
@@ -12200,44 +14242,49 @@ function CapturePinRecord(pin, autoRegistry)
         subjectType = subjectType,
         subjectKey = subjectKey,
         district = subjectType == MAP_PIN_TYPE_DISTRICT and subjectKey or nil,
-        cityID = registryRecord.cityID
+        cityID = not registryRecord.futureSiteID and (registryRecord.cityID
             or GetPinPlanningCityID(
                 Game.GetLocalPlayer(), pin, registryRecord
-            ),
+            )) or nil,
+        futureSiteID = registryRecord.futureSiteID,
+        futureCenterX = registryRecord.futureCenterX,
+        futureCenterY = registryRecord.futureCenterY,
         iconName = pin:GetIconName(),
         name = pin:GetName() or "",
         wasAuto = IsAutoMapPin(pin, autoRegistry),
     };
 end
 
-function DeletePinAt(playerID, x, y, autoRegistry, allowManualPin)
+function DeletePinAt(playerID, x, y, autoRegistry, allowManualPin, notifyRemoved)
     local cfg = PlayerConfigurations[playerID];
     local pin = FindMapPinAt(playerID, x, y);
-    if not cfg or not pin then return nil; end
+    if not cfg or not pin or AMT_MC_M7_IsCityCenterPin(pin) then return nil; end
     local isAuto = IsAutoMapPin(pin, autoRegistry);
     if not isAuto and not allowManualPin then return nil; end
 
     local record = CapturePinRecord(pin, autoRegistry);
     if isAuto then UnregisterAutoMapPin(pin, autoRegistry); end
-    LuaEvents.DMT_MapPinRemoved(pin);
+    if notifyRemoved then notifyRemoved(pin); else LuaEvents.DMT_MapPinRemoved(pin); end
     cfg:DeleteMapPin(pin:GetID());
     return record;
 end
 
-function PlacePin(playerID, x, y, subjectType, subjectKey, iconName)
+function PlacePin(playerID, x, y, subjectType, subjectKey, iconName, notifyAdded)
+    if AMT_MC_M7_IsCityCenterPin(FindMapPinAt(playerID, x, y)) then return nil; end
     local cfg = PlayerConfigurations[playerID];
     local p = cfg:GetMapPin(x, y);
     if not p then return nil; end
     p:SetIconName(iconName or GetSubjectIcon(subjectType, subjectKey));
     p:SetName("");
     p:SetVisibility(Game.GetLocalPlayer());
-    LuaEvents.DMT_MapPinAdded(p);
+    if notifyAdded then notifyAdded(p); else LuaEvents.DMT_MapPinAdded(p); end
     return p;
 end
 
-function RestorePinRecord(playerID, record, autoRegistry)
+function RestorePinRecord(playerID, record, autoRegistry, notifyAdded)
     local cfg = PlayerConfigurations[playerID];
     if not cfg or not record then return nil; end
+    if AMT_MC_M7_IsCityCenterPin(FindMapPinAt(playerID, record.x, record.y)) then return nil; end
     local pin = cfg:GetMapPin(record.x, record.y);
     if not pin then return nil; end
 
@@ -12251,11 +14298,11 @@ function RestorePinRecord(playerID, record, autoRegistry)
     pin:SetIconName(iconName or "ICON_MAP_PIN");
     pin:SetName(record.name or "");
     pin:SetVisibility(Game.GetLocalPlayer());
-    LuaEvents.DMT_MapPinAdded(pin);
+    if notifyAdded then notifyAdded(pin); else LuaEvents.DMT_MapPinAdded(pin); end
     if record.wasAuto and subjectType and subjectKey then
         RegisterAutoMapPin(
             pin, subjectType, subjectKey, iconName, autoRegistry,
-            record.cityID
+            record.cityID, record
         );
     end
     return pin;
@@ -12280,6 +14327,17 @@ function OnUndoLastPlan()
         Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_UNDO_NONE"));
         RefreshUndoButton(playerID);
         return;
+    end
+    -- City pins remain protected even if an old undo or registry still
+    -- identifies them as generated district pins.
+    for _, records in ipairs({ transaction.added or {}, transaction.removed or {} }) do
+        for _, record in ipairs(records) do
+            if AMT_MC_M7_IsCityCenterPin(FindMapPinAt(playerID, record.x, record.y)) then
+                Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_MC_M7_UNDO_BLOCKED"));
+                RefreshUndoButton(playerID);
+                return;
+            end
+        end
     end
     if isMultiCity then
         local undone, status, removedCount, restoredCount = AMT_MC_M7_UndoTransaction(transaction);
@@ -12376,6 +14434,14 @@ function BuildPlanningStateSignature(playerID)
     return table.concat(parts, "|");
 end
 
+function AMT_MC_M7_PinMatchesRegistration(pin, record)
+    local icon = record.iconName;
+    if not icon and record.subjectType and (record.subjectKey or record.district) then
+        icon = GetSubjectIcon(record.subjectType, record.subjectKey or record.district);
+    end
+    return (pin:GetName() or "") == (record.name or "") and pin:GetIconName() == icon;
+end
+
 function BuildAutoPlanPreview(
     city, selection, weights, overwriteExisting, clearFirst,
     includeLinkedCities, clearManualPins
@@ -12383,7 +14449,12 @@ function BuildAutoPlanPreview(
     local playerID = Game.GetLocalPlayer();
     local cities = GetPlanningCities(city, includeLinkedCities);
     local runCache = BuildPlanningRunCache(playerID);
-    local autoRegistry = LoadAutoPinRegistry(playerID);
+    local autoRegistry = {};
+    -- IsAutoMapPin may rebind native IDs; previews must not mutate legacy
+    -- table-valued configuration records through that lookup.
+    for key, record in pairs(LoadAutoPinRegistry(playerID)) do
+        autoRegistry[key] = type(record) == "table" and CopySet(record) or record;
+    end
     local rangeKeys = BuildRangeKeys(cities, runCache);
     local clearPinKeys = clearFirst
         and BuildClearPinKeysForCity(
@@ -12402,6 +14473,27 @@ function BuildAutoPlanPreview(
             playerID, rangeKeys, autoRegistry
         );
     for key in pairs(staleResourcePinKeys) do ignoredKeys[key] = true; end
+    -- Clear/overwrite cannot authorize user edits or another participant's
+    -- auto pins; planning must retain the same protected occupancy as apply.
+    local participants = {};
+    for _, planningCity in ipairs(cities) do participants[planningCity:GetID()] = true; end
+    runCache.singleProtectedPinKeys = {};
+    for key, pin in pairs(runCache.pinsByKey) do
+        if AMT_MC_M7_IsCityCenterPin(pin) then
+            runCache.singleProtectedPinKeys[key] = true;
+            clearPinKeys[key], staleResourcePinKeys[key], ignoredKeys[key] = nil, nil, nil;
+        end
+        local saved = autoRegistry[key];
+        if type(saved) == "table" then
+            local record = CopySet(saved);
+            if not AMT_MC_M7_PinMatchesRegistration(pin, record)
+                or (IsAutoMapPin(pin, { [key] = record })
+                    and not participants[GetPinPlanningCityID(playerID, pin, record)]) then
+                runCache.singleProtectedPinKeys[key] = true;
+                clearPinKeys[key], staleResourcePinKeys[key], ignoredKeys[key] = nil, nil, nil;
+            end
+        end
+    end
     local requests, fixedSubjects, preSkippedRequests,
         citySpecialtyBudgets =
         BuildPlanRequests(cities, selection, ignoredKeys);
@@ -12639,128 +14731,121 @@ function ApplyAutoPlanPreview(preview)
     local recoveryOK, recovery = pcall(AMT_MC_M7_LoadRecovery);
     if not recoveryOK or recovery then
         Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_MC_M7_RECOVERY_REQUIRED"));
-        return;
+        return {}, "RECOVERY_REQUIRED", recoveryOK
+            and ("corrupt=" .. tostring(type(recovery) == "table" and recovery.corrupt == true)
+                .. " failure=" .. tostring(type(recovery) == "table" and recovery.failure or "pending recovery"))
+            or ("recovery read failed: " .. tostring(recovery));
     end
-    if not preview or not preview.bestState then return {}, "EMPTY"; end
+    if not preview or not preview.bestState then return {}, "EMPTY", "missing bestState"; end
     local playerID = preview.playerID;
-    if BuildPlanningStateSignature(playerID) ~= preview.planningStateSignature then
-        return {}, "STALE";
+    local currentSignature = BuildPlanningStateSignature(playerID);
+    if currentSignature ~= preview.planningStateSignature then
+        local expected = tostring(preview.planningStateSignature or "");
+        local actual = tostring(currentSignature);
+        local first = 1;
+        while first <= math.min(#expected, #actual)
+            and string.byte(expected, first) == string.byte(actual, first) do
+            first = first + 1;
+        end
+        return {}, "STALE", "firstDifference=" .. tostring(first)
+            .. " expectedLength=" .. tostring(#expected) .. " actualLength=" .. tostring(#actual)
+            .. " expected=" .. string.sub(expected, math.max(1, first - 48), first + 96)
+            .. " actual=" .. string.sub(actual, math.max(1, first - 48), first + 96);
     end
+    if #(preview.bestState.items or {}) == 0 then return {}, "EMPTY", "no planned items"; end
 
-    local cities = preview.cities;
-    local ignoredKeys = preview.ignoredKeys;
-    local staleResourcePinKeys = preview.staleResourcePinKeys or {};
-    local bestState = preview.bestState;
-    local weights = preview.weights;
-    local overwriteExisting = preview.overwriteExisting;
-    local clearFirst = preview.clearFirst;
-    local clearManualPins = preview.clearManualPins;
-    local autoRegistry = LoadAutoPinRegistry(playerID);
-    local transaction = { added = {}, removed = {} };
-    if clearFirst then
-        local clearPinKeys = preview.clearPinKeys or ignoredKeys;
-        local cfg = PlayerConfigurations[playerID];
-        local pins = cfg and cfg:GetMapPins() or {};
-        local targets = {};
-        for _, pin in pairs(pins) do
-            if pin then
-                local key = Key(pin:GetHexX(), pin:GetHexY());
-                if clearPinKeys[key] then
-                    table.insert(targets, {
-                        x = pin:GetHexX(),
-                        y = pin:GetHexY(),
-                    });
+    -- Adapt the existing single-city result, not a synthetic city cluster.
+    -- Preflight every effect and display value before writing the journal.
+    local ok, placed, status, detail = pcall(function()
+        local tx = assert(AMT_MultiCity and AMT_MultiCity.Transaction,
+            "safe single apply unavailable");
+        local cfg = assert(PlayerConfigurations[playerID], "player unavailable");
+        local registry = tx.Copy(LoadAutoPinRegistry(playerID));
+        local operations, removing, adding, participants, participantIDs = {}, {}, {}, {}, {};
+        for _, city in ipairs(preview.cities or {}) do
+            local cityID = city:GetID();
+            participants[cityID] = true;
+            participantIDs[#participantIDs + 1] = "CITY:" .. playerID .. ":" .. cityID;
+        end
+        local function Remove(x, y, allowManual)
+            local key = Key(x, y);
+            if removing[key] then return; end
+            local pin = FindMapPinAt(playerID, x, y);
+            if not pin then return; end
+            assert(not AMT_MC_M7_IsCityCenterPin(pin), "city center pin is protected");
+            local isAuto = IsAutoMapPin(pin, registry);
+            local saved = registry[key];
+            -- As in the M7 diff, registration cannot authorize deleting a
+            -- later user edit, even when its native ID is unchanged.
+            if type(saved) == "table" then
+                assert(AMT_MC_M7_PinMatchesRegistration(pin, saved), "registered pin was edited");
+            end
+            if not isAuto and not allowManual then return; end
+            local record = CapturePinRecord(pin, registry);
+            if isAuto and #participantIDs > 0 then
+                local cityID = GetPinPlanningCityID(playerID, pin, saved);
+                assert(participants[cityID], "single removal outside participants");
+            end
+            record.isAuto = isAuto;
+            removing[key] = true;
+            operations[#operations + 1] = { kind = "remove", record = record, after = false };
+        end
+        if preview.clearFirst then
+            local keys = preview.clearPinKeys or preview.ignoredKeys or {};
+            for _, pin in pairs(cfg:GetMapPins() or {}) do
+                if pin and keys[Key(pin:GetHexX(), pin:GetHexY())] then
+                    Remove(pin:GetHexX(), pin:GetHexY(), preview.clearManualPins);
                 end
             end
         end
-        for _, target in ipairs(targets) do
-            local removed = DeletePinAt(
-                playerID, target.x, target.y,
-                autoRegistry, clearManualPins
-            );
-            if removed then table.insert(transaction.removed, removed); end
+        local result = {};
+        for index, item in ipairs(preview.bestState.items) do
+            local key = Key(item.x, item.y);
+            assert(not adding[key], "duplicate single target");
+            adding[key] = true;
+            if AMT_PlotDirectives[key] then Remove(item.x, item.y, true); end
+            if (preview.staleResourcePinKeys or {})[key]
+                or (preview.overwriteExisting and not preview.clearFirst) then
+                Remove(item.x, item.y, false);
+            end
+            assert(removing[key] or not FindMapPinAt(playerID, item.x, item.y),
+                "single target occupied by protected pin");
+            local record = {
+                x = item.x, y = item.y, cityID = item.cityID,
+                subjectType = item.subjectType, subjectKey = item.subjectKey,
+                iconName = item.iconName or GetSubjectIcon(item.subjectType, item.subjectKey),
+                district = item.subjectType == MAP_PIN_TYPE_DISTRICT and item.subjectKey or nil,
+            };
+            local expected = tx.Copy(record);
+            expected.ownerID, expected.name = playerID, "";
+            operations[#operations + 1] = { kind = "add", record = record, after = expected };
+            local yields = preview.bestState.displayYieldsByItem
+                and preview.bestState.displayYieldsByItem[index]
+                or (preview.bestState.yieldsByItem and preview.bestState.yieldsByItem[index]) or {};
+            local display = tx.Copy(record);
+            display.cityName, display.yields = item.cityName, yields;
+            display.score = ScoreYields(yields, preview.weights);
+            result[#result + 1] = display;
         end
+        -- Same write-ahead/partial-mutation/readback/recovery implementation
+        -- as M7. Only successful undo serialization keeps the legacy shape.
+        local adapter = AMT_MC_M7_MakeAdapter(playerID, true);
+        local journal = AMT_MC_M7_CreateJournal(playerID, "APPLY", participantIDs,
+            preview.planningStateSignature, operations, adapter);
+        local applied, applyStatus, evidence = tx.ApplyAtomic(journal, adapter);
+        if evidence then AMT_MC_M3State.recovery = evidence; end
+        if not applied then
+            Log("Single apply failed status=" .. tostring(applyStatus)
+                .. " detail=" .. tostring(journal.failure or "journal validation"));
+            return {}, applyStatus, tostring(journal.failure or "journal validation");
+        end
+        return result, "APPLIED";
+    end);
+    if not ok then
+        Log("Single apply preflight failed: " .. tostring(placed));
+        return {}, "APPLY_FAILED", tostring(placed);
     end
-
-    local placed = {};
-    for index, item in ipairs(bestState.items) do
-        local itemKey = Key(item.x, item.y);
-        local directive = AMT_PlotDirectives[Key(item.x, item.y)];
-        if directive then
-            -- A future-operation tack and the generated result cannot occupy
-            -- the same hex.  Consume only that explicit instruction tack and
-            -- keep it in the undo transaction.
-            local removed = DeletePinAt(
-                playerID, item.x, item.y, autoRegistry, true
-            );
-            if removed then table.insert(transaction.removed, removed); end
-        end
-        if staleResourcePinKeys[itemKey] then
-            local removed = DeletePinAt(
-                playerID, item.x, item.y, autoRegistry, false
-            );
-            if removed then table.insert(transaction.removed, removed); end
-        end
-        if overwriteExisting and not clearFirst then
-            local removed = DeletePinAt(
-                playerID, item.x, item.y, autoRegistry, false
-            );
-            if removed then table.insert(transaction.removed, removed); end
-        end
-
-        local pin = PlacePin(
-            playerID, item.x, item.y,
-            item.subjectType, item.subjectKey, item.iconName
-        );
-        if pin then
-            local planningCityID = item.cityID
-                or GetPinPlanningCityID(playerID, pin, nil);
-            RegisterAutoMapPin(
-                pin, item.subjectType, item.subjectKey,
-                item.iconName, autoRegistry, planningCityID
-            );
-            table.insert(transaction.added, {
-                id = pin:GetID(),
-                x = item.x,
-                y = item.y,
-                subjectType = item.subjectType,
-                subjectKey = item.subjectKey,
-                iconName = item.iconName,
-                cityID = planningCityID,
-                district = item.subjectType == MAP_PIN_TYPE_DISTRICT
-                    and item.subjectKey or nil,
-            });
-            local yields = bestState.displayYieldsByItem
-                and bestState.displayYieldsByItem[index]
-                or (bestState.yieldsByItem and bestState.yieldsByItem[index])
-                or {};
-            table.insert(placed, {
-                subjectType = item.subjectType,
-                subjectKey = item.subjectKey,
-                iconName = item.iconName,
-                district = item.subjectType == MAP_PIN_TYPE_DISTRICT
-                    and item.subjectKey or nil,
-                cityID = planningCityID,
-                cityName = item.cityName,
-                x = item.x,
-                y = item.y,
-                score = ScoreYields(yields, weights),
-                yields = yields,
-            });
-            Log(string.format(
-                "Placed %s for %s at (%d,%d)",
-                item.subjectKey, item.cityName or "linked cities", item.x, item.y
-            ));
-        end
-    end
-
-    SaveAutoPinRegistry(playerID, autoRegistry);
-    if #transaction.added > 0 or #transaction.removed > 0 then
-        SaveLastPlan(playerID, transaction);
-    end
-    Network.BroadcastPlayerInfo();
-    Log(string.format("Optimizer finalScore=%.2f placed=%d", bestState.score, #placed));
-    return placed, "APPLIED";
+    return placed, status, detail;
 end
 
 local function GetWonderDiagnosticDisplay(request)
@@ -13221,14 +15306,33 @@ function OnBackToSettings()
     end
 end
 
+function AMT_MC_ShowSingleConfirmFailure(status, messageKey, detail)
+    OnBackToSettings();
+    Controls.ResultText:SetText(Locale.Lookup(messageKey));
+    local tooltip = tostring(status) .. "[NEWLINE]" .. Locale.Lookup(messageKey)
+        .. "[NEWLINE]" .. tostring(detail or "");
+    Controls.ResultText:SetToolTipString(tooltip);
+    Controls.ResultText:SetHide(Controls.WarningText ~= nil);
+    if Controls.WarningText then
+        Controls.WarningText:SetText(Locale.Lookup("LOC_AMT_MC_SINGLE_CONFIRM_NOTICE", status));
+        Controls.WarningText:SetToolTipString(tooltip);
+        Controls.WarningText:SetHide(false);
+    end
+end
+
 function OnConfirmPreview()
-    if m_IsPlanning or not m_PendingPreview then return; end
+    if m_IsPlanning or not m_PendingPreview then
+
+        return;
+    end
     m_IsPlanning = true;
     if Controls.PreviewConfirmButton then
         Controls.PreviewConfirmButton:SetDisabled(true);
     end
     local preview = m_PendingPreview;
-    local ok, placedOrError, applyStatus = pcall(ApplyAutoPlanPreview, preview);
+
+    local ok, placedOrError, applyStatus, detail = pcall(ApplyAutoPlanPreview, preview);
+
     m_IsPlanning = false;
     if Controls.PreviewConfirmButton then
         Controls.PreviewConfirmButton:SetDisabled(false);
@@ -13236,20 +15340,26 @@ function OnConfirmPreview()
 
     if not ok then
         Log("Apply preview failed: " .. tostring(placedOrError));
-        OnBackToSettings();
-        Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_RESULT_ERROR"));
+        AMT_MC_ShowSingleConfirmFailure("ERROR", "LOC_AMT_RESULT_ERROR", placedOrError);
+        return;
+    end
+    if applyStatus == "RECOVERY_REQUIRED" then
+        AMT_MC_ShowSingleConfirmFailure(applyStatus, "LOC_AMT_MC_M7_RECOVERY_REQUIRED", detail);
+        RefreshUndoButton(Game.GetLocalPlayer());
+        return;
+    end
+    if applyStatus == "ROLLED_BACK" or applyStatus == "APPLY_FAILED" then
+        AMT_MC_ShowSingleConfirmFailure(applyStatus, "LOC_AMT_RESULT_ERROR", detail);
         return;
     end
     if applyStatus == "STALE" then
-        OnBackToSettings();
-        Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_PREVIEW_STALE"));
+        AMT_MC_ShowSingleConfirmFailure(applyStatus, "LOC_AMT_PREVIEW_STALE", detail);
         return;
     end
 
     local placed = placedOrError or {};
     if #placed == 0 then
-        OnBackToSettings();
-        Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_RESULT_NONE"));
+        AMT_MC_ShowSingleConfirmFailure(applyStatus or "EMPTY", "LOC_AMT_RESULT_NONE", detail);
         return;
     end
 
@@ -13262,6 +15372,7 @@ function OnConfirmPreview()
 end
 
 function SetPlanningUi(isPlanning)
+    RefreshUndoButton(Game.GetLocalPlayer());
     if Controls.PlanningOverlay then
         Controls.PlanningOverlay:SetHide(not isPlanning);
     end
@@ -13273,6 +15384,9 @@ function SetPlanningUi(isPlanning)
     if Controls.OkButton then Controls.OkButton:SetDisabled(isPlanning); end
     if Controls.OneClickButton then
         Controls.OneClickButton:SetDisabled(isPlanning);
+    end
+    if not m_MCMode and AMT_MC_RefreshSingleCityNavigation then
+        AMT_MC_RefreshSingleCityNavigation();
     end
 end
 
@@ -13851,10 +15965,12 @@ function AMT_MC_SetSettingsPanelHidden(hidden)
 end
 
 function AMT_MC_SetChromeVisible(visible)
+    Controls.MCSettingsContent:SetHide(false);
+    Controls.MCCitySelectionPull:SetHide(not visible);
+    Controls.MCSelectionEmpty:SetHide(true);
     for _, control in ipairs({
         Controls.MCQuickSetupLabel, Controls.MCQuickSetupPull,
         Controls.MCStepBar, Controls.MCCityCards,
-        Controls.MCPreviousCityButton, Controls.MCNextCityButton,
         Controls.MCSettingsStatus, Controls.MCAdvancedToggleButton,
         Controls.MCSettingsHideButton,
         Controls.MCClearSettingsButton, Controls.MCCloseButton,
@@ -13872,9 +15988,19 @@ function AMT_MC_SetChromeVisible(visible)
         if control then control:SetHide(true); end
     end
     if Controls.CityName then Controls.CityName:SetHide(visible); end
+    for _, control in ipairs({ Controls.MCPreviousCityButton, Controls.MCNextCityButton }) do
+        if control then
+            control:SetHide(false);
+            control:SetOffsetY(visible and 85 or 43);
+        end
+    end
     AMT_MC_SetAdvancedVisible(false);
+    if Controls.UndoButton then
+        Controls.UndoButton:SetHide(false);
+        Controls.UndoButton:SetOffsetX(visible and 177 or 12);
+    end
     for _, control in ipairs({
-        Controls.UndoButton, Controls.OkButton, Controls.CancelButton,
+        Controls.OkButton, Controls.CancelButton,
     }) do
         if control then control:SetHide(visible); end
     end
@@ -13906,6 +16032,7 @@ function AMT_MC_SetChromeVisible(visible)
 end
 
 function AMT_MC_SetPhase(phase)
+    RefreshUndoButton(Game.GetLocalPlayer());
     m_MCUIPhase = math.max(1, math.min(4, tonumber(phase) or 1));
     local keys = {
         "LOC_AMT_MC_UI_STEP_SETTINGS", "LOC_AMT_MC_UI_STEP_SCOPE",
@@ -13932,69 +16059,171 @@ function AMT_MC_CardStatusKey(status)
     return keys[status] or keys.UNSET;
 end
 
+function AMT_MC_SelectionBusy()
+    return m_IsPlanning or m_QueuedPlan ~= nil or m_PendingPreview ~= nil
+        or AMT_MC_M3State.job ~= nil or AMT_MC_M3State.pending ~= nil
+        or AMT_MC_M3State.pendingDiff ~= nil or AMT_MC_M3State.recovery ~= nil
+        or (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or false;
+end
+
+function AMT_MC_ToggleCitySelection(participantID)
+    if not m_MCMode or not m_MCSession or AMT_MC_SelectionBusy() then return false; end
+    AMT_MC_MarkCurrentDraftChanged();
+    local ok, reason = AMT_MultiCity.UIState.SetIncluded(m_MCSession, participantID,
+        not m_MCSession.includedParticipantIDs[participantID]);
+    if not ok then
+        if m_ResultText then m_ResultText:SetText(reason == "real city limit"
+            and "最多选择4座城市，请先取消一座。" or "无法更改参与城市。"); end
+        return false;
+    end
+    -- Template undo belongs to one selection context; never restore an older
+    -- whole-session snapshot after a city was removed with a retained draft.
+    m_MCUIQuickUndo = nil;
+    m_MCUIQuickTemplateKey = nil;
+    m_MCPendingScope = nil;
+    AMT_MC_M3State.lastInputs = nil;
+    if Controls.MCScopeOverlay then Controls.MCScopeOverlay:SetHide(true); end
+    RepopulatePopup();
+    return true;
+end
+
+function AMT_MC_ParticipantLabel(participant, coordinates)
+    local name = tostring(participant.name or "?");
+    if participant.participantKind == "FUTURE_CITY" then name = name .. "（未来）"; end
+    local duplicates = 0;
+    for _, other in pairs(m_MCSession and m_MCSession.participants or {}) do
+        if other.name == participant.name and other.participantKind == participant.participantKind then
+            duplicates = duplicates + 1;
+        end
+    end
+    if (coordinates or duplicates > 1) and participant.centerX and participant.centerY then
+        name = name .. " (" .. participant.centerX .. "," .. participant.centerY .. ")";
+    end
+    return name;
+end
+
+function AMT_MC_AssignSlotParticipant(slot, participantID)
+    if not m_MCSession or AMT_MC_SelectionBusy() then return false; end
+    AMT_MC_MarkCurrentDraftChanged();
+    local ok, reason = AMT_MultiCity.UIState.AssignSlot(m_MCSession, slot, participantID);
+    if not ok then
+        if m_ResultText then m_ResultText:SetText("该对象已在其他槽位，或当前不可选择。"); end
+        return false, reason;
+    end
+    m_MCUIQuickUndo, m_MCUIQuickTemplateKey, m_MCPendingScope = nil, nil, nil;
+    AMT_MC_M3State.lastInputs = nil;
+    if Controls.MCScopeOverlay then Controls.MCScopeOverlay:SetHide(true); end
+    RepopulatePopup();
+    return true;
+end
+
+function AMT_MC_RefreshCitySelection()
+    local pull = Controls.MCCitySelectionPull;
+    if not pull or not m_MCSession then return; end
+    local state = AMT_MultiCity.UIState;
+    local active = m_MCSession.activeIndex or 1;
+    pull:ClearEntries();
+    local emptyEntry = {};
+    pull:BuildEntry("InstanceOne", emptyEntry);
+    emptyEntry.Button:SetText("空槽位（不参与本次规划）");
+    emptyEntry.Button:RegisterCallback(Mouse.eLClick, function()
+        AMT_MC_AssignSlotParticipant(active, nil);
+    end);
+    for _, id in ipairs(m_MCSession.orderedParticipantIDs) do
+        local participant = m_MCSession.participants[id];
+        local assigned;
+        for slot, selected in ipairs(m_MCSession.slotParticipantIDs or {}) do
+            if selected == id then assigned = slot; end
+        end
+        local entry = {};
+        pull:BuildEntry("InstanceOne", entry);
+        entry.Button:SetText((assigned and ("[槽位" .. assigned .. "] ") or "")
+            .. AMT_MC_ParticipantLabel(participant, true));
+        entry.Button:SetDisabled(assigned ~= nil and assigned ~= active);
+        entry.Button:RegisterCallback(Mouse.eLClick, function()
+            AMT_MC_AssignSlotParticipant(active, id);
+        end);
+    end
+    if m_MCSession.futureRosterError then
+        local entry = {};
+        pull:BuildEntry("InstanceOne", entry);
+        entry.Button:SetText("未来城市暂不可用，请重新打开规划器。");
+        entry.Button:SetDisabled(true);
+    end
+    pull:CalculateInternals();
+    local id = state.GetActiveID(m_MCSession);
+    local participant = id and m_MCSession.participants[id];
+    pull:GetButton():SetText("槽位" .. active .. " · " .. (participant
+        and AMT_MC_ParticipantLabel(participant) or "选择城市或未来城市"));
+    pull:SetDisabled(AMT_MC_SelectionBusy());
+    local empty = participant == nil;
+    Controls.MCSettingsContent:SetHide(empty);
+    Controls.MCSelectionEmpty:SetHide(not empty);
+    if empty then
+        AMT_MC_SetAdvancedVisible(false);
+        local message = "当前槽位未选择对象。[NEWLINE]请使用上方下拉框选择城市或未来城市。";
+        if #m_MCSession.orderedParticipantIDs == 0 then
+            message = m_MCSession.futureRosterError
+                and "未来城市暂不可用，请关闭后重新打开规划器。"
+                or "尚无可规划对象。[NEWLINE]请先建立城市，或在已揭示的未购地上放置市中心地图钉。";
+        end
+        Controls.MCSelectionEmptyText:SetText(message);
+    end
+    Controls.MCQuickSetupPull:SetDisabled(empty);
+    Controls.MCAdvancedToggleButton:SetDisabled(empty);
+    Controls.MCClearSettingsButton:SetDisabled(empty);
+    AMT_MC_ModeSelector.RefreshFuture();
+end
+
 function AMT_MC_RefreshCityCards()
     if not m_MCSession then return; end
-    local ordered = m_MCSession.orderedParticipantIDs or {};
-    local activeIndex = tonumber(m_MCSession.activeIndex) or 1;
-    local pageStart = math.floor((activeIndex - 1) / 4) * 4 + 1;
-    local pageCount = math.max(0, math.min(4, #ordered - pageStart + 1));
-    if Controls.MCCityCards and pageCount > 0 then
-        local pageWidth = pageCount * 184 + math.max(0, pageCount - 1) * 6;
-        Controls.MCCityCards:SetOffsetX(math.floor((930 - pageWidth) / 2));
-    end
+    local ordered = m_MCSession.slotParticipantIDs or AMT_MultiCity.UIState.SelectedIDs(m_MCSession);
+    if Controls.MCCityCards then Controls.MCCityCards:SetOffsetX(math.floor((930 - 754) / 2)); end
     m_MCUICardParticipantIDs = {};
     for slot = 1, 4 do
-        local participantID = ordered[pageStart + slot - 1];
-        local button = Controls["MCCityCard" .. tostring(slot)];
-        local name = Controls["MCCityCard" .. tostring(slot) .. "Name"];
-        local status = Controls["MCCityCard" .. tostring(slot) .. "Status"];
-        m_MCUICardParticipantIDs[slot] = participantID;
-        if button then
-            button:SetHide(participantID == nil);
-            button:SetDisabled(participantID ~= nil
-                and participantID == AMT_MultiCity.UIState.GetActiveID(
-                    m_MCSession));
-        end
-        if participantID then
-            local participant = m_MCSession.participants[participantID];
-            local profile = m_MCSession.profiles[participantID];
-            local participantName = tostring(participant and participant.name
-                or "?");
-            if name then name:SetText(participantName); end
-            if button then button:SetToolTipString(participantName); end
-            if status then status:SetText(Locale.Lookup(AMT_MC_CardStatusKey(
-                AMT_MultiCity.UIState.GetStatus(profile)))); end
+        local id = ordered[slot] or nil;
+        local button = Controls["MCCityCard" .. slot];
+        local name = Controls["MCCityCard" .. slot .. "Name"];
+        local status = Controls["MCCityCard" .. slot .. "Status"];
+        m_MCUICardParticipantIDs[slot] = id;
+        button:SetHide(false);
+        button:SetDisabled(AMT_MC_SelectionBusy());
+        if id then
+            local participant = m_MCSession.participants[id];
+            name:SetText(AMT_MC_ParticipantLabel(participant));
+            button:SetToolTipString(AMT_MC_ParticipantLabel(participant, true) .. "[NEWLINE]双击定位");
+            status:SetText(Locale.Lookup(AMT_MC_CardStatusKey(
+                AMT_MultiCity.UIState.GetStatus(m_MCSession.profiles[id]))));
+        else
+            name:SetText("槽位" .. slot);
+            status:SetText("未选择");
+            button:SetToolTipString("点击后选择本槽位的城市或未来城市。");
         end
     end
-    if Controls.MCPreviousCityButton then
-        Controls.MCPreviousCityButton:SetHide(#ordered <= 4);
-    end
-    if Controls.MCNextCityButton then
-        Controls.MCNextCityButton:SetHide(#ordered <= 4);
-    end
+    local count = #AMT_MultiCity.UIState.SelectedIDs(m_MCSession);
+    Controls.MCPreviousCityButton:SetHide(false);
+    Controls.MCNextCityButton:SetHide(false);
+    Controls.MCPreviousCityButton:SetDisabled(count <= 1 or AMT_MC_SelectionBusy());
+    Controls.MCNextCityButton:SetDisabled(count <= 1 or AMT_MC_SelectionBusy());
 end
 
 function AMT_MC_SelectCityCard(slot)
-    local participantID = m_MCUICardParticipantIDs[slot];
-    if not participantID or not m_MCSession then return; end
+    if not m_MCSession or AMT_MC_SelectionBusy() then return; end
     AMT_MC_MarkCurrentDraftChanged();
-    AMT_MultiCity.UIState.SetActiveByID(m_MCSession, participantID);
+    if m_MCSession.slotParticipantIDs then
+        AMT_MultiCity.UIState.SelectSlot(m_MCSession, slot);
+    else
+        local id = m_MCUICardParticipantIDs[slot];
+        if not id then return; end
+        AMT_MultiCity.UIState.SetActiveByID(m_MCSession, id);
+    end
     RepopulatePopup();
-    AMT_MC_FocusCity(GetSelectedCity());
 end
 
 function AMT_MC_RefreshPrimaryAction()
     if not Controls.MCPrimaryActionButton or not m_MCSession then return; end
-    local dirty = AMT_MultiCity.UIState.HasUnsavedDrafts(m_MCSession);
-    local hasAny = false;
-    for _, participantID in ipairs(m_MCSession.orderedParticipantIDs or {}) do
-        local profile = m_MCSession.profiles[participantID];
-        local intent = profile and (profile.draftIntent or profile.savedIntent);
-        if intent and AMT_MC_HasSelectedSubject(intent) then
-            hasAny = true;
-            break;
-        end
-    end
+    local dirty = AMT_MultiCity.UIState.HasUnsavedSelectedDrafts(m_MCSession);
+    local hasAny = AMT_MultiCity.UIState.CountIncludedParticipants(m_MCSession) > 0;
     Controls.MCPrimaryActionButton:SetText(Locale.Lookup(dirty
         and "LOC_AMT_MC_UI_SAVE_ALL_CONTINUE"
         or "LOC_AMT_MC_UI_CONFIRM_SCOPE"));
@@ -14002,12 +16231,44 @@ function AMT_MC_RefreshPrimaryAction()
 end
 
 function AMT_MC_PersistSettings()
-    if not m_MCSession then return; end
-    SaveConfigTable(
-        PlayerConfigurations[Game.GetLocalPlayer()],
-        AMT_MC_CONFIG_KEY_SETTINGS,
-        AMT_MultiCity.UIState.Export(m_MCSession)
-    );
+    if not m_MCSession or m_MCSession.playerID ~= Game.GetLocalPlayer() then
+        return false, "规划会话已失效。";
+    end
+    local playerID = m_MCSession.playerID;
+    local cfg = PlayerConfigurations[playerID];
+    local ok, reason = pcall(function()
+        local hasFuture = false;
+        for _, profile in pairs(m_MCSession.profiles) do
+            if profile.participantKind == "FUTURE_CITY" and profile.savedIntent then hasFuture = true; end
+        end
+        if hasFuture then
+            local state = m_MCSession.futureRegistryState;
+            assert(state, "future identity registry unavailable");
+            local encoded, why = AMT_MC_FutureStorage.encode(AMT_MC_FutureFoundation, state.registry);
+            assert(encoded, why);
+            if encoded ~= state.token then
+                local token, failure = AMT_MC_FutureStorage.save(
+                    AMT_MC_FutureFoundation, cfg, playerID, state.registry, state.token);
+                assert(token, failure);
+                state.token = token;
+            end
+        end
+        local encoded = serialize(AMT_MultiCity.UIState.Export(m_MCSession));
+        assert(type(encoded) == "string", "settings encoding failed");
+        cfg:SetValue(AMT_MC_CONFIG_KEY_SETTINGS, encoded);
+        assert(cfg:GetValue(AMT_MC_CONFIG_KEY_SETTINGS) == encoded, "settings readback mismatch");
+    end);
+    if not ok then
+
+        for _, profile in pairs(m_MCSession.profiles) do
+            if profile.savedIntent then profile.persistenceFailed = true; end
+        end
+        local message = "未能保存设置，当前输入仍保留在面板中，请重试。";
+        if m_ResultText then m_ResultText:SetText(message); end
+        return false, message;
+    end
+    for _, profile in pairs(m_MCSession.profiles) do profile.persistenceFailed = nil; end
+    return true;
 end
 
 function AMT_MC_StatusKey(status)
@@ -14027,14 +16288,21 @@ AMT_MC_RefreshHeader = function()
     local participant = participantID
         and m_MCSession.participants[participantID] or nil;
     local profile = participantID and m_MCSession.profiles[participantID] or nil;
-    if not participant or not profile then return; end
+    AMT_MC_RefreshCitySelection();
+    AMT_MC_RefreshCityCards();
+    AMT_MC_RefreshPrimaryAction();
+    Controls.MCCityPosition:SetText(tostring(m_MCSession.activeIndex)
+        .. " / " .. tostring(m_MCSession.slotParticipantIDs and 4
+            or #AMT_MultiCity.UIState.SelectedIDs(m_MCSession)));
+    if not participant or not profile then
+        Controls.MCSettingsStatus:SetText("请选择当前槽位的城市或未来城市。");
+        return;
+    end
     Controls.CityName:SetText(tostring(participant.name or "?"));
     Controls.MCCityType:SetText(Locale.Lookup(
         participant.participantKind == "REAL_CITY"
             and "LOC_AMT_MC_REAL_CITY" or "LOC_AMT_MC_FUTURE_CITY"
     ));
-    Controls.MCCityPosition:SetText(tostring(m_MCSession.activeIndex)
-        .. " / " .. tostring(#m_MCSession.orderedParticipantIDs));
     local cityStatus = AMT_MultiCity.UIState.GetStatus(profile);
     local sharedDirty = AMT_MultiCity.UIState.HasUnsavedSharedDrafts
         and AMT_MultiCity.UIState.HasUnsavedSharedDrafts(m_MCSession)
@@ -14073,6 +16341,40 @@ AMT_MC_MarkCurrentDraftChanged = function()
     end
 end
 
+function AMT_MC_CaptureFutureStates(playerID, participants)
+    if not AMT_MC_FutureLoadOK or not AMT_MultiCity.FuturePlanning then
+        return nil, "future observation module unavailable";
+    end
+    return AMT_MultiCity.FuturePlanning.Observe(playerID, participants, {
+        Game = Game, Map = Map, Players = Players, PlayerConfigurations = PlayerConfigurations,
+        PlayersVisibility = PlayersVisibility, GameInfo = GameInfo,
+        Observer = AMT_MC_FutureObserver, GetPlotsWithinXTiles = GetPlotsWithinXTiles,
+        ReadVisibleResource = ImprovementPlacement.GetActualVisibleResource,
+        GetPurchaseCity = AMT_GetPlotPurchaseCity,
+    });
+end
+if AMT_MultiCity.Cluster then
+    AMT_MultiCity.Cluster.CaptureFutureStates = AMT_MC_CaptureFutureStates;
+end
+
+function AMT_MC_CollectFutureRoster(playerID)
+    if not AMT_MC_FutureLoadOK or not AMT_MC_FutureAdapter
+        or not AMT_MC_FutureAdapter.buildRoster then return {}, nil, "future module unavailable"; end
+    local registry, token = AMT_MC_FutureStorage.load(
+        AMT_MC_FutureFoundation, PlayerConfigurations[playerID], playerID);
+    if not registry then return {}, nil, token; end
+    local observed, reason = AMT_MC_FutureAdapter.collect(AMT_MC_FutureObserver,
+        {PlayerConfigurations=PlayerConfigurations, PlayersVisibility=PlayersVisibility,
+            Map=Map, Players=Players}, playerID);
+    if not observed then return {}, nil, reason; end
+    local roster, staged = AMT_MC_FutureAdapter.buildRoster(
+        AMT_MC_FutureFoundation, registry, observed, function(pinID)
+            return Locale.Lookup("LOC_MAP_PIN_DEFAULT_NAME", pinID + 1);
+        end);
+    if not roster then return {}, nil, staged; end
+    return roster, {registry=staged, token=token};
+end
+
 function AMT_MC_BeginSession()
     local playerID = Game.GetLocalPlayer();
     local player = Players[playerID];
@@ -14084,16 +16386,44 @@ function AMT_MC_BeginSession()
                 participantKind = "REAL_CITY",
                 cityID = city:GetID(),
                 name = Locale.Lookup(city:GetName()),
+                centerX = city:GetX(), centerY = city:GetY(),
                 anchorPlotIndex = -1,
             });
         end
     end
-    local stored = LoadConfigTable(
-        PlayerConfigurations[playerID], AMT_MC_CONFIG_KEY_SETTINGS
+    local futureRoster, futureState, futureError = AMT_MC_CollectFutureRoster(playerID);
+    for _, participant in ipairs(futureRoster) do table.insert(participants, participant); end
+    local cfg = PlayerConfigurations[playerID];
+    local stored = LoadConfigTable(cfg, AMT_MC_CONFIG_KEY_SETTINGS);
+    local repaired, releasedLocks = AMT_MultiCity.UniqueDistrict.ReleaseUnavailableLocks(
+        stored, participants, playerID, { real = cityManager ~= nil, future = futureError == nil }
     );
+    local lockRepairSaveFailed = false;
+    if #releasedLocks > 0 then
+        local before = cfg:GetValue(AMT_MC_CONFIG_KEY_SETTINGS);
+        local saved, failure = pcall(function()
+            local encoded = serialize(repaired);
+            assert(type(encoded) == "string", "lock repair encoding failed");
+            assert(cfg:GetValue(AMT_MC_CONFIG_KEY_SETTINGS) == before, "settings changed during lock repair");
+            cfg:SetValue(AMT_MC_CONFIG_KEY_SETTINGS, encoded);
+            assert(cfg:GetValue(AMT_MC_CONFIG_KEY_SETTINGS) == encoded, "lock repair readback mismatch");
+        end);
+        lockRepairSaveFailed = not saved;
+        if not saved then
+
+        end
+        stored = repaired;
+
+    end
     m_MCSession = AMT_MultiCity.UIState.NewSession(
         playerID, participants, stored
     );
+    m_MCSession.releasedUniqueLocks = releasedLocks;
+    m_MCSession.lockRepairSaveFailed = lockRepairSaveFailed;
+    m_MCSession.futureRegistryState = futureState;
+    m_MCSession.futureRosterError = futureError;
+    if futureError then print("[AMT] future roster unavailable: " .. tostring(futureError)); end
+    AMT_MultiCity.UIState.EnableSlots(m_MCSession, true);
     AMT_MC_M6U_MigrateLegacySelections();
     local discovered = AMT_MC_M6U_SubjectList();
     local discoveredKeys = {};
@@ -14117,6 +16447,14 @@ function AMT_MC_BeginSession()
             card:RegisterCallback(Mouse.eLClick, function()
                 AMT_MC_SelectCityCard(selectedSlot);
             end);
+            if Mouse.eLDblClick then
+                card:RegisterCallback(Mouse.eLDblClick, function()
+                    if AMT_MC_SelectionBusy() or not m_MCSession then return; end
+                    local id = m_MCUICardParticipantIDs[selectedSlot];
+                    if id ~= AMT_MultiCity.UIState.GetActiveID(m_MCSession) then return; end
+                    AMT_MC_FocusCity(GetSelectedCity());
+                end);
+            end
         end
     end
     if Controls.MCAdvancedToggleButton then
@@ -14137,7 +16475,9 @@ function AMT_MC_BeginSession()
     end
     for participantID, profile in pairs(m_MCSession.profiles) do
         local participant = m_MCSession.participants[participantID];
-        local city = cityManager and cityManager:FindID(participant.cityID) or nil;
+        local city = participant.participantKind == "FUTURE_CITY"
+            and AMT_MC_FutureAdapter.planningView(participant)
+            or (cityManager and cityManager:FindID(participant.cityID) or nil);
         local plan = city and GetCitySpecialtyPlan(city) or nil;
         if plan and profile.savedIntent then
             AMT_MC_ApplyIntentToPlan(plan, profile.savedIntent);
@@ -14152,6 +16492,7 @@ function AMT_MC_BeginSession()
     m_MCUIQuickTemplateKey = nil;
     m_MCUIQuickCityCount = 0;
     AMT_MC_SetChromeVisible(true);
+    AMT_MC_ModeSelector.RefreshFuture();
     -- Populate after SetChromeVisible so a missing quick-setup module wins
     -- and keeps both label and pull-down hidden.
     AMT_MC_PopulateQuickSetupPull();
@@ -14187,12 +16528,52 @@ function AMT_MC_FocusCity(city)
     ContextPtr:SetUpdate(AMT_MC_NavHighlightUpdate);
 end
 
+function AMT_MC_GetSingleCities()
+    local playerID = Game.GetLocalPlayer();
+    local player = Players[playerID];
+    local manager = player and player:GetCities();
+    local cities = {};
+    if manager then
+        for _, city in manager:Members() do
+            if city:GetOwner() == playerID then cities[#cities + 1] = city; end
+        end
+    end
+    table.sort(cities, function(a, b) return a:GetID() < b:GetID(); end);
+    return cities;
+end
+
+function AMT_MC_RefreshSingleCityNavigation()
+    if m_MCMode then return; end
+    local disabled = #AMT_MC_GetSingleCities() <= 1 or AMT_MC_SelectionBusy();
+    for _, control in ipairs({ Controls.MCPreviousCityButton, Controls.MCNextCityButton }) do
+        if control then
+            control:SetHide(false);
+            control:SetOffsetY(43);
+            control:SetDisabled(disabled);
+        end
+    end
+end
+
+function AMT_MC_CycleSingleCity(delta)
+    if m_MCMode or not m_IsOpen or AMT_MC_SelectionBusy() then return; end
+    local cities = AMT_MC_GetSingleCities();
+    if #cities <= 1 then AMT_MC_RefreshSingleCityNavigation(); return; end
+    local current = GetSelectedCity();
+    local index = 1;
+    for position, city in ipairs(cities) do
+        if current and city:GetID() == current:GetID() then index = position; break; end
+    end
+    AMT_MC_ModeSelector.singleCityID = cities[(index - 1 + delta) % #cities + 1]:GetID();
+    RepopulatePopup();
+end
+
 function AMT_MC_CycleCity(delta)
-    if not m_MCSession then return; end
+    if not m_MCMode then return AMT_MC_CycleSingleCity(delta); end
+    if not m_MCSession or AMT_MC_SelectionBusy()
+        or #AMT_MultiCity.UIState.SelectedIDs(m_MCSession) <= 1 then return; end
     AMT_MC_MarkCurrentDraftChanged();
     AMT_MultiCity.UIState.Cycle(m_MCSession, delta);
     RepopulatePopup();
-    AMT_MC_FocusCity(GetSelectedCity());
 end
 
 function AMT_MC_HasSelectedSubject(intent)
@@ -14204,16 +16585,39 @@ function AMT_MC_HasSelectedSubject(intent)
     return #(intent.specialtyOrder or {}) > 0;
 end
 
+function AMT_MC_FutureAnchorStillValid(participant)
+    if not participant or type(participant.anchor) ~= "table"
+        or participant.playerID ~= Game.GetLocalPlayer() then return false; end
+    local observed = AMT_MC_FutureObserver.collect({
+        PlayerConfigurations=PlayerConfigurations, PlayersVisibility=PlayersVisibility, Map=Map,
+    }, participant.playerID);
+    if not observed then return false; end
+    for _, pin in ipairs(observed.pins) do
+        if pin.pinID == participant.anchor.pinID then
+            for key, value in pairs(participant.anchor) do
+                if pin[key] ~= value then return false; end
+            end
+            return true;
+        end
+    end
+    return false;
+end
+
 function AMT_MC_SaveParticipant(participantID)
     local participant = m_MCSession and m_MCSession.participants[participantID];
     local player = Players[Game.GetLocalPlayer()];
-    local city = participant and player:GetCities():FindID(participant.cityID);
+    local city;
+    if participant and participant.participantKind == "FUTURE_CITY" then
+        if not AMT_MC_FutureAnchorStillValid(participant) then
+            return false, "未来城市中心钉已变化或不可用，请重新选择。";
+        end
+        city = AMT_MC_FutureAdapter.planningView(participant);
+    else
+        city = participant and player:GetCities():FindID(participant.cityID);
+    end
     local plan = city and GetCitySpecialtyPlan(city) or nil;
     if not plan then return false, "city unavailable"; end
     local intent = AMT_MC_IntentFromPlan(city, plan);
-    if not AMT_MC_HasSelectedSubject(intent) then
-        return false, Locale.Lookup("LOC_AMT_NO_SUBJECTS");
-    end
     local normalizedPlan = AMT_MC_Copy(plan);
     NormalizeCitySpecialtyPlan(city, normalizedPlan);
     local resolved = AMT_MC_IntentFromPlan(city, normalizedPlan);
@@ -14255,7 +16659,7 @@ function AMT_MC_SaveCurrent()
     -- One save click commits the current city draft and the involved shared
     -- unique-district drafts, then persists both in the same settings write.
     local sharedSaved = AMT_MC_M6U_SaveSharedDrafts();
-    AMT_MC_PersistSettings();
+    if not AMT_MC_PersistSettings() then AMT_MC_RefreshHeader(); return; end
     if m_ResultText then
         m_ResultText:SetText(Locale.Lookup(
             "LOC_AMT_MC_SAVE_OK_WITH_SHARED", result, sharedSaved
@@ -14268,7 +16672,9 @@ function AMT_MC_SaveCurrent()
 end
 
 function AMT_MC_SaveAllAndContinue()
-    if not m_MCSession then return; end
+    if AMT_MC_SelectionBusy() then return; end
+    if (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or AMT_MC_RejectFutureSolve() then return; end
+    if not m_MCSession or AMT_MultiCity.UIState.CountIncludedParticipants(m_MCSession) == 0 then return; end
     AMT_MC_MarkCurrentDraftChanged();
     local locksOK, lockSubjects = AMT_MC_M6U_ValidateDraftLocks();
     if not locksOK then
@@ -14281,12 +16687,10 @@ function AMT_MC_SaveAllAndContinue()
         return;
     end
     local savedCount = 0;
-    for _, participantID in ipairs(m_MCSession.orderedParticipantIDs or {}) do
+    for _, participantID in ipairs(AMT_MultiCity.UIState.SelectedIDs(m_MCSession)) do
         local profile = m_MCSession.profiles[participantID];
-        local intent = profile and (profile.draftIntent or profile.savedIntent);
         local status = AMT_MultiCity.UIState.GetStatus(profile);
-        if intent and AMT_MC_HasSelectedSubject(intent)
-            and status ~= AMT_MultiCity.UIState.STATUS_SAVED then
+        if status == AMT_MultiCity.UIState.STATUS_DIRTY then
             local ok, reason = AMT_MC_SaveParticipant(participantID);
             if not ok then
                 if m_ResultText then m_ResultText:SetText(tostring(reason)); end
@@ -14297,7 +16701,7 @@ function AMT_MC_SaveAllAndContinue()
         end
     end
     AMT_MC_M6U_SaveSharedDrafts();
-    AMT_MC_PersistSettings();
+    if not AMT_MC_PersistSettings() then AMT_MC_RefreshHeader(); return; end
     AMT_MC_RefreshHeader();
     if m_ResultText and savedCount > 0 then
         m_ResultText:SetText(Locale.Lookup(
@@ -14308,8 +16712,9 @@ function AMT_MC_SaveAllAndContinue()
 end
 
 function AMT_MC_HandlePrimaryAction()
+    if (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or AMT_MC_RejectFutureSolve() then return; end
     if not m_MCSession then return; end
-    if AMT_MultiCity.UIState.HasUnsavedDrafts(m_MCSession) then
+    if AMT_MultiCity.UIState.HasUnsavedSelectedDrafts(m_MCSession) then
         AMT_MC_SaveAllAndContinue();
     else
         AMT_MC_OpenScope();
@@ -14328,17 +16733,19 @@ function AMT_MC_M6U_DoClearCurrent(participantID)
     m_MCAutoSelectUndo[participantID] = nil;
     -- Clearing a city cancels every player-unique lock on it; the confirm
     -- overlay said so explicitly (UNIQUE_DISTRICT_UI_PLAN section 6.5).
-    AMT_MC_M6U_CancelLocksOnCity(city and city:GetID());
-    AMT_MC_PersistSettings();
+    if city then AMT_MC_M6U_CancelLocksOnCity(city.isFuturePlanningTarget and participantID or city:GetID()); end
+    if not AMT_MC_PersistSettings() then AMT_MC_RefreshHeader(); return; end
     RepopulatePopup();
     m_ResultText:SetText(Locale.Lookup("LOC_AMT_MC_CLEAR_OK"));
 end
 
 function AMT_MC_ClearCurrent()
-    if not m_MCSession then return; end
+    if not m_MCSession or AMT_MC_SelectionBusy() then return; end
     local participantID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
+    if not participantID then return; end
     local city = GetSelectedCity();
-    local locks = AMT_MC_M6U_LocksOnCity(city and city:GetID());
+    local locks = city and AMT_MC_M6U_LocksOnCity(
+        city.isFuturePlanningTarget and participantID or city:GetID()) or {};
     if #locks > 0 then
         AMT_MC_M6U.PendingClear = participantID;
         Controls.MCUniqueClearBody:SetText(Locale.Lookup(
@@ -14367,7 +16774,7 @@ function AMT_MC_SelectImprovementsForCity(city)
     local recommendationsByResource = {};
     for _, plot in ipairs(GetCityRangePlots(city, nil)) do
         local owner = plot:GetOwner();
-        if owner == -1 or owner == playerID then
+        if owner == -1 or (not city.isFuturePlanningTarget and owner == playerID) then
             local resource = ImprovementPlacement.GetActualVisibleResource(
                 plot, playerID
             );
@@ -14520,6 +16927,12 @@ function AMT_MC_QuickSetupFindParticipant(cityID)
     return nil;
 end
 
+function AMT_MC_QuickSetupParticipantForTarget(city)
+    if not city then return nil; end
+    if city.isFuturePlanningTarget then return city.participantID; end
+    return AMT_MC_QuickSetupFindParticipant(city:GetID());
+end
+
 function AMT_MC_QuickSetupApplyDraft(city, draft)
     if not city or not draft then
         return false;
@@ -14529,7 +16942,7 @@ function AMT_MC_QuickSetupApplyDraft(city, draft)
         return false;
     end
     AMT_MC_ApplyIntentToPlan(plan, draft);
-    local participantID = AMT_MC_QuickSetupFindParticipant(city:GetID());
+    local participantID = AMT_MC_QuickSetupParticipantForTarget(city);
     if participantID then
         local intent = AMT_MC_IntentFromPlan(city, plan);
         local profile = m_MCSession.profiles[participantID];
@@ -14543,6 +16956,7 @@ function AMT_MC_QuickSetupApplyDraft(city, draft)
 end
 
 function AMT_MC_ApplyQuickSetup(templateKey)
+    if not m_MCSession or AMT_MC_SelectionBusy() then return; end
     local quick = AMT_MultiCity and AMT_MultiCity.QuickSetup or nil;
     if not quick or type(quick.BuildCityDraft) ~= "function" then
         if m_ResultText then
@@ -14559,6 +16973,14 @@ function AMT_MC_ApplyQuickSetup(templateKey)
                 "LOC_AMT_MC_QUICK_SETUP_NO_CITY"
             ));
         end
+        return;
+    end
+    local available = AMT_MC_QuickSetupAvailableDistricts();
+    local primaryDraft = quick.BuildCityDraft(
+        templateKey, nil, AMT_MC_QuickSetupCityHasCoast(primary), available);
+    if primary.isFuturePlanningTarget and primaryDraft.governmentPlazaLockedToPrimary
+        and AMT_MC_M6U_IsSupported("DISTRICT_GOVERNMENT") then
+        if m_ResultText then m_ResultText:SetText("该模板暂不支持以未来城市为核心，请手动选择区域。"); end
         return;
     end
     -- Preserve the state from before the first beginner template.  Changing
@@ -14578,15 +17000,19 @@ function AMT_MC_ApplyQuickSetup(templateKey)
         );
         m_MCAutoSelectUndo = AMT_MC_Copy(m_MCUIQuickUndo.autoSelectUndo);
     end
-    local cities = GetPlanningCities(primary, true) or {};
-    if #cities == 0 then
-        table.insert(cities, primary);
+    -- The explicit run membership, not geographic neighbors, owns templates.
+    local cities = { primary };
+    local playerCities = Players[Game.GetLocalPlayer()]:GetCities();
+    local primaryID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
+    for _, id in ipairs(AMT_MultiCity.UIState.SelectedIDs(m_MCSession)) do
+        local participant = m_MCSession.participants[id];
+        if id ~= primaryID then
+            local city = participant.participantKind == "FUTURE_CITY"
+                and AMT_MC_FutureAdapter.planningView(participant)
+                or playerCities:FindID(participant.cityID);
+            if city then table.insert(cities, city); end
+        end
     end
-    local available = AMT_MC_QuickSetupAvailableDistricts();
-    local primaryDraft = quick.BuildCityDraft(
-        templateKey, nil,
-        AMT_MC_QuickSetupCityHasCoast(primary), available
-    );
     AMT_MC_QuickSetupApplyDraft(primary, primaryDraft);
     -- Beginner templates anchor the Government Plaza on the primary city.
     -- It is a player-unique district, so it is drafted through the shared
@@ -14662,9 +17088,7 @@ function AMT_MC_ApplyQuickSetup(templateKey)
     for _, city in ipairs(cities) do
         local plan = GetCitySpecialtyPlan(city);
         if plan then
-            local participantID = AMT_MC_QuickSetupFindParticipant(
-                city:GetID()
-            );
+            local participantID = AMT_MC_QuickSetupParticipantForTarget(city);
             local previousSelections = AMT_MC_Copy(
                 plan.selectedSubjects[MAP_PIN_TYPE_IMPROVEMENT]
             );
@@ -14687,9 +17111,7 @@ function AMT_MC_ApplyQuickSetup(templateKey)
     -- improvement auto-select.  Switching cities must never reload a
     -- pre-auto-select intent and silently drop the new selections/order.
     for _, city in ipairs(cities) do
-        local participantID = AMT_MC_QuickSetupFindParticipant(
-            city:GetID()
-        );
+        local participantID = AMT_MC_QuickSetupParticipantForTarget(city);
         if participantID then
             local plan = GetCitySpecialtyPlan(city);
             local intent = AMT_MC_IntentFromPlan(city, plan);
@@ -14943,24 +17365,35 @@ function AMT_MC_FormatScope(scope)
         table.concat(excludedLines, "[NEWLINE]");
 end
 
-function AMT_MC_OpenScope()
-    if m_IsPlanning then return; end
-    AMT_MC_MarkCurrentDraftChanged();
-    -- Persisted profiles are not automatically re-planned on every later
-    -- run.  A save during this editor session selects that city.  For the
-    -- convenient one-city case, pressing the primary action with no current
-    -- selection explicitly selects the active saved city.
-    if AMT_MultiCity.UIState.CountIncludedRealCities(m_MCSession) == 0 then
-        local activeID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
-        local activeProfile = activeID
-            and m_MCSession.profiles[activeID] or nil;
-        if activeProfile and activeProfile.savedIntent ~= nil
-            and AMT_MultiCity.UIState.GetStatus(activeProfile)
-                ~= AMT_MultiCity.UIState.STATUS_REVIEW then
-            AMT_MultiCity.UIState.IncludeInScope(m_MCSession, activeID);
+function AMT_MC_ValidateScopeSubjects(scope)
+    local empty = {};
+    for _, item in ipairs(scope.included or {}) do
+        if not AMT_MC_HasSelectedSubject(item.savedIntent or {}) then
+            table.insert(empty, tostring(item.name or item.participantID));
         end
     end
+    if #empty > 0 then
+        return false, table.concat(empty, "、") .. "："
+            .. Locale.Lookup("LOC_AMT_NO_SUBJECTS");
+    end
+    return true;
+end
+
+function AMT_MC_OpenScope()
+    if (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or AMT_MC_RejectFutureSolve() then return; end
+    if not m_MCSession or AMT_MC_SelectionBusy() then return; end
+    AMT_MC_MarkCurrentDraftChanged();
+    m_MCPendingScope = nil;
     local scope = AMT_MultiCity.UIState.BuildScope(m_MCSession);
+    if #scope.invalid > 0 then
+        local names = {};
+        for _, id in ipairs(scope.invalid) do
+            local p = m_MCSession.participants[id];
+            table.insert(names, tostring(p.name) .. " #" .. tostring(p.cityID));
+        end
+        m_ResultText:SetText("已选城市需配置、保存或复核：" .. table.concat(names, "、"));
+        return;
+    end
     if #scope.included == 0 then
         local message = Locale.Lookup("LOC_AMT_MC_SCOPE_EMPTY");
         if m_ResultText then
@@ -14971,6 +17404,12 @@ function AMT_MC_OpenScope()
             Controls.WarningText:SetText(message);
             Controls.WarningText:SetHide(false);
         end
+        return;
+    end
+    local subjectsOK, subjectsReason = AMT_MC_ValidateScopeSubjects(scope);
+    if not subjectsOK then
+        if Controls.WarningText then Controls.WarningText:SetHide(true); end
+        m_ResultText:SetText(subjectsReason);
         return;
     end
     local locksOK, lockSubjects = AMT_MC_M6U_ValidateSavedLocks(scope);
@@ -15016,37 +17455,49 @@ end
 
 function AMT_MC_BuildProfileInput(item)
     local playerID = Game.GetLocalPlayer();
+    if item.participantKind == "FUTURE_CITY" then
+        local participant = m_MCSession and m_MCSession.participants[item.participantID];
+        assert(participant, "future participant no longer selected");
+        local scope = AMT_MC_Copy(participant);
+        scope.savedIntent = AMT_MC_Copy(item.savedIntent);
+        local pins = AMT_MC_M7_CaptureSnapshotPins({ orderedParticipantIDs = { item.participantID },
+            participants = { [item.participantID] = scope } });
+        return AMT_MultiCity.FuturePlanning.BuildProfileInput(item, participant, pins, {
+            playerID = playerID, IsPopulationDistrict = IsPopulationDistrict,
+            DistrictStrategy = GetDistrictStrategyType,
+        });
+    end
     local player = Players[playerID];
     local city = player:GetCities():FindID(item.cityID);
     local foundedTypes = GetLockedSpecialtyDistricts(city, false);
-    local allLocked = GetLockedSpecialtyDistricts(city, true);
-    local foundedSet, manualTypes = {}, {};
-    for _, districtType in ipairs(foundedTypes or {}) do
-        foundedSet[districtType] = true;
+    local pinParams = AMT_MC_M7_CaptureSnapshotPins({
+        orderedParticipantIDs = { item.participantID },
+        participants = { [item.participantID] = item },
+    });
+    local diff, reason = AMT_MultiCity.Transaction.BuildDiff(pinParams);
+    if not diff then error(reason); end
+    local removed, strategies, manualTypes = {}, {}, {};
+    for _, record in ipairs(diff.rollbackRecords.removed) do
+        removed[Key(record.x, record.y)] = true;
     end
-    for _, districtType in ipairs(allLocked or {}) do
-        if not foundedSet[districtType] then
-            table.insert(manualTypes, districtType);
+    for _, districtType in ipairs(foundedTypes) do
+        strategies[GetDistrictStrategyType(districtType)] = true;
+    end
+    for _, pin in ipairs(pinParams.existingPins) do
+        if pin.participantID == item.participantID
+            and not removed[Key(pin.x, pin.y)]
+            and pin.subjectType == MAP_PIN_TYPE_DISTRICT
+            and IsPopulationDistrict(pin.subjectKey) then
+            local strategy = GetDistrictStrategyType(pin.subjectKey);
+            if strategy and not strategies[strategy] then
+                strategies[strategy] = true;
+                table.insert(manualTypes, pin.subjectKey);
+            end
         end
     end
     table.sort(foundedTypes);
     table.sort(manualTypes);
-    local removals = {};
-    local clear = item.savedIntent.clearPolicy or {};
-    if clear.clearAutoPins then
-        local registry = LoadAutoPinRegistry(playerID);
-        local keys = BuildClearPinKeysForCity(
-            playerID, city, registry, clear.clearManualPins == true
-        );
-        local pins = PlayerConfigurations[playerID]:GetMapPins() or {};
-        for _, pin in pairs(pins) do
-            local key = Key(pin:GetHexX(), pin:GetHexY());
-            if keys[key] then
-                local record = CapturePinRecord(pin, registry);
-                if record then record.id = nil; table.insert(removals, record); end
-            end
-        end
-    end
+    local removals = diff.rollbackRecords.removed;
     return {
         participantID = item.participantID,
         participantKind = "REAL_CITY",
@@ -15057,6 +17508,7 @@ function AMT_MC_BuildProfileInput(item)
         resolvedPlan = AMT_MC_Copy(item.resolvedPlan),
         cityInput = {
             foundedSpecialtyTypes = foundedTypes,
+            -- The legacy field includes every retained pin, including auto pins.
             manualPinnedSpecialtyTypes = manualTypes,
         },
         clearPreview = removals,
@@ -15068,8 +17520,9 @@ function AMT_MC_BuildSignatureInputs(items)
     local player = Players[playerID];
     local ownership, resources, seen = {}, {}, {};
     for _, item in ipairs(items) do
-        local city = player:GetCities():FindID(item.cityID);
-        for _, plot in ipairs(GetCityRangePlots(city, nil)) do
+        -- Future map facts are signed by Cluster's frozen batch observation.
+        local city = item.cityID ~= nil and player:GetCities():FindID(item.cityID) or nil;
+        for _, plot in ipairs(city and GetCityRangePlots(city, nil) or {}) do
             local key = Key(plot:GetX(), plot:GetY());
             if not seen[key] then
                 seen[key] = true;
@@ -15155,7 +17608,7 @@ function AMT_MC_FormatSnapshot(snapshot)
     local lines = {
         Locale.Lookup("LOC_AMT_MC_REPORT_SUMMARY"),
         "  " .. Locale.Lookup("LOC_AMT_MC_REPORT_PARTICIPANTS") .. ": "
-            .. tostring(#snapshot.realCityIDs),
+            .. tostring(#snapshot.orderedParticipantIDs),
         "",
         Locale.Lookup("LOC_AMT_MC_REPORT_PER_CITY"),
     };
@@ -15208,7 +17661,12 @@ function AMT_MC_FormatSnapshot(snapshot)
 end
 
 function AMT_MC_ConfirmScope()
-    if not m_MCPendingScope then return; end
+    if (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or AMT_MC_RejectFutureSolve() then return; end
+    if not m_MCPendingScope or not m_MCSession or AMT_MC_SelectionBusy() then return; end
+    if not AMT_MultiCity.UIState.ScopeMatches(m_MCSession, m_MCPendingScope) then
+        Controls.MCScopeNotice:SetText(Locale.Lookup("LOC_AMT_MC_SCOPE_STALE"));
+        return;
+    end
     for _, item in ipairs(m_MCPendingScope.included) do
         local profile = m_MCSession.profiles[item.participantID];
         if not profile or profile.savedRevision ~= item.savedRevision
@@ -15220,6 +17678,11 @@ function AMT_MC_ConfirmScope()
             ));
             return;
         end
+    end
+    local subjectsOK, subjectsReason = AMT_MC_ValidateScopeSubjects(m_MCPendingScope);
+    if not subjectsOK then
+        Controls.MCScopeNotice:SetText(subjectsReason);
+        return;
     end
     local profiles = {};
     for _, item in ipairs(m_MCPendingScope.included) do
@@ -15263,31 +17726,15 @@ function AMT_MC_ConfirmScope()
     local jointReady = capabilities.jointPreviewEnabled == true
         and AMT_MultiCity.Solver ~= nil
         and AMT_MultiCity.Requests ~= nil;
-    if #snapshot.realCityIDs >= 2 and jointReady then
+    -- Both kinds of center use the same frozen joint path for 1-4 participants.
+    -- Independent single mode still calls OnPlan outside this coordinator.
+    if #snapshot.orderedParticipantIDs >= 1 and jointReady then
 
+        AMT_MultiCity.UIState.BindSnapshotSelection(m_MCSession, snapshot, m_MCPendingScope);
         AMT_MC_M3_BeginJointSolve(snapshot);
         return;
     end
-    if #snapshot.realCityIDs == 1 then
-        -- Single saved city keeps the original single-city path: apply the
-        -- confirmed saved intent, then reuse OnPlan unchanged (plan 3.1).
-        local onlyID = snapshot.orderedParticipantIDs[1];
-        local only = snapshot.participants[onlyID];
-        AMT_MultiCity.UIState.SetActiveByID(m_MCSession, onlyID);
-        local city = GetSelectedCity();
-        local plan = city and GetCitySpecialtyPlan(city) or nil;
-        if plan and only and only.savedIntent then
-            AMT_MC_ApplyIntentToPlan(plan, only.savedIntent);
-        end
-        Controls.MCScopeOverlay:SetHide(true);
-        m_MCPendingScope = nil;
-        RepopulatePopup();
-
-        OnPlan();
-        return;
-    end
-    -- Fallback: keep the M2 dry-run report when joint preview is
-    -- unavailable (module failure must degrade, never block).
+    -- Capability failure stays read-only; never reinterpret joint as legacy.
 
     Controls.MCScopeTitle:SetText(Locale.Lookup(
         "LOC_AMT_MC_DRY_RUN_REPORT_TITLE"
@@ -15301,7 +17748,7 @@ function AMT_MC_ConfirmScope()
     Controls.MCScopeScroll:SetHide(false);
     Controls.MCScopeText:SetText(AMT_MC_FormatSnapshot(snapshot));
     Controls.MCScopeText:SetSizeY(math.max(
-        460, 300 + #snapshot.realCityIDs * 220
+        460, 300 + #snapshot.orderedParticipantIDs * 220
     ));
     Controls.MCScopeScroll:CalculateInternalSize();
     Controls.MCScopeScroll:SetScrollValue(0);
@@ -15639,8 +18086,7 @@ function AMT_MC_M6U_PopulateUniqueRows(subjects)
     local UD = AMT_MultiCity.UniqueDistrict;
     local activeID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
     local active = activeID and m_MCSession.participants[activeID] or nil;
-    local activeCityID = active
-        and active.participantKind == "REAL_CITY" and active.cityID or nil;
+    local activeCityID = active and (active.cityID or activeID) or nil;
     for _, subject in ipairs(subjects or {}) do
         local row = im:GetInstance();
         if row then
@@ -15732,18 +18178,18 @@ function AMT_MC_M6U_PopulateUniqueRows(subjects)
                     local selectedLabel = nil;
                     if entry.mode == UD.MODE_LOCKED_CITY then
                         selectedLabel = Locale.Lookup(
-                            activeCityID == tonumber(entry.lockedCityID)
+                            activeCityID == UD.LockedKey(entry)
                                 and "LOC_AMT_MC_UNIQUE_LOCKED_HERE"
                                 or "LOC_AMT_MC_UNIQUE_LOCKED_OTHER",
-                            AMT_MC_M6U_CityName(entry.lockedCityID)
+                            AMT_MC_M6U_CityName(UD.LockedKey(entry))
                         );
                         row.StatusHint:SetText(Locale.Lookup(
                             "LOC_AMT_MC_UNIQUE_LOCKED_CITY",
-                            AMT_MC_M6U_CityName(entry.lockedCityID)
+                            AMT_MC_M6U_CityName(UD.LockedKey(entry))
                         ));
                         row.StatusHint:SetHide(false);
                         if activeCityID
-                            and entry.lockedCityID ~= activeCityID then
+                            and UD.LockedKey(entry) ~= activeCityID then
                             AddEntry(Locale.Lookup(
                                 "LOC_AMT_MC_UNIQUE_RELOCK",
                                 AMT_MC_M6U_CityName(activeCityID)
@@ -15780,12 +18226,12 @@ function AMT_MC_M6U_CityName(cityID)
     if cityID == nil then return "?"; end
     local player = Players[Game.GetLocalPlayer()];
     local cities = player and player:GetCities() or nil;
-    local city = cities and cities:FindID(cityID) or nil;
+    local city = cities and tonumber(cityID) and cities:FindID(tonumber(cityID)) or nil;
     if city then return Locale.Lookup(city:GetName()) or "?"; end
     for participantID, participant in pairs(
         m_MCSession and m_MCSession.participants or {}
     ) do
-        if participant.cityID == cityID then
+        if (participant.cityID or participantID) == cityID then
             return tostring(participant.name or "?");
         end
     end
@@ -15793,9 +18239,14 @@ function AMT_MC_M6U_CityName(cityID)
 end
 
 function AMT_MC_M6U_GetCityPlanByID(cityID)
+    local participant = m_MCSession and m_MCSession.participants[cityID];
+    if participant and participant.participantKind == "FUTURE_CITY" then
+        local city = AMT_MC_FutureAdapter.planningView(participant);
+        return city, GetCitySpecialtyPlan(city);
+    end
     local player = Players[Game.GetLocalPlayer()];
     local cities = player and player:GetCities() or nil;
-    local city = cities and cities:FindID(cityID) or nil;
+    local city = cities and tonumber(cityID) and cities:FindID(tonumber(cityID)) or nil;
     local plan = city and GetCitySpecialtyPlan(city) or nil;
     return city, plan;
 end
@@ -15889,7 +18340,7 @@ function AMT_MC_M6U_MarkParticipantDraft(participantID)
     local participant = m_MCSession
         and m_MCSession.participants[participantID] or nil;
     if not profile or not participant then return; end
-    local city, plan = AMT_MC_M6U_GetCityPlanByID(participant.cityID);
+    local city, plan = AMT_MC_M6U_GetCityPlanByID(participant.cityID or participantID);
     if city and plan then
         local intent = AMT_MC_IntentFromPlan(city, plan);
         local changed = not AMT_MultiCity.UIState.Equal(
@@ -15908,43 +18359,22 @@ function AMT_MC_M6U_SetMode(subjectKey, mode, lockedCityIDOverride)
     local UD = AMT_MultiCity.UniqueDistrict;
     local oldEntry = UD.GetDraft(m_MCSession, subjectKey);
     local oldCityID = oldEntry.mode == UD.MODE_LOCKED_CITY
-        and tonumber(oldEntry.lockedCityID) or nil;
+        and AMT_MultiCity.UniqueDistrict.LockedKey(oldEntry) or nil;
     local newCityID = nil;
     local newParticipantID = nil;
     if mode == UD.MODE_LOCKED_CITY then
-        if lockedCityIDOverride ~= nil then
-            -- Programmatic lock (e.g. quick setup) targets an explicit
-            -- stable city ID instead of the currently selected city.
-            newCityID = tonumber(lockedCityIDOverride);
-            newParticipantID = AMT_MultiCity.UIState.RealCityParticipantID(
-                Game.GetLocalPlayer(), newCityID
-            );
-            local candidate = newParticipantID
-                and m_MCSession.participants[newParticipantID] or nil;
-            if not candidate
-                or candidate.participantKind ~= "REAL_CITY" then
-                if m_ResultText then
-                    m_ResultText:SetText(Locale.Lookup(
-                        "LOC_AMT_MC_UNIQUE_LOCK_NEEDS_CITY"
-                    ));
-                end
-                return false;
-            end
+        local key = lockedCityIDOverride;
+        local candidate;
+        if key ~= nil then
+            newParticipantID = tonumber(key) and AMT_MultiCity.UIState.RealCityParticipantID(
+                Game.GetLocalPlayer(), tonumber(key)) or key;
+            candidate = m_MCSession.participants[newParticipantID];
         else
-            local activeID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
-            local active = activeID
-                and m_MCSession.participants[activeID] or nil;
-            if not active or active.participantKind ~= "REAL_CITY" then
-                if m_ResultText then
-                    m_ResultText:SetText(Locale.Lookup(
-                        "LOC_AMT_MC_UNIQUE_LOCK_NEEDS_CITY"
-                    ));
-                end
-                return false;
-            end
-            newCityID = active.cityID;
-            newParticipantID = activeID;
+            newParticipantID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
+            candidate = newParticipantID and m_MCSession.participants[newParticipantID];
         end
+        if not candidate then return false, "planning participant unavailable"; end
+        newCityID = candidate.cityID or newParticipantID;
     end
     if oldEntry.mode == mode
         and (mode ~= UD.MODE_LOCKED_CITY
@@ -15988,7 +18418,8 @@ function AMT_MC_M6U_SetMode(subjectKey, mode, lockedCityIDOverride)
 
     local ok, reason = UD.SetDraft(m_MCSession, subjectKey, {
         mode = mode,
-        lockedCityID = newCityID or nil,
+        lockedCityID = tonumber(newCityID),
+        lockedParticipantID = newCityID and not tonumber(newCityID) and newParticipantID or nil,
     });
     if not ok then
         if newCityID then
@@ -16001,10 +18432,9 @@ function AMT_MC_M6U_SetMode(subjectKey, mode, lockedCityIDOverride)
         return false;
     end
 
-    for _, participantID in ipairs({
-        oldCityID and AMT_MultiCity.UIState.RealCityParticipantID(
-            Game.GetLocalPlayer(), oldCityID
-        ) or nil,
+    for _, participantID in pairs({
+        oldCityID and (tonumber(oldCityID) and AMT_MultiCity.UIState.RealCityParticipantID(
+            Game.GetLocalPlayer(), oldCityID) or oldCityID) or nil,
         newParticipantID,
     }) do
         if participantID then
@@ -16027,19 +18457,19 @@ function AMT_MC_M6U_ReconcileDraftPlans()
     for _, subjectKey in ipairs(AMT_MC_M6U_SubjectKeys()) do
         local entry = UD.GetDraft(m_MCSession, subjectKey);
         local targetCityID = entry.mode == UD.MODE_LOCKED_CITY
-            and tonumber(entry.lockedCityID) or nil;
+            and AMT_MultiCity.UniqueDistrict.LockedKey(entry) or nil;
         for _, participantID in ipairs(
             m_MCSession.orderedParticipantIDs or {}
         ) do
             local participant = m_MCSession.participants[participantID];
-            if participant and participant.participantKind == "REAL_CITY" then
-                if participant.cityID == targetCityID then
+            if participant then
+                if (participant.cityID or participantID) == targetCityID then
                     AMT_MC_M6U_AddToCityPlan(
-                        participant.cityID, subjectKey
+                        participant.cityID or participantID, subjectKey
                     );
                 else
                     AMT_MC_M6U_RemoveFromCityPlan(
-                        participant.cityID, subjectKey
+                        participant.cityID or participantID, subjectKey
                     );
                 end
             end
@@ -16051,10 +18481,10 @@ function AMT_MC_M6U_SyncLocksAfterSlotEdit()
     if not m_MCSession or not m_MCMode then return; end
     local activeID = AMT_MultiCity.UIState.GetActiveID(m_MCSession);
     local active = activeID and m_MCSession.participants[activeID] or nil;
-    if not active or active.participantKind ~= "REAL_CITY" then
+    if not active then
         return;
     end
-    local city, plan = AMT_MC_M6U_GetCityPlanByID(active.cityID);
+    local city, plan = AMT_MC_M6U_GetCityPlanByID(active.cityID or activeID);
     if not city or not plan then return; end
     local present = {};
     for index = 1, tonumber(plan.slotCount) or 0 do
@@ -16068,7 +18498,7 @@ function AMT_MC_M6U_SyncLocksAfterSlotEdit()
     for _, subjectKey in ipairs(AMT_MC_M6U_SubjectKeys()) do
         local entry = UD.GetDraft(m_MCSession, subjectKey);
         if entry.mode == UD.MODE_LOCKED_CITY
-            and tonumber(entry.lockedCityID) == active.cityID
+            and AMT_MultiCity.UniqueDistrict.LockedKey(entry) == (active.cityID or activeID)
             and not present[subjectKey] then
             -- Removal from the slot list cancels the lock; never leave the
             -- left row displaying a lock the plan no longer contains.
@@ -16086,7 +18516,7 @@ function AMT_MC_M6U_LocksOnCity(cityID)
     for _, subjectKey in ipairs(AMT_MC_M6U_SubjectKeys()) do
         local entry = UD.GetDraft(m_MCSession, subjectKey);
         if entry.mode == UD.MODE_LOCKED_CITY
-            and tonumber(entry.lockedCityID) == cityID then
+            and AMT_MultiCity.UniqueDistrict.LockedKey(entry) == cityID then
             table.insert(locks, subjectKey);
         end
     end
@@ -16100,12 +18530,13 @@ function AMT_MC_M6U_CancelLocksOnCity(cityID)
     for _, subjectKey in ipairs(AMT_MC_M6U_SubjectKeys()) do
         local entry = UD.GetDraft(m_MCSession, subjectKey);
         if entry.mode == UD.MODE_LOCKED_CITY
-            and tonumber(entry.lockedCityID) == cityID then
+            and AMT_MultiCity.UniqueDistrict.LockedKey(entry) == cityID then
             AMT_MC_M6U_RemoveFromCityPlan(cityID, subjectKey);
             UD.SetDraft(m_MCSession, subjectKey, {
                 mode = UD.MODE_OFF,
                 lockedCityID = nil,
             });
+            UD.SaveDraft(m_MCSession, subjectKey);
         end
     end
 end
@@ -16120,8 +18551,7 @@ function AMT_MC_M6U_ValidateDraftLocks()
             for participantID, participant in pairs(
                 m_MCSession.participants or {}
             ) do
-                if participant.participantKind == "REAL_CITY"
-                    and participant.cityID == entry.lockedCityID then
+                if (participant.cityID or participantID) == AMT_MultiCity.UniqueDistrict.LockedKey(entry) then
                     found = true;
                     break;
                 end
@@ -16136,7 +18566,7 @@ end
 function AMT_MC_M6U_ValidateSavedLocks(scope)
     local includedCityIDs = {};
     for _, item in ipairs(scope and scope.included or {}) do
-        table.insert(includedCityIDs, item.cityID);
+        table.insert(includedCityIDs, item.cityID or item.participantID);
     end
     local scopedSession = {
         uniqueDistrictSaved = AMT_MC_M6U_ScopeUniqueSaved(scope),
@@ -16149,12 +18579,12 @@ end
 function AMT_MC_M6U_ScopeUniqueSaved(scope)
     local includedCityIDs = {};
     for _, item in ipairs(scope and scope.included or {}) do
-        includedCityIDs[item.cityID] = true;
+        includedCityIDs[item.cityID or item.participantID] = true;
     end
     local result = AMT_MC_Copy(m_MCSession.uniqueDistrictSaved or {});
     for subjectKey, entry in pairs(result) do
         if entry.mode == AMT_MultiCity.UniqueDistrict.MODE_LOCKED_CITY
-            and not includedCityIDs[entry.lockedCityID] then
+            and not includedCityIDs[AMT_MultiCity.UniqueDistrict.LockedKey(entry)] then
             -- A lock belonging to an untouched city remains persisted and
             -- its existing pin remains fixed, but it is not a request for
             -- this solve.
@@ -16185,7 +18615,7 @@ function AMT_MC_M6U_FormatUniqueScope(scope)
     local includedByCity = {};
     local includedOrder = {};
     for _, item in ipairs(scope and scope.included or {}) do
-        includedByCity[item.cityID] = item.name;
+        includedByCity[item.cityID or item.participantID] = item.name;
         table.insert(includedOrder, item);
     end
     table.insert(lines, Locale.Lookup("LOC_AMT_MC_SCOPE_UNIQUE_HEADER"));
@@ -16213,8 +18643,8 @@ function AMT_MC_M6U_FormatUniqueScope(scope)
                 table.insert(lines, "  " .. Locale.Lookup(
                     "LOC_AMT_MC_SCOPE_UNIQUE_LOCKED",
                     display,
-                    includedByCity[entry.lockedCityID]
-                        or AMT_MC_M6U_CityName(entry.lockedCityID)
+                    includedByCity[AMT_MultiCity.UniqueDistrict.LockedKey(entry)]
+                        or AMT_MC_M6U_CityName(AMT_MultiCity.UniqueDistrict.LockedKey(entry))
                 ));
             else
                 table.insert(lines, "  " .. Locale.Lookup(
@@ -16249,7 +18679,7 @@ function AMT_MC_M6U_FormatResultUnique(snapshot, result, state)
             local slotIndex = 0;
             for _, item in ipairs(state.items or {}) do
                 if item.candidate.requestID == entry.requestID then
-                    chosenCityID = item.candidate.planningCityID;
+                    chosenCityID = item.candidate.planningCityID or item.candidate.planningParticipantID;
                     slotIndex = tonumber(item.candidate.slotIndex) or 0;
                     break;
                 end
@@ -16265,7 +18695,7 @@ function AMT_MC_M6U_FormatResultUnique(snapshot, result, state)
                 "LOC_AMT_MC_M6U_REPORT_UNPLACED",
                 display,
                 entry.mode == "LOCKED_CITY"
-                    and AMT_MC_M6U_CityName(entry.lockedCityID)
+                    and AMT_MC_M6U_CityName(AMT_MultiCity.UniqueDistrict.LockedKey(entry))
                     or Locale.Lookup("LOC_AMT_MC_REPORT_NONE")
             ));
         end
@@ -16286,8 +18716,8 @@ function AMT_MC_M6U_AssignAutoSlots(
         local entry = snapshot.uniqueDistrictSaved
             and snapshot.uniqueDistrictSaved[subjectKey] or nil;
         if entry and entry.mode == "LOCKED_CITY"
-            and entry.lockedCityID then
-            lockedSubjects[subjectKey] = entry.lockedCityID;
+            and AMT_MultiCity.UniqueDistrict.LockedKey(entry) then
+            lockedSubjects[subjectKey] = AMT_MultiCity.UniqueDistrict.LockedKey(entry);
         end
     end
     for _, participantID in ipairs(
@@ -16296,12 +18726,12 @@ function AMT_MC_M6U_AssignAutoSlots(
         local participant = snapshot.participants[participantID];
         occupied[participantID] = {};
         for districtType, slotIndex in pairs(
-            slotIndexByCity[participant.cityID] or {}
+            slotIndexByCity[participant.cityID or participantID] or {}
         ) do
             if slotIndex then occupied[participantID][slotIndex] = true; end
         end
         for subjectKey, cityID in pairs(lockedSubjects) do
-            if cityID == participant.cityID then
+            if cityID == (participant.cityID or participantID) then
                 local slotIndex = (slotIndexByCity[cityID] or {})[
                     subjectKey
                 ];
@@ -16440,6 +18870,126 @@ end
 
 -- Builds contract requests and candidates for the frozen snapshot.
 -- Returns inputs table or nil plus a reason.
+function AMT_MC_M7_CaptureSnapshotPins(snapshot)
+    local playerID = Game.GetLocalPlayer();
+    local cfg = PlayerConfigurations[playerID];
+    local participants = {};
+    local ownershipParticipants = {};
+    local participantList = {};
+    local policiesByParticipant = {};
+    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+        local participant = snapshot.participants[participantID];
+        if participant then
+            participants[participantID] = true;
+            ownershipParticipants[participantID] = participant;
+            policiesByParticipant[participantID] = AMT_MultiCity.Transaction.Copy(
+                (participant.savedIntent or {}).clearPolicy or {}
+            );
+            table.insert(participantList, {
+                participantID = participantID,
+                cityID = participant.cityID,
+            });
+        end
+    end
+
+    local autoRegistry = LoadAutoPinRegistry(playerID);
+    local pins = cfg:GetMapPins() or {};
+    local ownership = { playerID = playerID, realCities = {}, futureCenters = {},
+        distance = Map.GetPlotDistance };
+    -- Unselected centers also reserve their ambiguous manual-pin territory.
+    for _, pin in pairs(pins) do
+        if pin and pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER" then
+            local x, y = pin:GetHexX(), pin:GetHexY();
+            local plot = Map.GetPlot(x, y);
+            if plot and IsPlotRevealedToPlayer(plot, playerID)
+                and plot:GetOwner() == -1 and not plot:IsCity() then
+                local zone = { x = x, y = y, pinID = pin:GetID() };
+                for _, id in ipairs(snapshot.orderedParticipantIDs or {}) do
+                    local participant = snapshot.participants[id];
+                    local anchor = participant and participant.anchor;
+                    if participant and participant.participantKind == "FUTURE_CITY"
+                        and participant.centerX == x and participant.centerY == y
+                        and anchor and anchor.pinID == zone.pinID then
+                        zone.participantID = id;
+                    end
+                end
+                table.insert(ownership.futureCenters, zone);
+            end
+        end
+    end
+    if #ownership.futureCenters > 0 then
+        local player = Players[playerID];
+        for _, city in player:GetCities():Members() do
+            table.insert(ownership.realCities, {
+                cityID = city:GetID(), x = city:GetX(), y = city:GetY(),
+            });
+        end
+    end
+    local existingPins = {};
+    for _, pin in pairs(pins) do
+        if pin then
+            local x, y = pin:GetHexX(), pin:GetHexY();
+            local key = Key(x, y);
+            local registryRecord = autoRegistry[key] or {};
+            local cityID = GetPinPlanningCityID(
+                playerID, pin, registryRecord
+            );
+            local subject = CreateMapPinSubject(pin);
+            local savedType = registryRecord.subjectType
+                or (registryRecord.district and MAP_PIN_TYPE_DISTRICT);
+            local savedKey = registryRecord.subjectKey or registryRecord.district;
+            local registrationMatches = subject and subject.Type == savedType
+                and subject.Key == savedKey and pin:GetIconName()
+                    == (registryRecord.iconName or GetSubjectIcon(savedType, savedKey));
+            local plot = Map.GetPlot(x, y);
+            local purchaseCity = plot and AMT_GetPlotPurchaseCity(plot);
+            local purchaseCityID = purchaseCity and purchaseCity:GetOwner() == playerID
+                and purchaseCity:GetID() or nil;
+            local participantID, ownershipReason = AMT_MultiCity.Transaction.ResolvePinParticipant({
+                x = x, y = y, pinID = pin:GetID(), registry = registryRecord,
+                legacyCityID = cityID, purchaseCityID = purchaseCityID,
+                establishedCityID = registryRecord.futureSiteID and registrationMatches
+                    and AMT_MC_M7_FutureEstablishedCityID(playerID, registryRecord, pin) or nil,
+                registrationMatches = registrationMatches == true,
+                isAnchor = pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER",
+            }, ownershipParticipants, ownership);
+            do
+                table.insert(existingPins, {
+                    x = x,
+                    y = y,
+                    participantID = participantID,
+                    ownershipReason = ownershipReason,
+                    isAnchor = pin:GetIconName() == "ICON_DISTRICT_CITY_CENTER",
+                    isAuto = IsAutoMapPin(pin, autoRegistry),
+                    -- Registration alone cannot authorize deleting a later
+                    -- user rename/icon edit, even when the native ID is equal.
+                    isProtected = autoRegistry[key] ~= nil and (
+                        (pin:GetName() or "") ~= (registryRecord.name or "")
+                        or pin:GetIconName() ~= (registryRecord.iconName
+                            or GetSubjectIcon(registryRecord.subjectType,
+                                registryRecord.subjectKey or registryRecord.district))
+                    ),
+                    subjectType = (subject and subject.Type)
+                        or registryRecord.subjectType
+                        or (registryRecord.district
+                            and MAP_PIN_TYPE_DISTRICT)
+                        or nil,
+                    subjectKey = (subject and subject.Key)
+                        or registryRecord.subjectKey
+                        or registryRecord.district
+                        or nil,
+                    iconName = pin:GetIconName(),
+                    name = pin:GetName() or "",
+                    cityID = cityID,
+                });
+            end
+        end
+    end
+
+    return { participants = participants, participantList = participantList,
+        policiesByParticipant = policiesByParticipant, existingPins = existingPins };
+end
+
 function AMT_MC_M3_BuildJointInputs(snapshot)
     local playerID = Game.GetLocalPlayer();
     local player = Players[playerID];
@@ -16447,34 +18997,42 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
     if not cityManager then return nil, "cities unavailable"; end
 
     local cityObjects = {};
+    local participantIDs = snapshot.orderedParticipantIDs or {};
     local slotIndexByCity = {};
     local allDistrictTypes = {};
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+    local weights = AMT_MC_M3_MergeWeights(snapshot);
+    if #(snapshot.futureSiteIDs or {}) > 0 then
+        local planner = AMT_MultiCity.FuturePlanning;
+        if not planner or not planner.ValidateSubjects then return nil, "future planning module unavailable"; end
+        local valid, reason = planner.ValidateSubjects(snapshot, GetSubjectRow, AMT_MC_M6U_IsSupported);
+        if not valid then return nil, reason; end
+    end
+    for _, participantID in ipairs(participantIDs) do
         local participant = snapshot.participants[participantID];
-        local city = cityManager:FindID(participant.cityID);
-        if not city or city:GetOwner() ~= playerID then
-            return nil, "participant city unavailable (stale snapshot)";
+        local native;
+        if participant.participantKind == "REAL_CITY" then
+            native = cityManager:FindID(participant.cityID);
+            if not native or native:GetOwner() ~= playerID then
+                return nil, "participant city unavailable (stale snapshot)";
+            end
+        elseif participant.participantKind ~= "FUTURE_CITY" or participant.cityID ~= nil then
+            return nil, "invalid planning participant identity";
         end
-        cityObjects[participant.cityID] = city;
+        local city;
+        if AMT_MultiCity.FuturePlanning and AMT_MultiCity.FuturePlanning.MakePlanningCity then
+            city = AMT_MultiCity.FuturePlanning.MakePlanningCity(participant, native, weights, GameInfo);
+        elseif native then
+            city = AMT_MC_PlanningCityFields(native);
+            city.participantID = participantID;
+        else return nil, "future planning module unavailable"; end
+        cityObjects[city.key] = city;
         local indexMap = {};
-        for index, districtType in ipairs(
-            participant.normalizedSlotTypes or {}
-        ) do
-            indexMap[districtType] = index;
-        end
-        slotIndexByCity[participant.cityID] = indexMap;
+        for index, districtType in ipairs(participant.normalizedSlotTypes or {}) do indexMap[districtType] = index; end
+        slotIndexByCity[city.key] = indexMap;
         local intent = participant.savedIntent or {};
-        for _, districtType in ipairs(intent.specialtyOrder or {}) do
-            if not allDistrictTypes[districtType] then
-                allDistrictTypes[districtType] = true;
-            end
-        end
-        for districtType, selected in pairs(
-            (intent.selectedSubjects or {})[MAP_PIN_TYPE_DISTRICT] or {}
-        ) do
-            if selected == true and not allDistrictTypes[districtType] then
-                allDistrictTypes[districtType] = true;
-            end
+        for _, districtType in ipairs(intent.specialtyOrder or {}) do allDistrictTypes[districtType] = true; end
+        for districtType, selected in pairs((intent.selectedSubjects or {})[MAP_PIN_TYPE_DISTRICT] or {}) do
+            if selected then allDistrictTypes[districtType] = true; end
         end
     end
     local districtTypeList = {};
@@ -16486,12 +19044,53 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         districtTypeList
     );
 
+    local pinParams = AMT_MC_M7_CaptureSnapshotPins(snapshot);
+    local clearDiff, clearError = AMT_MultiCity.Transaction.BuildDiff(pinParams);
+    if not clearDiff then return nil, clearError; end
+    local ignoredKeys, reservedByCity = {}, {};
+    for _, pin in ipairs(clearDiff.rollbackRecords.removed) do
+        ignoredKeys[Key(pin.x, pin.y)] = true;
+    end
+    for _, participantID in ipairs(snapshot.orderedParticipantIDs) do
+        local participant = snapshot.participants[participantID];
+        local policy = pinParams.policiesByParticipant[participantID];
+        local reserved = {};
+        for _, pin in ipairs(pinParams.existingPins) do
+            local key = Key(pin.x, pin.y);
+            if not ignoredKeys[key] and not (pin.participantID == participantID
+                and pin.isAuto and not pin.isProtected and not pin.isAnchor
+                and policy.overwriteAutoPins == true) then
+                reserved[key] = true;
+            end
+        end
+        reservedByCity[participant.cityID or participantID] = reserved;
+    end
     local autoRegistry = LoadAutoPinRegistry(playerID);
     local runCache = BuildPlanningRunCache(playerID);
-    local cityList = {};
-    for _, city in pairs(cityObjects) do table.insert(cityList, city); end
-    local _, _, fixedSubjects = GetExistingPlannedDistricts(cityList, {});
-    local weights = AMT_MC_M3_MergeWeights(snapshot);
+    local cityList, nativeCities = {}, {};
+    for _, city in pairs(cityObjects) do
+        table.insert(cityList, city);
+        if city.nativeCity then table.insert(nativeCities, city.nativeCity); end
+    end
+    local _, retainedPlayerDistrictCounts, fixedSubjects =
+        GetExistingPlannedDistricts(nativeCities, ignoredKeys);
+    for _, pin in ipairs(pinParams.existingPins) do
+        local participant = pin.participantID and snapshot.participants[pin.participantID];
+        if participant and participant.participantKind == "FUTURE_CITY"
+            and not ignoredKeys[Key(pin.x, pin.y)] and pin.subjectType and pin.subjectKey then
+            table.insert(fixedSubjects, { X = pin.x, Y = pin.y, Type = pin.subjectType, Key = pin.subjectKey,
+                PlanningParticipantID = pin.participantID, isManualPlan = true });
+        end
+    end
+    runCache.planningCities = cityObjects;
+    local function BuildCityCandidates(request, city)
+        local planning = AMT_MC_PlanningCityFields(city);
+        local participantID = planning.participantID;
+        local policy = pinParams.policiesByParticipant[participantID] or {};
+        return BuildRawCandidates(request, playerID, weights,
+            ignoredKeys, reservedByCity[planning.key] or {},
+            policy.overwriteAutoPins == true, false, fixedSubjects, autoRegistry, runCache);
+    end
 
     -- M4 coverage baseline (plan 8.1): built/founded districts and valid
     -- map pins of participant cities form the fixed baseline.  Only the
@@ -16501,7 +19100,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
     for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
         local participant = snapshot.participants[participantID];
         participantsMap[participantID] = { cityID = participant.cityID };
-        cityIDToParticipant[participant.cityID] = participantID;
+        if participant.cityID ~= nil then cityIDToParticipant[participant.cityID or participantID] = participantID; end
     end
     local baselineCovered = {};
     for _, subject in ipairs(fixedSubjects or {}) do
@@ -16509,7 +19108,18 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
             and IsCoverageDistrict(subject.Key) then
             local service = GetDistrictStrategyType(subject.Key);
             local cityID = subject.CityID;
-            if cityIDToParticipant[cityID] then
+            if #(snapshot.futureSiteIDs or {}) > 0 then
+                local owner = cityIDToParticipant[cityID] or subject.PlanningParticipantID;
+                if owner and snapshot.participants[owner] then
+                    baselineCovered[service] = baselineCovered[service] or {};
+                    for _, otherID in ipairs(snapshot.orderedParticipantIDs) do
+                        local other = snapshot.participants[otherID];
+                        if Map.GetPlotDistance(subject.X, subject.Y, other.centerX, other.centerY) <= 6 then
+                            baselineCovered[service][other.cityID or otherID] = true;
+                        end
+                    end
+                end
+            elseif cityIDToParticipant[cityID] then
                 baselineCovered[service] = baselineCovered[service] or {};
                 baselineCovered[service][cityID] = true;
             end
@@ -16530,7 +19140,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
     -- bundled atomically and must be same-city (asserted at conversion).
     -- -----------------------------------------------------------------------
     local wonderTypes = {};
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+    for _, participantID in ipairs(participantIDs) do
         local participant = snapshot.participants[participantID];
         local intent = participant.savedIntent or {};
         for wonderType, selected in pairs(
@@ -16568,7 +19178,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 requestID = "MC5:WONDER:" .. wonderType,
                 scope = "WORLD",
                 eligibleParticipantIDs = CopyArray(
-                    snapshot.orderedParticipantIDs or {}
+                    participantIDs
                 ),
                 eligibleCityIDs = CopyArray(snapshot.realCityIDs or {}),
                 subjectType = MAP_PIN_TYPE_WONDER,
@@ -16591,16 +19201,16 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 selectedDistricts = districtTypeList,
             };
             for _, participantID in ipairs(
-                snapshot.orderedParticipantIDs or {}
+                participantIDs
             ) do
                 wonderRequest.priorityByParticipant[participantID] = 9;
             end
             local contractList = {};
             for _, participantID in ipairs(
-                snapshot.orderedParticipantIDs or {}
+                participantIDs
             ) do
                 local participant = snapshot.participants[participantID];
-                local city = cityObjects[participant.cityID];
+                local city = cityObjects[participant.cityID or participantID];
                 local savedCityHorizon = m_PlanningHorizon;
                 m_PlanningHorizon = participant.savedIntent
                     and participant.savedIntent.horizon
@@ -16618,10 +19228,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 table.sort(citySelectedDistricts);
                 wonderRequest.selectedDistricts = citySelectedDistricts;
                 wonderRequest.cities = { city };
-                local rawCandidates = BuildRawCandidates(
-                    wonderRequest, playerID, weights, {}, {}, false, false,
-                    fixedSubjects, autoRegistry, runCache
-                );
+                local rawCandidates = BuildCityCandidates(wonderRequest, city);
                 wonderRequest.cities = cityList;
                 wonderRequest.selectedDistricts = districtTypeList;
                 m_PlanningHorizon = savedCityHorizon;
@@ -16633,7 +19240,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                     for _, supportItem in ipairs(
                         variant.supportItems or {}
                     ) do
-                        if supportItem.cityID ~= participant.cityID then
+                        if AMT_MC_PlanningOwner(supportItem) ~= (participant.cityID or participantID) then
                             sameCityOK = false;
                         end
                         local isDistrictSupport = supportItem.subjectType
@@ -16700,7 +19307,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                             };
                         else
                             supportRequestID = "MC5:SUPPORT:"
-                                .. tostring(participant.cityID) .. ":"
+                                .. tostring(participant.cityID or participantID) .. ":"
                                 .. tostring(supportItem.subjectType) .. ":"
                                 .. Key(supportItem.x, supportItem.y);
                             supportRequestTable = {
@@ -16759,9 +19366,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                                 supportBundleSignature = "",
                                 slotIndex = isDistrictSupport
                                     and (tonumber(
-                                        (slotIndexByCity[
-                                            participant.cityID
-                                        ] or {})[supportItem.subjectKey]
+                                        (slotIndexByCity[participant.cityID or participantID] or {})[supportItem.subjectKey]
                                     ) or 0) or 0,
                                 priorityTuple = {
                                     tonumber(supportItem.districtPriority)
@@ -16820,7 +19425,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                     end
                 end
             end
-            if #contractList > 0 then
+            if #contractList > 0 or #(snapshot.futureSiteIDs or {}) > 0 then
                 table.insert(requests, wonderRequest);
                 candidatesFor[wonderRequest.requestID] = contractList;
             else
@@ -16910,14 +19515,14 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 local eligibleCities = {};
                 local lockedCityID = nil;
                 if mode == "LOCKED_CITY" then
-                    lockedCityID = tonumber(entry.lockedCityID);
+                    lockedCityID = AMT_MultiCity.UniqueDistrict.LockedKey(entry);
                     local foundParticipantID = nil;
                     for _, participantID in ipairs(
-                        snapshot.orderedParticipantIDs or {}
+                        participantIDs
                     ) do
                         local participant =
                             snapshot.participants[participantID];
-                        if participant.cityID == lockedCityID then
+                        if (participant.cityID or participantID) == lockedCityID then
                             foundParticipantID = participantID;
                             break;
                         end
@@ -16930,11 +19535,11 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                     else
                         table.insert(eligibleParticipants,
                             foundParticipantID);
-                        table.insert(eligibleCities, lockedCityID);
+                        if tonumber(lockedCityID) then table.insert(eligibleCities, tonumber(lockedCityID)); end
                     end
                 else
                     eligibleParticipants = CopyArray(
-                        snapshot.orderedParticipantIDs or {}
+                        participantIDs
                     );
                     eligibleCities = CopyArray(
                         snapshot.realCityIDs or {}
@@ -16944,6 +19549,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                     local remaining = math.max(
                         0, (GetDistrictMaxPerPlayer(subjectKey) or 1)
                             - CountPlayerDistricts(player, subjectKey)
+                            - (retainedPlayerDistrictCounts[subjectKey] or 0)
                     );
                     if remaining <= 0 then
                         table.insert(skippedNotes, Locale.Lookup(
@@ -16964,7 +19570,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                                     or 1
                             );
                             priorityMap[participantID] = 7;
-                            orderMaps[participant.cityID] = {
+                            orderMaps[participant.cityID or participantID] = {
                                 [subjectKey] = 99,
                             };
                         end
@@ -16996,7 +19602,8 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                             cities = cityList,
                             districtStrategy = subjectKey,
                             uniqueMode = mode,
-                            uniqueLockedCityID = lockedCityID or nil,
+                            uniqueLockedCityID = tonumber(lockedCityID),
+                            uniqueLockedParticipantID = not tonumber(lockedCityID) and lockedCityID or nil,
                         };
                         local contractList = {};
                         for _, participantID in ipairs(
@@ -17004,28 +19611,22 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                         ) do
                             local participant =
                                 snapshot.participants[participantID];
-                            local city = cityObjects[participant.cityID];
+                            local city = cityObjects[participant.cityID or participantID];
                             local savedCityHorizon = m_PlanningHorizon;
                             m_PlanningHorizon =
                                 participant.savedIntent
                                 and participant.savedIntent.horizon
                                 or m_PlanningHorizon;
-                            local orderIndex = (slotIndexByCity[
-                                participant.cityID
-                            ] or {})[subjectKey];
+                            local orderIndex = (slotIndexByCity[participant.cityID or participantID] or {})[subjectKey];
                             uniqueRequest.subjectPriorities =
                                 { [subjectKey] = orderIndex or 99 };
                             uniqueRequest.subjectOrdersByCity = {
-                                [participant.cityID] = {
+                                [participant.cityID or participantID] = {
                                     [subjectKey] = orderIndex or 99,
                                 },
                             };
                             uniqueRequest.cities = { city };
-                            local rawCandidates = BuildRawCandidates(
-                                uniqueRequest, playerID, weights,
-                                {}, {}, false, false,
-                                fixedSubjects, autoRegistry, runCache
-                            );
+                            local rawCandidates = BuildCityCandidates(uniqueRequest, city);
                             uniqueRequest.cities = cityList;
                             uniqueRequest.subjectPriorities =
                                 { [subjectKey] = 99 };
@@ -17080,7 +19681,8 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                         table.insert(uniqueRequests, {
                             subjectKey = subjectKey,
                             mode = mode,
-                            lockedCityID = lockedCityID or nil,
+                            lockedCityID = tonumber(lockedCityID),
+                            lockedParticipantID = not tonumber(lockedCityID) and lockedCityID or nil,
                             requestID = uniqueRequest.requestID,
                         });
                         if #contractList == 0 then
@@ -17100,10 +19702,11 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         end
     end
 
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+    for _, participantID in ipairs(participantIDs) do
         local participant = snapshot.participants[participantID];
         local cityID = participant.cityID;
-        local city = cityObjects[cityID];
+        local cityKey = cityID or participantID;
+        local city = cityObjects[cityKey];
         local intent = participant.savedIntent or {};
         local slots = math.max(
             1, tonumber(participant.normalizedSlots) or 1
@@ -17231,17 +19834,14 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                             [districtType] = entry.priority,
                         },
                         subjectOrdersByCity = {
-                            [cityID] = {
+                            [cityKey] = {
                                 [districtType] = entry.priority,
                             },
                         },
                         cities = { city },
                         districtStrategy = strategy,
                     };
-                    local rawCandidates = BuildRawCandidates(
-                        request, playerID, weights, {}, {}, false, false,
-                        fixedSubjects, autoRegistry, runCache
-                    );
+                    local rawCandidates = BuildCityCandidates(request, city);
                     local contractList = {};
                     for _, raw in ipairs(rawCandidates or {}) do
                         table.insert(contractList, {
@@ -17255,7 +19855,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                             requestID = request.requestID,
                             supportBundleSignature = "",
                             slotIndex = tonumber(
-                                (slotIndexByCity[cityID] or {})[
+                                (slotIndexByCity[cityKey] or {})[
                                     districtType
                                 ]
                             ) or 0,
@@ -17285,7 +19885,10 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                             ),
                             cityDisplay
                         ));
-                        if entry.required then
+                        if entry.required and #(snapshot.futureSiteIDs or {}) > 0 then
+                            table.insert(requests, request);
+                            candidatesFor[request.requestID] = contractList;
+                        elseif entry.required then
                             table.insert(skippedNotes, Locale.Lookup(
                                 "LOC_AMT_MC_M3_SKIP_REQUIRED_DROPPED",
                                 GetSubjectDisplay(
@@ -17311,7 +19914,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
     -- scan would silently drop one city's ownership on shared plots).
     -- -----------------------------------------------------------------------
     local coverageTypes = {};
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+    for _, participantID in ipairs(participantIDs) do
         local participant = snapshot.participants[participantID];
         local intent = participant.savedIntent or {};
         local lockedCoverage = {};
@@ -17352,14 +19955,14 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         local priorityMap = {};
         local orderMaps = {};
         for _, participantID in ipairs(
-            snapshot.orderedParticipantIDs or {}
+            participantIDs
         ) do
             local participant = snapshot.participants[participantID];
             slotMap[participantID] = math.max(
                 1, tonumber(participant.normalizedSlots) or 1
             );
             priorityMap[participantID] = 50;
-            orderMaps[participant.cityID] = {
+            orderMaps[participant.cityID or participantID] = {
                 [districtType] = 50,
             };
         end
@@ -17372,7 +19975,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
             requestID = "MC4:" .. service .. ":COVERAGE",
             scope = "CLUSTER",
             eligibleParticipantIDs = CopyArray(
-                snapshot.orderedParticipantIDs or {}
+                participantIDs
             ),
             eligibleCityIDs = CopyArray(snapshot.realCityIDs or {}),
             subjectType = MAP_PIN_TYPE_DISTRICT,
@@ -17395,29 +19998,26 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         };
         local contractList = {};
         for _, participantID in ipairs(
-            snapshot.orderedParticipantIDs or {}
+            participantIDs
         ) do
             local participant = snapshot.participants[participantID];
-            local city = cityObjects[participant.cityID];
+            local city = cityObjects[participant.cityID or participantID];
             local savedCityHorizon = m_PlanningHorizon;
             m_PlanningHorizon = participant.savedIntent
                 and participant.savedIntent.horizon
                 or m_PlanningHorizon;
             coverageRequest.cities = { city };
-            local rawCandidates = BuildRawCandidates(
-                coverageRequest, playerID, weights, {}, {}, false, false,
-                fixedSubjects, autoRegistry, runCache
-            );
+            local rawCandidates = BuildCityCandidates(coverageRequest, city);
             coverageRequest.cities = cityList;
             m_PlanningHorizon = savedCityHorizon;
             for _, raw in ipairs(rawCandidates or {}) do
                 local covered = {};
                 local serviceBaseline = baselineCovered[service] or {};
                 for _, otherID in ipairs(
-                    snapshot.orderedParticipantIDs or {}
+                    participantIDs
                 ) do
                     local other = snapshot.participants[otherID];
-                    if not serviceBaseline[other.cityID]
+                    if not serviceBaseline[other.cityID or otherID]
                         and Map.GetPlotDistance(
                             raw.x, raw.y, other.centerX, other.centerY
                         ) <= 6 then
@@ -17434,7 +20034,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                     requestID = coverageRequest.requestID,
                     supportBundleSignature = "",
                     slotIndex = tonumber(
-                        (slotIndexByCity[participant.cityID] or {})[
+                        (slotIndexByCity[participant.cityID or participantID] or {})[
                             districtType
                         ]
                     ) or 0,
@@ -17476,13 +20076,13 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
     local improvementBudgets = {};
     local existingImprovementCountByCity = {};
     for _, subject in ipairs(fixedSubjects or {}) do
-        if subject.Type == MAP_PIN_TYPE_IMPROVEMENT
-            and cityIDToParticipant[subject.CityID] then
-            existingImprovementCountByCity[subject.CityID] =
-                (existingImprovementCountByCity[subject.CityID] or 0) + 1;
+        local owner = AMT_MC_PlanningOwner(subject);
+        if subject.Type == MAP_PIN_TYPE_IMPROVEMENT and cityObjects[owner] then
+            existingImprovementCountByCity[owner] =
+                (existingImprovementCountByCity[owner] or 0) + 1;
         end
     end
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
+    for _, participantID in ipairs(participantIDs) do
         local participant = snapshot.participants[participantID];
         local intent = participant.savedIntent or {};
         local targetCount = AMT_GetTargetImprovementPlotCount(
@@ -17490,7 +20090,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         );
         local budget = math.max(
             0, targetCount
-                - (existingImprovementCountByCity[participant.cityID] or 0)
+                - (existingImprovementCountByCity[participant.cityID or participantID] or 0)
         );
         improvementBudgets[participantID] = budget;
         local improvementTypes = {};
@@ -17511,7 +20111,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 ));
             end
         else
-            local city = cityObjects[participant.cityID];
+            local city = cityObjects[participant.cityID or participantID];
             for _, improvementType in ipairs(improvementTypes) do
                 local request = {
                     requestID = "MC6:" .. participantID
@@ -17543,10 +20143,7 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
                 };
                 local savedCityHorizon = m_PlanningHorizon;
                 m_PlanningHorizon = intent.horizon or m_PlanningHorizon;
-                local rawCandidates = BuildRawCandidates(
-                    request, playerID, weights, {}, {}, false, false,
-                    fixedSubjects, autoRegistry, runCache
-                );
+                local rawCandidates = BuildCityCandidates(request, city);
                 m_PlanningHorizon = savedCityHorizon;
                 local contractList = {};
                 for _, raw in ipairs(rawCandidates or {}) do
@@ -17607,10 +20204,11 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
         end
     end
 
-    return {
+    local inputs = {
         requests = requests,
         candidatesFor = candidatesFor,
         weights = weights,
+        ignoredKeys = ignoredKeys,
         fixedSubjects = fixedSubjects,
         runCache = runCache,
         slotLevels = slotLevels,
@@ -17631,6 +20229,17 @@ function AMT_MC_M3_BuildJointInputs(snapshot)
             baselineCovered = baselineCovered,
         },
     };
+    inputs.planningCities = cityObjects;
+    inputs.hasFutureParticipants = #(snapshot.futureSiteIDs or {}) > 0;
+    if inputs.hasFutureParticipants then
+        AMT_MultiCity.FuturePlanning.CompleteCandidateContexts(snapshot, inputs, {
+            IsCoverage = IsCoverageDistrict, Strategy = GetDistrictStrategyType, Distance = Map.GetPlotDistance,
+        });
+    end
+    AMT_MultiCity.Requests.MarkBestEffort(inputs.requests);
+    AMT_MultiCity.Requests.MarkBestEffort(inputs.improvementRequests);
+    inputs.bestEffortEnabled = true;
+    return inputs;
 end
 
 -- Lenient multi-city layout evaluator used only when the whole-layout
@@ -17642,7 +20251,7 @@ end
 -- item's score contribution instead of voiding the whole layout.  This
 -- mirrors the workshop GermanyPlanner's EvaluateLayoutLenient strategy.
 function AMT_MC_M3_EvaluateLayoutLenient(
-    playerID, items, weights, fixedSubjects, runCache, skipLegality
+    playerID, items, weights, fixedSubjects, runCache, skipLegality, ignoredKeys
 )
     if type(items) ~= "table" or #items == 0 then
         return 0;
@@ -17665,7 +20274,7 @@ function AMT_MC_M3_EvaluateLayoutLenient(
     end
 
     local ok, result = pcall(function()
-        return WithSimulationOverlay(playerID, overlay, nil, function()
+        return WithSimulationOverlay(playerID, overlay, ignoredKeys, function()
             local total = 0;
             for _, item in ipairs(items) do
                 local subject = overlay[Key(item.x, item.y)];
@@ -17716,7 +20325,12 @@ end
 -- search guarantees non-overlapping plots, so the search itself uses the
 -- skipLegality scoring path; this function re-runs CanPlacePin under the
 -- complete projected overlay before the preview is shown.
-function AMT_MC_M3_VerifyFinalLayout(playerID, items, fixedSubjects)
+function AMT_MC_M3_VerifyFinalLayout(playerID, items, fixedSubjects, ignoredKeys)
+    if AMT_WonderPlanner and AMT_WonderPlanner.PlanningOwnersValid then
+        local valid, item = AMT_WonderPlanner.PlanningOwnersValid(items, fixedSubjects);
+        if not valid then return false, { x = item.x, y = item.y, subjectKey = item.subjectKey,
+            reason = "SUPPORT_OWNER_MISMATCH" }; end
+    end
     if type(items) ~= "table" or #items == 0 then
         return true;
     end
@@ -17734,9 +20348,19 @@ function AMT_MC_M3_VerifyFinalLayout(playerID, items, fixedSubjects)
         overlay[key] = MakePinSubject(item);
     end
     local ok, failure = pcall(function()
-        return WithSimulationOverlay(playerID, overlay, nil, function()
+        return WithSimulationOverlay(playerID, overlay, ignoredKeys, function()
             for _, item in ipairs(items) do
                 local subject = overlay[Key(item.x, item.y)];
+                if item.subjectType == MAP_PIN_TYPE_WONDER
+                    and AMT_WonderPlanner and AMT_WonderPlanner.CanUseRawCandidate then
+                    local tileOK, allowed = pcall(
+                        AMT_WonderPlanner.CanUseRawCandidate, playerID, item
+                    );
+                    if not tileOK or allowed ~= true then
+                        return { x = item.x, y = item.y,
+                            subjectKey = item.subjectKey, reason = "WONDER_TILE_REJECT" };
+                    end
+                end
                 local checkOK, canPlace = pcall(
                     CanPlacePin, playerID, subject
                 );
@@ -17858,7 +20482,7 @@ function AMT_MC_M3_AttachPreviewYields(playerID, state, inputs)
     end
     local score, yieldsByItem, diagnostic = EvaluatePlan(
         playerID, AMT_MC_M3_CollectLegacyItems(state, inputs),
-        inputs.weights, {}, inputs.fixedSubjects,
+        inputs.weights, inputs.ignoredKeys or {}, inputs.fixedSubjects,
         inputs.runCache, inputs.scoreOptions
     );
     if type(score) ~= "number" or score == -math.huge
@@ -17885,9 +20509,14 @@ function AMT_MC_M3_MakeEvaluator(playerID, inputs)
         local evaluatorPath = "DMT";
         if not simulationBroken then
             score, _, diagnostic = EvaluatePlan(
-                playerID, items, inputs.weights, {},
+                playerID, items, inputs.weights, inputs.ignoredKeys or {},
                 inputs.fixedSubjects, inputs.runCache, inputs.scoreOptions
             );
+            if inputs.bestEffortEnabled and type(diagnostic) == "table"
+                and (diagnostic.stage == "SIMULATION_ERROR" or diagnostic.stage == "DMT_ERROR") then
+                error("layout evaluation failed: " .. tostring(diagnostic.stage)
+                    .. " " .. tostring(diagnostic.detail or diagnostic.error or ""));
+            end
             if type(diagnostic) == "table"
                 and diagnostic.stage == "SIMULATION_ERROR" then
                 simulationBroken = true;
@@ -17897,11 +20526,12 @@ function AMT_MC_M3_MakeEvaluator(playerID, inputs)
                     (AMT_MC_M3State.fullEvaluationCount or 0) + 1;
             end
         end
-        if simulationBroken and (score == nil or score == -math.huge) then
+        if simulationBroken and not inputs.hasFutureParticipants
+            and (score == nil or score == -math.huge) then
             local fallbackOK, fallbackScore = pcall(
                 AMT_MC_M3_EvaluateLayoutLenient,
                 playerID, items, inputs.weights,
-                inputs.fixedSubjects, inputs.runCache, true
+                inputs.fixedSubjects, inputs.runCache, true, inputs.ignoredKeys
             );
             if fallbackOK and type(fallbackScore) == "number" then
                 score = fallbackScore;
@@ -18015,7 +20645,7 @@ function AMT_MC_M3_RunJointSolve(snapshot)
     if #inputs.requests == 0
         and #(inputs.improvementRequests or {}) == 0 then
         return {
-            status = "NO_PLAN",
+            status = inputs.bestEffortEnabled and "NO_ITEMS" or "NO_PLAN",
             note = "no placeable district or improvement requests",
             inputs = inputs,
             diagnostics = {
@@ -18106,6 +20736,14 @@ function AMT_MC_M3_RunJointSolve(snapshot)
             inputs.requests, inputs.candidatesFor, config, evaluator
         );
     end;
+    if inputs.bestEffortEnabled and result.status == "OK"
+        and result.best and #(result.best.items or {}) == 0 then
+        result.status = "NO_ITEMS";
+        result.best = nil;
+        result.partialBest = nil;
+        result.partial = false;
+        result.pool = AMT_MultiCity.Solver.NewPlanPool(config.poolOptions);
+    end
     local solveElapsed = (os and os.clock and os.clock() or solveStartedClock)
         - solveStartedClock;
     -- Give the final legality pass its own visible phase instead of leaving
@@ -18138,7 +20776,7 @@ function AMT_MC_M3_RunJointSolve(snapshot)
         TailYield();
         local verified, failure = AMT_MC_M3_VerifyFinalLayout(
             playerID, AMT_MC_M3_CollectLegacyItems(result.best, inputs),
-            inputs.fixedSubjects
+            inputs.fixedSubjects, inputs.ignoredKeys
         );
         if not verified then
             result.status = "NO_PLAN";
@@ -18163,7 +20801,7 @@ function AMT_MC_M3_RunJointSolve(snapshot)
                     playerID,
                     entry.state
             and AMT_MC_M3_CollectLegacyItems(entry.state, inputs) or {},
-                    inputs.fixedSubjects
+                    inputs.fixedSubjects, inputs.ignoredKeys
                 );
                 if entryOK then
                     table.insert(verifiedList, entry);
@@ -18212,7 +20850,7 @@ function AMT_MC_M3_RunJointSolve(snapshot)
             playerID, AMT_MC_M3_CollectLegacyItems(
                 result.partialBest, inputs
             ),
-            inputs.fixedSubjects
+            inputs.fixedSubjects, inputs.ignoredKeys
         );
         if partialOK then
             result.status = "PARTIAL";
@@ -18414,7 +21052,7 @@ function AMT_MC_M3_FormatJointReport(snapshot, result, planIndex)
     end
     table.insert(lines, Locale.Lookup(
         "LOC_AMT_MC_M3_REPORT_SUMMARY",
-        tostring(#snapshot.realCityIDs),
+        tostring(#snapshot.orderedParticipantIDs),
         tostring(result.evaluations or 0),
         tostring(result.components or 0)
     ));
@@ -18468,15 +21106,15 @@ function AMT_MC_M3_FormatJointReport(snapshot, result, planIndex)
         table.insert(lines, line);
     end
     table.insert(lines, Locale.Lookup("LOC_AMT_MC_M3_REPORT_PER_CITY"));
-    local itemsByCity = {};
+    local itemsByParticipant = {};
     for _, item in ipairs(state.items or {}) do
-        local cityID = item.candidate.planningCityID;
-        itemsByCity[cityID] = itemsByCity[cityID] or {};
-        table.insert(itemsByCity[cityID], item);
+        local owner = item.candidate.planningParticipantID;
+        itemsByParticipant[owner] = itemsByParticipant[owner] or {};
+        table.insert(itemsByParticipant[owner], item);
     end
     for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
         local participant = snapshot.participants[participantID];
-        local cityItems = itemsByCity[participant.cityID] or {};
+        local cityItems = itemsByParticipant[participantID] or {};
         table.insert(lines, "  [ICON_Capital] "
             .. tostring(participant.name));
         local names = {};
@@ -18593,8 +21231,8 @@ function AMT_MC_M3_FormatJointReport(snapshot, result, planIndex)
             if not request.optional
                 and (state.fulfilledRequestIDs[request.requestID] or 0)
                     < 1
-                and request.eligibleCityIDs
-                and request.eligibleCityIDs[1] == participant.cityID then
+                and request.eligibleParticipantIDs
+                and request.eligibleParticipantIDs[1] == participantID then
                 table.insert(unplaced, GetSubjectDisplay(
                     request.subjectType,
                     (request.subjectOptions or {})[1] or "?"
@@ -18614,8 +21252,8 @@ function AMT_MC_M3_FormatJointReport(snapshot, result, planIndex)
             if request.limitGroup and request.optional
                 and (state.fulfilledRequestIDs[request.requestID] or 0)
                     < 1
-                and request.eligibleCityIDs
-                and request.eligibleCityIDs[1] == participant.cityID then
+                and request.eligibleParticipantIDs
+                and request.eligibleParticipantIDs[1] == participantID then
                 table.insert(unplacedLimited, GetSubjectDisplay(
                     request.subjectType,
                     (request.subjectOptions or {})[1] or "?"
@@ -18763,7 +21401,7 @@ function AMT_MC_M3_FormatUnfulfilled(snapshot, unfulfilled)
     return table.concat(lines, "[NEWLINE]");
 end
 
-function AMT_MC_M3_FormatCompactIssues(snapshot, result)
+function AMT_MC_M3_FormatCompactIssues(snapshot, result, selectedState)
     local lines = {};
     local seen = {};
     local omitted = 0;
@@ -18778,8 +21416,23 @@ function AMT_MC_M3_FormatCompactIssues(snapshot, result)
             end
         end
     end
-    local unfulfilled = result and result.diagnostics
-        and result.diagnostics.unfulfilledRequired or {};
+    local unfulfilled = {};
+    for _, request in ipairs(result and result.diagnostics and result.diagnostics.unfulfilledRequired or {}) do
+        table.insert(unfulfilled, request);
+    end
+    local state = selectedState or (result and result.best);
+    local inputs = result and result.inputs;
+    if state and inputs then
+        for _, requests in ipairs({ inputs.requests or {}, inputs.improvementRequests or {} }) do
+            for _, request in ipairs(AMT_MultiCity.Solver.DescribeUnplaced(requests, inputs.candidatesFor, state)) do
+                table.insert(unfulfilled, request);
+            end
+        end
+    else
+        for _, request in ipairs(result and result.diagnostics and result.diagnostics.unplacedRequests or {}) do
+            table.insert(unfulfilled, request);
+        end
+    end
     for _, request in ipairs(unfulfilled) do
         local _, ownerLabel = AMT_MC_M3_RequestOwner(snapshot, request);
         local subjectKey = request.subjectOptions
@@ -18787,12 +21440,11 @@ function AMT_MC_M3_FormatCompactIssues(snapshot, result)
         local subjectName = GetSubjectDisplay(
             request.subjectType, subjectKey
         ) or tostring(subjectKey or "?");
-        local reason = Locale.Lookup(
-            "LOC_AMT_MC_M3_REPORT_PARTIAL_UNKNOWN_REASON"
-        );
+        local reason = request.reason and AMT_MC_M6_DiagLabel(request.reason)
+            or Locale.Lookup("LOC_AMT_MC_M3_REPORT_PARTIAL_UNKNOWN_REASON");
         for _, example in ipairs(result.diagnostics
             and result.diagnostics.rejectionExamples or {}) do
-            if example.requestID == request.requestID then
+            if not request.reason and example.requestID == request.requestID then
                 reason = AMT_MC_M6_DiagLabel(example.reason);
                 break;
             end
@@ -18882,7 +21534,7 @@ function AMT_MC_M3_SelectPlan(planIndex)
     end
     if Controls.MCPlanIssueText then
         Controls.MCPlanIssueText:SetText(AMT_MC_M3_FormatCompactIssues(
-            pending.snapshot, pending.result
+            pending.snapshot, pending.result, entry.state
         ));
         -- Height follows wrapped text; do not clip the seventh (remaining) line.
         Controls.MCPlanIssueScroll:CalculateInternalSize();
@@ -18902,7 +21554,11 @@ end
 -- Localized label for solver rejection reasons (shown on the no-plan page).
 function AMT_MC_M6_DiagLabel(reason)
     local key = nil;
-    if reason == "plot occupied" then
+    if reason == "no candidates" then
+        key = "LOC_AMT_MC_OMITTED_NO_CANDIDATES";
+    elseif reason == "not selected" then
+        key = "LOC_AMT_MC_OMITTED_NOT_SELECTED";
+    elseif reason == "plot occupied" then
         key = "LOC_AMT_MC_M6_DIAG_PLOT_OCCUPIED";
     elseif reason == "specialty slots exhausted" then
         key = "LOC_AMT_MC_M6_DIAG_SLOTS_EXHAUSTED";
@@ -18984,6 +21640,10 @@ function AMT_MC_M3_ShowJointFailure(status, result)
         table.insert(lines, Locale.Lookup(
             "LOC_AMT_MC_M6U_SNAPSHOT_STALE_RETURN"
         ));
+    elseif status == "NO_ITEMS" then
+        Controls.MCScopeNotice:SetText(Locale.Lookup("LOC_AMT_MC_NO_PLACEABLE_ITEMS"));
+        table.insert(lines, Locale.Lookup("LOC_AMT_MC_M3_REPORT_NO_PLACEMENT"));
+        table.insert(lines, AMT_MC_M3_FormatCompactIssues(AMT_MC_M3State.lastSnapshot, result));
     elseif status == "INPUT_ERROR" then
         Controls.MCScopeNotice:SetText(Locale.Lookup(
             "LOC_AMT_MC_M6_INPUT_ERROR",
@@ -19052,12 +21712,14 @@ end
 -- confirms the diff; the apply itself rolls back on any failure.
 -- ---------------------------------------------------------------------------
 function AMT_MC_M7_FindParticipantByCityID(snapshot, cityID)
+    if tonumber(cityID) == nil then return nil; end
     for _, participantID in ipairs(
         snapshot and snapshot.orderedParticipantIDs or {}
     ) do
         local participant = snapshot.participants
             and snapshot.participants[participantID] or nil;
-        if participant and tonumber(participant.cityID) == tonumber(cityID) then
+        if participant and participant.participantKind ~= "FUTURE_CITY"
+            and tonumber(participant.cityID) == tonumber(cityID) then
             return participantID;
         end
     end
@@ -19065,65 +21727,25 @@ function AMT_MC_M7_FindParticipantByCityID(snapshot, cityID)
 end
 
 function AMT_MC_M7_BuildPendingDiff(snapshot, result, planIndex)
+    if result.status ~= "OK" then
+        for _, id in ipairs(snapshot.orderedParticipantIDs or {}) do
+            if snapshot.participants[id].participantKind == "FUTURE_CITY" then
+                return nil, "INCOMPLETE_FUTURE_PLAN";
+            end
+        end
+    end
     local playerID = Game.GetLocalPlayer();
     local cfg = PlayerConfigurations[playerID];
     if not cfg then return nil, "player configuration unavailable"; end
     local list = result.pool and result.pool.list or {};
     local entry = list[planIndex] or list[1];
     if not entry or not entry.state then return nil, "plan unavailable"; end
-    if AMT_MultiCity.Cluster.SnapshotStillValid(snapshot) ~= true then
+    if not AMT_MultiCity.UIState.SnapshotSelectionValid(m_MCSession, snapshot)
+        or AMT_MultiCity.Cluster.SnapshotStillValid(snapshot) ~= true then
         return nil, "SNAPSHOT_STALE";
     end
 
-    local participants = {};
-    local participantList = {};
-    for _, participantID in ipairs(snapshot.orderedParticipantIDs or {}) do
-        local participant = snapshot.participants[participantID];
-        if participant then
-            participants[participantID] = true;
-            table.insert(participantList, {
-                participantID = participantID,
-                cityID = participant.cityID,
-            });
-        end
-    end
-
-    local autoRegistry = LoadAutoPinRegistry(playerID);
-    local existingPins = {};
-    for _, pin in pairs(cfg:GetMapPins() or {}) do
-        if pin then
-            local x, y = pin:GetHexX(), pin:GetHexY();
-            local key = Key(x, y);
-            local registryRecord = autoRegistry[key] or {};
-            local cityID = GetPinPlanningCityID(
-                playerID, pin, registryRecord
-            );
-            local participantID = AMT_MC_M7_FindParticipantByCityID(
-                snapshot, cityID
-            );
-            if participantID then
-                local subject = CreateMapPinSubject(pin);
-                table.insert(existingPins, {
-                    x = x,
-                    y = y,
-                    participantID = participantID,
-                    isAuto = IsAutoMapPin(pin, autoRegistry),
-                    subjectType = registryRecord.subjectType
-                        or (subject and subject.Type)
-                        or (registryRecord.district
-                            and MAP_PIN_TYPE_DISTRICT)
-                        or nil,
-                    subjectKey = registryRecord.subjectKey
-                        or registryRecord.district
-                        or (subject and subject.Key)
-                        or nil,
-                    iconName = pin:GetIconName(),
-                    name = pin:GetName() or "",
-                    cityID = cityID,
-                });
-            end
-        end
-    end
+    local pinParams = AMT_MC_M7_CaptureSnapshotPins(snapshot);
 
     local desiredItems = {};
     for _, item in ipairs(entry.state.items or {}) do
@@ -19141,23 +21763,21 @@ function AMT_MC_M7_BuildPendingDiff(snapshot, result, planIndex)
                     ),
                 cityID = candidate.planningCityID,
                 participantID = candidate.planningParticipantID,
+                futureSiteID = legacy.futureSiteID,
+                futureCenterX = legacy.futureCenterX,
+                futureCenterY = legacy.futureCenterY,
             });
         end
     end
 
-    local clearPolicy = snapshot.clearPolicy or {};
     local diff, reason = AMT_MultiCity.Transaction.BuildDiff({
         snapshotSignature = snapshot.signature
             or snapshot.signatures and snapshot.signatures.settings or "",
-        participants = participants,
-        participantList = participantList,
-        existingPins = existingPins,
+        participants = pinParams.participants,
+        participantList = pinParams.participantList,
+        existingPins = pinParams.existingPins,
         desiredItems = desiredItems,
-        -- M7 first version: applying a fresh plan always cleans the
-        -- participant auto pins it does not keep (the lazy-planner default);
-        -- manual pins still require snapshot clearManualPins.
-        clearAutoPins = true,
-        clearManualPins = clearPolicy.clearManualPins == true,
+        policiesByParticipant = pinParams.policiesByParticipant,
         staleResourceKeys = {},
     });
     if not diff then return nil, reason; end
@@ -19181,6 +21801,7 @@ end
 -- MC-only restoration: do not change the inherited single-city helper.
 -- Native creation and each setter have a durable identity/field checkpoint.
 function AMT_MC_M7_FinishRestore(playerID, plot, journal, adapter, registry)
+    if AMT_MC_M7_IsCityCenterPin(FindMapPinAt(playerID, plot.x, plot.y)) then return false; end
     local tx = AMT_MultiCity.Transaction;
     local target = plot.before;
     local recovery = plot.recovery;
@@ -19265,22 +21886,37 @@ function AMT_MC_M7_FinishRestore(playerID, plot, journal, adapter, registry)
     -- Preserve the inherited setter contract; optional getter values may use
     -- a different representation. Only this declared field may change here.
     Field("VISIBILITY", nil, function() return pin:SetVisibility(playerID); end);
-    Field("NOTIFY", nil, function() LuaEvents.DMT_MapPinAdded(pin); end);
+    Field("NOTIFY", nil, function() adapter.notifyAdded(pin); end);
     Field("REGISTER", nil, function()
         if target.wasAuto and target.subjectType and target.subjectKey then
             RegisterAutoMapPin(pin, target.subjectType, target.subjectKey,
-                target.iconName, registry, target.cityID);
+                target.iconName, registry, target.cityID, target);
         end
     end);
     return tx.SamePin(adapter.capture(plot.x, plot.y), target);
 end
 
-function AMT_MC_M7_MakeAdapter(playerID)
+function AMT_MC_M7_MakeAdapter(playerID, legacyUndo)
     local tx = AMT_MultiCity.Transaction;
     local cfg = assert(PlayerConfigurations[playerID], "player unavailable");
     local registry = tx.Copy(LoadAutoPinRegistry(playerID));
     local added, removed = {}, {};
     local adapter = {};
+    assert(type(OnMapPinAdded) == "function" and type(OnMapPinRemoved) == "function"
+        and type(BroadcastMapPinSubjects) == "function", "local DMT transaction API unavailable");
+    local function UpdateProjection(callback, ...)
+        -- LuaEvents also reach other Lua states, whose DMT listeners would
+        -- publish the active journal. Update locally, without yielding; only
+        -- the transaction's terminal broadcast may publish these changes.
+        local broadcast = BroadcastMapPinSubjects;
+        BroadcastMapPinSubjects = function() end;
+        local ok, result = pcall(callback, ...);
+        BroadcastMapPinSubjects = broadcast;
+        if not ok then error(result); end
+        return result;
+    end
+    adapter.notifyAdded = function(pin) return UpdateProjection(OnMapPinAdded, pin); end;
+    adapter.notifyRemoved = function(pin) return UpdateProjection(OnMapPinRemoved, pin); end;
     adapter.capture = function(x, y)
         local pin = FindMapPinAt(playerID, x, y);
         if not pin then return false; end
@@ -19289,6 +21925,49 @@ function AMT_MC_M7_MakeAdapter(playerID)
         record.ownerID = playerID;
         return record;
     end;
+    -- DMT removes its projection before native DeleteMapPin runs. A native
+    -- failure can therefore leave an unchanged pin with a missing projection.
+    -- Read back only this adapter's journal coordinates, never clear a player.
+    local hasProjection = type(GetMapPinSubject) == "function"
+        and type(ClearMapPinSubject) == "function"
+        and type(GetAdjacentMapPinSubjects) == "function"
+        and type(UpdatePinYields) == "function";
+    local function ProjectionMatches(x, y, current)
+        if not hasProjection then
+            assert(cfg:GetValue("DMT_MapPinSubjects") == nil,
+                "DMT projection recovery API unavailable");
+            return true; -- no projection backend/state in this engine context
+        end
+        local projected = GetMapPinSubject(playerID, x, y);
+        if not current then return projected == nil; end
+        local pin = FindMapPinAt(playerID, x, y);
+        local expected = pin and CreateMapPinSubject(pin);
+        if not expected or expected.Type == "UNKNOWN" then return projected == nil; end
+        return projected ~= nil and projected.Type == expected.Type
+            and projected.Key == expected.Key and projected.X == x and projected.Y == y
+            and tostring(projected.Id) == tostring(expected.Id);
+    end
+    local function RestoreProjection(plot, current)
+        if hasProjection then
+            if current then
+                adapter.notifyAdded(assert(FindMapPinAt(playerID, plot.x, plot.y)));
+            else
+                local old = GetMapPinSubject(playerID, plot.x, plot.y);
+                ClearMapPinSubject(playerID, plot.x, plot.y);
+                local neighbors;
+                if old and old.Key == "DISTRICT_CITY_CENTER" then
+                    neighbors = GetAllMapPinSubjectsOnPlots(playerID,
+                        GetPlotsWithinXTiles(plot.x, plot.y, 3));
+                else
+                    neighbors = GetAdjacentMapPinSubjects(playerID, plot.x, plot.y);
+                end
+                -- Repeat the normal DMT removal refresh even if an earlier
+                -- attempt cleared the key then failed while updating neighbors.
+                UpdateProjection(UpdatePinYields, playerID, neighbors);
+            end
+        end
+        assert(ProjectionMatches(plot.x, plot.y, current), "DMT recovery readback failed");
+    end
     adapter.saveRecovery = function(journal)
         SaveConfigTable(cfg, "AMT_LINKED_RECOVERY_V1", journal);
         if journal == nil then
@@ -19315,9 +21994,10 @@ function AMT_MC_M7_MakeAdapter(playerID)
             local allowManual = record.isAuto == false;
             assert(allowManual or IsAutoMapPin(pin, registry), "auto pin replaced by manual pin");
             local captured = DeletePinAt(playerID, record.x, record.y,
-                registry, allowManual);
+                registry, allowManual, adapter.notifyRemoved);
             assert(captured and not adapter.capture(record.x, record.y),
                 "delete failed:" .. Key(record.x, record.y));
+            assert(ProjectionMatches(record.x, record.y, false), "DMT delete readback failed");
             removed[#removed + 1] = captured;
         else
             local pin;
@@ -19327,18 +22007,19 @@ function AMT_MC_M7_MakeAdapter(playerID)
                 -- RestorePinRecord registers auto pins, but deliberately does
                 -- not register manual pins: do not let them inherit that entry.
                 registry[Key(record.x, record.y)] = nil;
-                pin = RestorePinRecord(playerID, record, registry);
+                pin = RestorePinRecord(playerID, record, registry, adapter.notifyAdded);
             else
                 pin = PlacePin(playerID, record.x, record.y,
-                    record.subjectType, record.subjectKey, record.iconName);
+                    record.subjectType, record.subjectKey, record.iconName, adapter.notifyAdded);
                 assert(pin, "place failed:" .. Key(record.x, record.y));
                 RegisterAutoMapPin(pin, record.subjectType, record.subjectKey,
-                    record.iconName, registry, record.cityID);
+                    record.iconName, registry, record.cityID, record);
             end
             assert(pin, "restore failed:" .. Key(record.x, record.y));
             local actual = adapter.capture(record.x, record.y);
             assert(tx.SamePin(actual, operation.after),
                 "place/restore readback failed:" .. Key(record.x, record.y));
+            assert(ProjectionMatches(record.x, record.y, actual), "DMT place readback failed");
             local addedRecord = tx.Copy(record);
             addedRecord.id = pin:GetID();
             added[#added + 1] = addedRecord;
@@ -19351,6 +22032,7 @@ function AMT_MC_M7_MakeAdapter(playerID)
                 participantIDs = journal.participantIDs,
                 snapshotSignature = journal.snapshotSignature,
                 added = added, removed = removed };
+            if legacyUndo then undo = { added = added, removed = removed }; end
         end
         SaveAutoPinRegistry(playerID, registry);
         assert(tx.Equal(LoadAutoPinRegistry(playerID), registry), "registry readback failed");
@@ -19366,12 +22048,17 @@ function AMT_MC_M7_MakeAdapter(playerID)
             -- Even when icon/name already match, pending visibility/events/
             -- registration must complete before the journal may be cleared.
             if not AMT_MC_M7_FinishRestore(playerID, plot, journal, adapter, registry) then return false; end
+            assert(ProjectionMatches(plot.x, plot.y, adapter.capture(plot.x, plot.y)),
+                "DMT restored pin readback failed");
             plot.recovery = { phase = "DONE", from = adapter.capture(plot.x, plot.y), after = plot.before };
             adapter.saveRecovery(journal);
             return true;
         end
         local current = adapter.capture(plot.x, plot.y);
-        if tx.SamePin(current, plot.before) then return true; end
+        if tx.SamePin(current, plot.before) then
+            RestoreProjection(plot, current);
+            return true;
+        end
         -- Compensation has its OWN durable intent. A delete may succeed even
         -- when the following restore throws; retry may then see the empty hex.
         -- Only these recorded intermediate states are allowed, never a new edit.
@@ -19388,7 +22075,7 @@ function AMT_MC_M7_MakeAdapter(playerID)
         if current then
             plot.recovery = { phase = "DELETE", from = current, after = false };
             adapter.saveRecovery(journal);
-            local result = DeletePinAt(playerID, plot.x, plot.y, registry, true);
+            local result = DeletePinAt(playerID, plot.x, plot.y, registry, true, adapter.notifyRemoved);
             if not result or adapter.capture(plot.x, plot.y) then return false; end
         end
         if plot.before then
@@ -19399,6 +22086,7 @@ function AMT_MC_M7_MakeAdapter(playerID)
         end
         local actual = adapter.capture(plot.x, plot.y);
         if not tx.SamePin(actual, plot.before) then return false; end
+        assert(ProjectionMatches(plot.x, plot.y, actual), "DMT restored pin readback failed");
         plot.recovery = { phase = "DONE", from = actual, after = plot.before };
         adapter.saveRecovery(journal);
         return true;
@@ -19456,6 +22144,9 @@ function AMT_MC_M7_CreateJournal(playerID, mode, participantIDs, signature, oper
                     record.x, record.y), LoadAutoPinRegistry(playerID));
                 before.wasAuto = original.wasAuto;
                 before.cityID = original.cityID;
+                before.futureSiteID = original.futureSiteID;
+                before.futureCenterX = original.futureCenterX;
+                before.futureCenterY = original.futureCenterY;
             end
             journal.plots[#journal.plots + 1] = {
                 x = record.x, y = record.y, before = before };
@@ -19488,7 +22179,9 @@ function AMT_MC_M7_UndoTransaction(transaction)
             local current = adapter.capture(record.x, record.y);
             if current then
                 local pin = FindMapPinAt(playerID, record.x, record.y);
-                if not IsAutoMapPin(pin, registry) then return false, "UNDO_BLOCKED"; end
+                if AMT_MC_M7_IsCityCenterPin(pin) or not IsAutoMapPin(pin, registry) then
+                    return false, "UNDO_BLOCKED";
+                end
                 for _, field in ipairs({ "subjectType", "subjectKey", "iconName", "name" }) do
                     if record[field] ~= nil and record[field] ~= current[field] then
                         return false, "UNDO_BLOCKED";
@@ -19535,7 +22228,8 @@ function AMT_MC_M7_ApplyPendingDiff()
         if AMT_MC_M7_LoadRecovery() then return false, "RECOVERY_REQUIRED"; end
         local pending = AMT_MC_M3State.pendingDiff;
         if not pending then return false, "NO_DIFF"; end
-        if AMT_MultiCity.Cluster.SnapshotStillValid(pending.snapshot) ~= true then
+        if not AMT_MultiCity.UIState.SnapshotSelectionValid(m_MCSession, pending.snapshot)
+            or AMT_MultiCity.Cluster.SnapshotStillValid(pending.snapshot) ~= true then
             return false, "STALE";
         end
         local tx = AMT_MultiCity.Transaction;
@@ -19668,8 +22362,13 @@ function AMT_MC_M7_ApplySelectedPlan()
     if applied then
         RefreshUndoButton(Game.GetLocalPlayer());
         UI.PlaySound("Map_Pin_Add");
-        Log("M7 multi-city plan applied; closing planner.");
-        HidePopup();
+        Log("M7 multi-city plan applied.");
+        if m_MCSession and AMT_MultiCity.UIState.HasUnsavedDrafts(m_MCSession) then
+            AMT_MC_M3_ClearJointPreview();
+            AMT_MC_RequestClose();
+        else
+            HidePopup();
+        end
         return;
     end
     local message = Locale.Lookup(status == "STALE"
@@ -19829,30 +22528,35 @@ end
 function AMT_MC_RequestClose()
     if m_MCSession
         and AMT_MultiCity.UIState.HasUnsavedDrafts(m_MCSession) then
+        Controls.MCUnsavedMessage:SetText(Locale.Lookup("LOC_AMT_MC_UNSAVED_BODY"));
         Controls.MCUnsavedOverlay:SetHide(false);
         return;
     end
     HidePopup();
 end
 
+function AMT_MC_ShowSaveCloseError(message)
+    m_ResultText:SetText(tostring(message));
+    Controls.MCUnsavedMessage:SetText(tostring(message));
+    Controls.MCUnsavedOverlay:SetHide(false);
+end
+
 function AMT_MC_SaveAllAndClose()
     local locksOK, lockSubjects = AMT_MC_M6U_ValidateDraftLocks();
     if not locksOK then
-        Controls.MCUnsavedOverlay:SetHide(true);
-        m_ResultText:SetText(Locale.Lookup(
+        AMT_MC_ShowSaveCloseError(Locale.Lookup(
             "LOC_AMT_MC_UNIQUE_LOCK_INVALID_SAVE",
             AMT_MC_M6U_SubjectNames(lockSubjects)
         ));
         return;
     end
-    for _, participantID in ipairs(m_MCSession.orderedParticipantIDs) do
+    for _, participantID in ipairs(AMT_MultiCity.UIState.SelectedIDs(m_MCSession)) do
         local profile = m_MCSession.profiles[participantID];
         if AMT_MultiCity.UIState.GetStatus(profile)
             == AMT_MultiCity.UIState.STATUS_DIRTY then
             local ok, reason = AMT_MC_SaveParticipant(participantID);
             if not ok then
-                Controls.MCUnsavedOverlay:SetHide(true);
-                m_ResultText:SetText(tostring(reason));
+                AMT_MC_ShowSaveCloseError(reason);
                 return;
             end
         end
@@ -19860,7 +22564,16 @@ function AMT_MC_SaveAllAndClose()
     -- Shared unique drafts commit and persist together with the city
     -- revisions above (UNIQUE_DISTRICT_UI_PLAN section 7).
     AMT_MC_M6U_SaveSharedDrafts();
-    AMT_MC_PersistSettings();
+    local persisted, persistenceReason = AMT_MC_PersistSettings();
+    if not persisted then
+        AMT_MC_ShowSaveCloseError(persistenceReason);
+        AMT_MC_RefreshHeader();
+        return;
+    end
+    if AMT_MultiCity.UIState.HasUnsavedDrafts(m_MCSession) then
+        AMT_MC_ShowSaveCloseError("未选城市仍有草稿。请重新勾选保存，或退出时明确放弃全部修改。");
+        return;
+    end
     HidePopup();
 end
 
@@ -19889,6 +22602,11 @@ end
 function ShowPopup()
     if m_MCMode then AMT_MC_BeginSession(); else AMT_MC_SetChromeVisible(false); end
     RepopulatePopup();
+    if m_MCMode and m_MCSession and #(m_MCSession.releasedUniqueLocks or {}) > 0 then
+        Controls.ResultText:SetText(Locale.Lookup(m_MCSession.lockRepairSaveFailed
+            and "LOC_AMT_MC_LOCK_REPAIR_RETRY" or "LOC_AMT_MC_LOCK_REPAIR_SAVED",
+            #(m_MCSession.releasedUniqueLocks or {})));
+    end
     if UIManager:IsInPopupQueue(ContextPtr) then return; end
     UIManager:QueuePopup(ContextPtr, PopupPriority.Low);
     m_IsOpen = true;
@@ -19897,6 +22615,7 @@ function ShowPopup()
 end
 
 function HidePopup()
+    if AMT_MC_FutureUI then AMT_MC_FutureUI.Close(false); end
     if m_QueuedPlan then
         ContextPtr:ClearUpdate();
         m_QueuedPlan = nil;
@@ -19933,16 +22652,14 @@ function HidePopup()
         UIManager:DequeuePopup(ContextPtr);
     end
     m_IsOpen = false;
+    AMT_MC_ModeSelector.singleCityID = nil;
     m_MCSession = nil;
     m_MCPendingScope = nil;
     m_MCMode = false;
     Log("Popup hidden.");
 end
 
-function AMT_OnProgressionChanged(playerID)
-    if playerID ~= Game.GetLocalPlayer() or not m_IsOpen or m_IsPlanning then
-        return;
-    end
+function AMT_MC_RefreshAfterProgression(persistSettings)
     OnBackToSettings();
     if m_MCMode and m_MCSession then
         for _, profile in pairs(m_MCSession.profiles) do
@@ -19951,7 +22668,8 @@ function AMT_OnProgressionChanged(playerID)
                     AMT_MultiCity.UIState.STATUS_REOPTIMIZE;
             end
         end
-        AMT_MC_PersistSettings();
+        -- Returning from a child page is not permission to save any settings.
+        if persistSettings then AMT_MC_PersistSettings(); end
     end
     RepopulatePopup();
     if m_ResultText then
@@ -19959,10 +22677,128 @@ function AMT_OnProgressionChanged(playerID)
     end
 end
 
--- r39 replaces r33's direct multi-city entry with a native chooser.  A mode
--- can only be chosen from a closed planner: no deferred switches or draft loss.
+function AMT_OnProgressionChanged(playerID)
+    if playerID ~= Game.GetLocalPlayer() or not m_IsOpen or m_IsPlanning then
+        return;
+    end
+    if m_MCSession and AMT_MC_FutureUI and AMT_MC_FutureUI.open then
+        -- Coalesce notifications in this parent session. Do not reveal or
+        -- persist the parent while its input-only child owns the screen.
+        m_MCSession.futureProgressionPending = true;
+        AMT_MC_FutureUI.InvalidateForProgression();
+        return;
+    end
+    AMT_MC_RefreshAfterProgression(true);
+end
+
+-- The optional future page belongs to this live four-city editor, not a mode.
+function AMT_MC_ModeSelector.RefreshFuture()
+    if m_MCSession and m_MCSession.slotParticipantIDs then
+        return false;
+    end
+    local ok, available = pcall(function()
+        return AMT_MC_FutureLoadOK and AMT_MC_FutureUI and AMT_MC_FutureUI.Available();
+    end);
+    available = ok and available and m_MCSession ~= nil
+        and AMT_MultiCity.UIState.GetActiveID(m_MCSession) ~= nil and true or false;
+    return available;
+end
+
+function AMT_MC_FutureParentValid(session, participantID)
+    return not AMT_MC_ModeSelector.shutdown and m_IsOpen and m_MCMode
+        and session == m_MCSession and session.playerID == Game.GetLocalPlayer()
+        and AMT_MultiCity.UIState.GetActiveID(session) == participantID;
+end
+
+function AMT_MC_OpenFutureSites()
+    if AMT_MC_ModeSelector.shutdown or not m_IsOpen or not m_MCMode
+        or not m_MCSession or ContextPtr:IsHidden() or m_MCSettingsPanelHidden
+        or (AMT_MC_FutureUI and AMT_MC_FutureUI.open)
+        or m_IsPlanning or m_QueuedPlan or m_PendingPreview or m_MCPendingScope
+        or AMT_MC_M3State.job or AMT_MC_M3State.pending or AMT_MC_M3State.pendingDiff
+        or AMT_MC_M3State.recovery then return; end
+    for _, id in ipairs({"MCScopeOverlay", "MCPlanningOverlay", "MCApplyOverlay",
+        "MCPlanPreviewOverlay", "MCUnsavedOverlay", "MCUniqueClearOverlay"}) do
+        if Controls[id] and not Controls[id]:IsHidden() then return; end
+    end
+    local session = m_MCSession;
+    local id = AMT_MultiCity.UIState.GetActiveID(session);
+    local participant = id and session.participants[id];
+    if not participant or participant.participantKind ~= "REAL_CITY"
+        or not AMT_MC_FutureParentValid(session, id)
+        or not AMT_MC_ModeSelector.RefreshFuture() then return; end
+    local recoveryOK, recovery = pcall(AMT_MC_M7_LoadRecovery);
+    if not recoveryOK or recovery then
+        Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_MC_M7_RECOVERY_REQUIRED"));
+        return;
+    end
+    local function valid()
+        return AMT_MC_FutureParentValid(session, id);
+    end
+    local function returnToParent()
+        if valid() then
+            Controls.SettingsBlocker:SetHide(false);
+            if session.futureProgressionPending then
+                session.futureProgressionPending = nil;
+                AMT_MC_RefreshAfterProgression(false);
+            end
+        elseif m_IsOpen then
+            HidePopup();
+        end
+    end
+    local ok, opened, reason = pcall(AMT_MC_FutureUI.Open, {
+        cityID=participant.cityID, cityName=participant.name,
+        valid=valid, returnToParent=returnToParent,
+    });
+    if not ok or not opened then
+        AMT_MC_FutureUI.Close();
+        returnToParent();
+
+        Controls.ResultText:SetText(Locale.Lookup("LOC_AMT_MC_FUTURE_INVALID"));
+        Controls.ResultText:SetToolTipString(tostring(reason or opened));
+    end
+end
+
+-- Never filter an explicit future selection then fall back to real-city solve.
+function AMT_MC_RejectFutureSolve()
+    local function supported(participant)
+        if not participant then return false; end
+        if participant.participantKind == "REAL_CITY" then return true; end
+        local planner = AMT_MultiCity and AMT_MultiCity.FuturePlanning;
+        return participant.participantKind == "FUTURE_CITY" and participant.cityID == nil
+            and type(participant.siteID) == "string" and participant.siteID ~= ""
+            and planner and type(planner.MakePlanningCity) == "function"
+            and type(planner.Observe) == "function";
+    end
+    local unsupported = false;
+    if m_MCSession then
+        for id, selected in pairs(m_MCSession.includedParticipantIDs or {}) do
+            local p = m_MCSession.participants[id];
+            if selected == true and not supported(p) then
+                unsupported = true;
+            end
+        end
+    end
+    for _, item in ipairs(m_MCPendingScope and m_MCPendingScope.included or {}) do
+        if not supported(item) then unsupported = true; end
+    end
+    if unsupported then
+        local text = Locale.Lookup("LOC_AMT_MC_FUTURE_SOLVE_UNSUPPORTED");
+        Controls.ResultText:SetText(text);
+        Controls.MCScopeNotice:SetText(text);
+
+    end
+    return unsupported;
+end
+
+function AMT_MC_OnLocalPlayerChanged()
+    if AMT_MC_FutureUI then AMT_MC_FutureUI.Close(false); end
+    AMT_MC_ModeSelector.Close();
+    if m_IsOpen then HidePopup(); end
+end
+
 function AMT_MC_ModeSelector.HasLiveState()
-    return m_IsPlanning or m_QueuedPlan ~= nil or m_PendingPreview ~= nil
+    return (AMT_MC_FutureUI and AMT_MC_FutureUI.open) or m_IsPlanning or m_QueuedPlan ~= nil or m_PendingPreview ~= nil
         or m_MCSession ~= nil or m_MCPendingScope ~= nil
         or AMT_MC_M3State.job ~= nil or AMT_MC_M3State.pending ~= nil
         or AMT_MC_M3State.pendingDiff ~= nil;
@@ -19987,6 +22823,8 @@ function AMT_MC_ModeSelector.RefreshMulti()
     local ok, available = pcall(AMT_MC_ModeSelector.CheckMulti);
     available = ok and available == true;
     Controls.ModeMultiButton:SetDisabled(not available);
+    Controls.ModeUnavailableLabel:SetText(Locale.Lookup("LOC_AMT_MC_MODE_UNAVAILABLE"));
+    Controls.ModeUnavailableLabel:SetToolTipString("");
     Controls.ModeUnavailableLabel:SetHide(available);
     return available;
 end
@@ -20019,6 +22857,7 @@ function AMT_MC_ModeSelector.Choose(multi)
 end
 
 function AMT_OpenPlannerFromEntry()
+    if AMT_MC_FutureUI and AMT_MC_FutureUI.open then return; end
     if AMT_MC_ModeSelector.shutdown or not AMT_MC_ModeSelector.ready then return; end
     if m_IsOpen then
         -- Both the icon and hotkey restore, never toggle or switch modes.
@@ -20027,6 +22866,7 @@ function AMT_OpenPlannerFromEntry()
     end
     if AMT_MC_ModeSelector.open or AMT_MC_ModeSelector.HasLiveState() then return; end
     AMT_MC_ModeSelector.RefreshMulti();
+    AMT_MC_ModeSelector.RefreshFuture();
     Controls.SettingsBlocker:SetHide(true);
     Controls.ModeChooserBlocker:SetHide(false);
     AMT_MC_ModeSelector.open = true;
@@ -20045,7 +22885,9 @@ function AMT_MC_ModeSelector.Shutdown()
     AMT_MC_ModeSelector.ready = false;
     AMT_MC_ModeSelector.AnnounceReady();
     AMT_MC_ModeSelector.Close();
+    if AMT_MC_FutureUI and AMT_MC_FutureUI.open then AMT_MC_FutureUI.Close(false); end
     if m_IsOpen then HidePopup(); end
+    Events.LocalPlayerChanged.Remove(AMT_MC_OnLocalPlayerChanged);
     Events.InputActionTriggered.Remove(OnInputActionTriggered);
     Events.ResearchCompleted.Remove(AMT_OnProgressionChanged);
     Events.CivicCompleted.Remove(AMT_OnProgressionChanged);
@@ -20057,6 +22899,10 @@ function OnInputHandler(pInputStruct)
     local msg = pInputStruct:GetMessageType();
     local key = pInputStruct:GetKey();
     if msg == KeyEvents.KeyDown then
+        if key == Keys.VK_ESCAPE and AMT_MC_FutureUI and AMT_MC_FutureUI.open then
+            AMT_MC_FutureUI.Close();
+            return true;
+        end
         if key == Keys.VK_ESCAPE and AMT_MC_ModeSelector.open then
             AMT_MC_ModeSelector.Close();
             return true;
@@ -20379,6 +23225,13 @@ function AMT_Initialize()
     end
     if Controls.UndoButton then
         Controls.UndoButton:RegisterCallback(Mouse.eLClick, function()
+            if not m_IsOpen or ContextPtr:IsHidden() or m_IsPlanning or m_QueuedPlan
+                or m_PendingPreview or m_MCPendingScope or m_MCSettingsPanelHidden
+                or AMT_MC_M3State.job or AMT_MC_M3State.pending or AMT_MC_M3State.pendingDiff
+                or (AMT_MC_FutureUI and AMT_MC_FutureUI.open) then return; end
+            for _, id in ipairs({ "MCScopeOverlay", "MCUnsavedOverlay", "MCUniqueClearOverlay" }) do
+                if Controls[id] and not Controls[id]:IsHidden() then return; end
+            end
             Log("Undo clicked.");
             OnUndoLastPlan();
         end);
@@ -20588,6 +23441,10 @@ function AMT_Initialize()
     Controls.ModeMultiButton:RegisterCallback(Mouse.eLClick, function()
         AMT_MC_ModeSelector.Choose(true);
     end);
+    if AMT_MC_FutureLoadOK and AMT_MC_FutureUI then
+        AMT_MC_FutureLoadOK, AMT_MC_FutureLoadError = pcall(AMT_MC_FutureUI.Initialize);
+    end
+    Events.LocalPlayerChanged.Add(AMT_MC_OnLocalPlayerChanged);
     Controls.ModeBackButton:RegisterCallback(Mouse.eLClick, AMT_MC_ModeSelector.Close);
     ContextPtr:SetShutdown(AMT_MC_ModeSelector.Shutdown);
     Events.InputActionTriggered.Add(OnInputActionTriggered);
