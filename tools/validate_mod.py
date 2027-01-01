@@ -117,13 +117,20 @@ def validate_lua(path: Path) -> list[str]:
     for char, line_no in stack[-10:]:
         errors.append(f"{path.name}:{line_no}: unclosed {char}")
 
-    tokens = [
-        (match.group(0), clean.count("\n", 0, match.start()) + 1)
-        for match in re.finditer(r"\b(function|if|for|while|do|repeat|until|end)\b", clean)
-    ]
+    # Count main-chunk names, including comma-separated declarations.
+    # Factory-local declarations do not consume main-chunk registers.
     blocks: list[tuple[str, int]] = []
     pending_do = 0
-    for token, line_no in tokens:
+    top_locals = 0
+    declaration = re.compile(r"\s*(\w+(?:\s*,\s*\w+)*)")
+    line_no, pos = 1, 0
+    for match in re.finditer(r"\b(function|if|for|while|do|repeat|until|end|local)\b", clean):
+        line_no += clean.count("\n", pos, match.start())
+        token, pos = match.group(), match.end()
+        if token == "local" and not blocks:
+            names = declaration.match(clean, pos)
+            if names:
+                top_locals += 1 + names.group(1).count(",")
         if token in {"function", "if"}:
             blocks.append((token, line_no))
         elif token in {"for", "while"}:
@@ -149,7 +156,6 @@ def validate_lua(path: Path) -> list[str]:
     for token, line_no in blocks[-10:]:
         errors.append(f"{path.name}:{line_no}: unclosed {token}")
 
-    top_locals = len(re.findall(r"(?m)^local\s+", clean))
     if top_locals > 200:
         errors.append(f"{path.name}: top-level local count {top_locals} exceeds 200")
     else:
@@ -200,25 +206,40 @@ def main() -> int:
     }
     lua = lua_sources["amt_autoplanner.lua"]
     wonder_lua = lua_sources.get("amt_wonderplanner.lua", "")
+    families = {"LOC_AMT_MC_" + key + "_" for key in ("DIST", "PURGE", "UXF", "UXR")}
     for source in lua_sources.values():
-        refs.update(re.findall(r'"(LOC_AMT_[A-Z0-9_]+)"', source))
+        for ref in re.findall(r"""["'](LOC_AMT_[A-Z0-9_]+)["']""", source):
+            if ref in families:
+                members = {key for key in tags if key.startswith(ref)}
+                if not members:
+                    errors.append("Missing localization family: " + ref)
+                refs.update(members)
+            else:
+                refs.add(ref)
     missing = sorted(ref for ref in refs if ref not in tags)
     if missing:
         errors.append("Missing localization: " + ", ".join(missing))
     else:
         print(f"Localization OK: {len(refs)} referenced tags")
 
-    base_tags = {
-        element.attrib["Tag"]
-        for element in text_root.iter("Row")
-        if "Tag" in element.attrib
-    }
-    zh_tags = {
-        element.attrib["Tag"]
-        for element in text_root.iter("Replace")
-        if element.attrib.get("Language") == "zh_Hans_CN"
-        and "Tag" in element.attrib
-    }
+    # Legacy rows omit Language for English. New rows specify it on
+    # every translation. Replace and Row both populate LocalizedText.
+    translations: dict[str, set[str]] = {}
+    for row in text_root.iter():
+        if row.tag not in {"Row", "Replace"} or "Tag" not in row.attrib:
+            continue
+        language = row.get("Language", "en_US")
+        key = row.attrib["Tag"]
+        keys = translations.setdefault(language, set())
+        if key in keys:
+            errors.append(f"Duplicate localization: {language} {key}")
+        if not "".join(row.itertext()).strip():
+            errors.append(f"Empty localization: {language} {key}")
+        keys.add(key)
+    base_tags = translations.get("en_US", set())
+    if base_tags != tags:
+        errors.append("Missing en_US localization: " + ", ".join(sorted(tags - base_tags)))
+    zh_tags = translations.get("zh_Hans_CN", set())
     missing_zh = sorted(base_tags - zh_tags)
     if missing_zh:
         errors.append(
@@ -227,12 +248,7 @@ def main() -> int:
     else:
         print(f"Chinese localization OK: {len(zh_tags)} tags")
 
-    zh_hant_tags = {
-        element.attrib["Tag"]
-        for element in text_root.iter("Replace")
-        if element.attrib.get("Language") == "zh_Hant_HK"
-        and "Tag" in element.attrib
-    }
+    zh_hant_tags = translations.get("zh_Hant_HK", set())
     missing_zh_hant = sorted(base_tags - zh_hant_tags)
     if missing_zh_hant:
         errors.append(
@@ -253,9 +269,9 @@ def main() -> int:
         }
         if test_mode
         else {
-            "LOC_AMT_R49_MOD_NAME",
-            "LOC_AMT_R49_MOD_TEASER",
-            "LOC_AMT_R49_MOD_DESCRIPTION",
+            "LOC_AMT_R50_MOD_NAME",
+            "LOC_AMT_R50_MOD_TEASER",
+            "LOC_AMT_R50_MOD_DESCRIPTION",
         }
     )
     supported_languages = {
@@ -531,8 +547,8 @@ def main() -> int:
             "2d7cc51a-3d0f-4d98-83f6-0dc24b9c7a45"
         ):
             errors.append("Test modinfo does not use the isolated RC UUID")
-        if modinfo_root.attrib.get("version") != "49":
-            errors.append("Test modinfo version must be 49")
+        if modinfo_root.attrib.get("version") != "50":
+            errors.append("Test modinfo version must be 50")
         for field, expected in expected_test_metadata.items():
             actual = modinfo_root.findtext(f"./Properties/{field}")
             if actual != expected:
@@ -545,6 +561,11 @@ def main() -> int:
             supported_languages | {"en_US"},
             "Test",
         ))
+        for node in modinfo_root.findall("./LocalizedText/Text"):
+            if node.get("id") in {"LOC_AMT_RC_MOD_NAME", "LOC_AMT_RC_MOD_DESCRIPTION"}:
+                for value in node:
+                    if not (value.text or "").strip().endswith("[RC r50]"):
+                        errors.append("Stale RC metadata: " + value.tag)
         forbidden_public_metadata = {
             "LOC_AMT_MOD_NAME",
             "LOC_AMT_MOD_TEASER",
@@ -558,6 +579,9 @@ def main() -> int:
             "LOC_AMT_R49_MOD_NAME",
             "LOC_AMT_R49_MOD_TEASER",
             "LOC_AMT_R49_MOD_DESCRIPTION",
+            "LOC_AMT_R50_MOD_NAME",
+            "LOC_AMT_R50_MOD_TEASER",
+            "LOC_AMT_R50_MOD_DESCRIPTION",
         }
         leaked_metadata = sorted(forbidden_public_metadata & tags)
         if leaked_metadata:
@@ -573,17 +597,17 @@ def main() -> int:
                 "Release package must not contain test performance instrumentation"
             )
         expected_metadata = {
-            "Name": "LOC_AMT_R49_MOD_NAME",
-            "Teaser": "LOC_AMT_R49_MOD_TEASER",
-            "Description": "LOC_AMT_R49_MOD_DESCRIPTION",
+            "Name": "LOC_AMT_R50_MOD_NAME",
+            "Teaser": "LOC_AMT_R50_MOD_TEASER",
+            "Description": "LOC_AMT_R50_MOD_DESCRIPTION",
             "Authors": "yyyyukari",
         }
         if modinfo_root.attrib.get("id") != (
             "a3f7d2e1-9c4b-4e8a-bb13-7d11f9c2a04e"
         ):
             errors.append("Release modinfo does not use the canonical UUID")
-        if modinfo_root.attrib.get("version") != "49":
-            errors.append("Release modinfo version must be 49")
+        if modinfo_root.attrib.get("version") != "50":
+            errors.append("Release modinfo version must be 50")
         for field, expected in expected_metadata.items():
             actual = modinfo_root.findtext(f"./Properties/{field}")
             if actual != expected:
@@ -597,7 +621,23 @@ def main() -> int:
             "Release",
         ))
 
+        for marker in (
+            "AMT_AUTO_PINS_V1", "AMT_LAST_PLAN_V1", "AMT_LINKED_SETTINGS_V1",
+            "AMT_LINKED_FUTURE_SITES_V1", "AMT_LINKED_RECOVERY_V1",
+            "AMT_LINKED_LAST_APPLIED_LAYOUT_V1", "AMT_LINKED_CLUSTER_STATE_V1",
+            "AMT_MC_M3_VerifyFinalLayout", "AMT_MC_M7_ApplyPendingDiff",
+            "TryResourceAlternative", "AdaptiveCheckpoint", "MCSearchDepthButton",
+        ):
+            if marker not in lua:
+                errors.append("Missing linked planner contract: " + marker)
         forbidden_patterns = {
+            "test feature or private state": re.compile(
+                r"AMT-UX-|MCTest|LOC_AMT_MC_DESK_LAB|TestScheduleVariant|PlannerUXDiag|TurnReplay|ReplayExport|"
+                r"LOC_AMT_MC_UX_TEST_|LOC_AMT_MC_UX_R\d+_|AutoPlanMapTacksMultiCityTest|"
+                r"AMT_MC_(?:AUTO_PINS|LAST_TRANSACTION|LAST_APPLIED_LAYOUT|CLUSTER_STATE|"
+                r"FUTURE_SITES|SETTINGS|RECOVERY)_V\d+|LOC_AMT_R49_|\[r49\]|"
+                r"2d7cc51a-3d0f-4d98-83f6-0dc24b9c7a45"
+            ),
             "test instrumentation or multicity test identity": re.compile(
                 r"AMT_Perf|\[AMTPERF\]|TEST PERF|MC EXP|LOC_AMT_MC_RC_|"
                 r"DebugExport|debugExport|DEBUG_EXPORT|"
@@ -621,23 +661,23 @@ def main() -> int:
         metadata_descriptions = [
             element
             for element in text_root.iter()
-            if element.attrib.get("Tag") == "LOC_AMT_R49_MOD_DESCRIPTION"
+            if element.attrib.get("Tag") == "LOC_AMT_R50_MOD_DESCRIPTION"
         ]
         for element in metadata_descriptions:
             text = "".join(element.itertext()).strip()
             language = element.attrib.get("Language", "en_US")
-            if not text.endswith("[r49]"):
+            if not text.endswith("[r50]"):
                 errors.append(
-                    "Release description must end with [r49]: " + language
+                    "Release description must end with [r50]: " + language
                 )
         inline_description = modinfo_root.find(
-            "./LocalizedText/Text[@id='LOC_AMT_R49_MOD_DESCRIPTION']"
+            "./LocalizedText/Text[@id='LOC_AMT_R50_MOD_DESCRIPTION']"
         )
         if inline_description is not None:
             for element in list(inline_description):
-                if not (element.text or "").strip().endswith("[r49]"):
+                if not (element.text or "").strip().endswith("[r50]"):
                     errors.append(
-                        "Inline release description must end with [r49]: "
+                        "Inline release description must end with [r50]: "
                         + element.tag
                     )
         if not errors:
@@ -665,9 +705,22 @@ def main() -> int:
         )
     if not undeclared and not missing_declared:
         print(f"Modinfo files OK: {len(declared_files)} declared files")
-    publish_script = (
-        ROOT / "release" / "publish_workshop_update.ps1"
-    ).read_text(encoding="utf-8")
+    public_files = {
+        "AutoMapTacks.modinfo", "amt_autoplanner.lua", "amt_autoplanner.xml",
+        "amt_config.xml", "amt_text.xml", "amt_entry.xml", "amt_entry.lua",
+        "amt_wonderplanner.lua",
+    }
+    if {path.name for path in MOD.iterdir()} != public_files:
+        errors.append("Expected exactly the eight canonical package files")
+    script_path = ROOT / "release" / "publish_workshop_update.ps1"
+    # The upload script is private. A public checkout can still validate
+    # the package, while publishing always checks the real staging manifest.
+    if not script_path.is_file():
+        for error in errors:
+            print("- " + error)
+        print("VALIDATION FAILED" if errors else "VALIDATION PASSED (package only)")
+        return int(bool(errors))
+    publish_script = script_path.read_text(encoding="utf-8")
     unstaged = sorted(
         name for name in actual_files | {"AutoMapTacks.modinfo"}
         if f'"{name}"' not in publish_script

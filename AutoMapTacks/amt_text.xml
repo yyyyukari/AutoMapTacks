@@ -46,29 +46,29 @@
         <Row Tag="LOC_AMT_MC_SAVE_SETTINGS"><Text>Save settings</Text></Row>
         <Row Tag="LOC_AMT_MC_SOLVE"><Text>Solve</Text></Row>
         <Row Tag="LOC_AMT_MC_CLOSE"><Text>Close</Text></Row>
-        <Row Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS"><Text>Auto-select</Text></Row>
+        <Row Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS"><Text>Unlocked only</Text></Row>
         <Row Tag="LOC_AMT_MC_UNDO_AUTO_SELECT"><Text>Undo auto</Text></Row>
         <Row Tag="LOC_AMT_MC_SAVE_LIMIT"><Text>Four real cities are selected. Unselect one before selecting another; templates and pins are retained.</Text></Row>
         <Row Tag="LOC_AMT_MC_SAVE_OK"><Text>Settings saved as revision r{1_Revision}.</Text></Row>
         <Row Tag="LOC_AMT_MC_CLEAR_OK"><Text>Current settings cleared; city remains selected. No map pins changed.</Text></Row>
-        <Row Tag="LOC_AMT_MC_AUTO_SELECT_RESULT"><Text>Checked {1_Resources} revealed bonus/strategic resource types and added {2_Improvements} improvement types to this draft.</Text></Row>
+        <Row Tag="LOC_AMT_MC_AUTO_SELECT_RESULT"><Text>Checked {1_Resources} visible resource types and added {2_Improvements} improvement types to this draft.</Text></Row>
         <Row Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE"><Text>Restored the improvement selection from before auto-select.</Text></Row>
         <Row Tag="LOC_AMT_MC_QUICK_SETUP_LABEL"><Text>Quick setup</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT"><Text>Default (commerce first)</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE"><Text>Science victory</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE"><Text>Culture victory</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION"><Text>Religious victory</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL"><Text>Naval civilization</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY"><Text>Early war</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_SETUP_DONE"><Text>Quick setup drafted {1_Count} cities. Review them, then use Save all and continue.</Text></Row>
-        <Row Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL"><Text>Quick setup drafted {1_Count} cities: Government Plaza locked to the anchor city, and {2_Resources} revealed resource types auto-selected {3_Improvements} improvement types (not saved yet).</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT"><Text>Trade → Campus</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE"><Text>Campus → Commercial Hub</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE"><Text>Holy Site → Theater Square</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION"><Text>Holy Site → Commercial Hub</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL"><Text>Harbor → Campus</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY"><Text>Encampment → Campus</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_SETUP_DONE"><Text>Drafted {1_Count} cities. Review each city before planning.</Text></Row>
+        <Row Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL"><Text>Drafted {1_Count} cities. Review the Government Plaza and improvements for each city.</Text></Row>
         <Row Tag="LOC_AMT_MC_QUICK_SETUP_NO_CITY"><Text>Select a city first, then choose a quick setup template.</Text></Row>
         <Row Tag="LOC_AMT_MC_QUICK_SETUP_UNAVAILABLE"><Text>Quick setup module is unavailable.</Text></Row>
-        <Row Tag="LOC_AMT_MC_SCOPE_TITLE"><Text>Confirm solve scope</Text></Row>
-        <Row Tag="LOC_AMT_MC_SCOPE_NOTICE"><Text>Confirm which saved city settings this run will use.</Text></Row>
+        <Row Tag="LOC_AMT_MC_SCOPE_TITLE"><Text>Review cities</Text></Row>
+        <Row Tag="LOC_AMT_MC_SCOPE_NOTICE"><Text>Check district order for each city. Previewing leaves your map unchanged.</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_CITY_HINT"><Text>Joint planning usually only needs 2-4 core cities; you do not have to link more cities than that.</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_SOLVING_CAVEAT"><Text>Calculated from the current snapshot only: district bonuses as they stand now. War risk, Great People points and spy slots are not considered.</Text></Row>
-        <Row Tag="LOC_AMT_MC_SCOPE_INCLUDED"><Text>This run includes</Text></Row>
+        <Row Tag="LOC_AMT_MC_SCOPE_INCLUDED"><Text>Included cities</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_EXCLUDED"><Text>This run excludes</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_PROFILE"><Text>future population {1_Population} · {2_Slots} specialty slots</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_CITY_HEADER"><Text>【{1_City}】</Text></Row>
@@ -83,7 +83,7 @@
         <Row Tag="LOC_AMT_MC_SCOPE_REASON_UNSELECTED"><Text>saved, but not selected for this run</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_EMPTY"><Text>Select 1–4 real cities and save their valid settings before solving.</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_BACK"><Text>Back to settings</Text></Row>
-        <Row Tag="LOC_AMT_MC_SCOPE_CONFIRM"><Text>Start solving</Text></Row>
+        <Row Tag="LOC_AMT_MC_SCOPE_CONFIRM"><Text>Preview plans</Text></Row>
         <Row Tag="LOC_AMT_MC_SCOPE_STALE"><Text>Saved settings changed after this page opened. Return and confirm the scope again.</Text></Row>
         <Row Tag="LOC_AMT_MC_SNAPSHOT_FAILED"><Text>Snapshot failed: {1_Reason}</Text></Row>
         <Row Tag="LOC_AMT_MC_DRY_RUN_REPORT_TITLE"><Text>M2 settings snapshot report</Text></Row>
@@ -102,7 +102,7 @@
         <Row Tag="LOC_AMT_MC_REPORT_CLEAR"><Text>Dry-run cleanup differences by city</Text></Row>
         <Row Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT"><Text>{1_Count} map pins would be included in cleanup.</Text></Row>
         <Row Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT"><Text>No map pins were placed or removed.</Text></Row>
-        <Row Tag="LOC_AMT_MC_M3_SOLVING_TITLE"><Text>Joint solve (M6)</Text></Row>
+        <Row Tag="LOC_AMT_MC_M3_SOLVING_TITLE"><Text>Planning cities</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_SOLVING_NOTICE"><Text>Computing the full joint plan (districts, coverage, wonders, improvements). Nothing will be placed.</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_PREVIEW_TITLE"><Text>Joint plan preview (M6 full scope)</Text></Row>
         <Row Tag="LOC_AMT_MC_M3_PREVIEW_NOTICE"><Text>Preview only: no map pins were placed or removed. Switch plan tabs to compare layouts.</Text></Row>
@@ -245,7 +245,7 @@
             <Text>Open Auto-Plan Popup</Text>
         </Row>
         <Row Tag="LOC_AMT_ENTRY_BUTTON"><Text>Auto Planner</Text></Row>
-        <Row Tag="LOC_AMT_ENTRY_TOOLTIP"><Text>Choose single-city or experimental four-city planning; restore an open planner. Shortcut: Shift+P.</Text></Row>
+        <Row Tag="LOC_AMT_ENTRY_TOOLTIP"><Text>Choose single-city or linked planning for up to four cities. Press Shift+P to open or restore the planner.</Text></Row>
         <Row Tag="LOC_AMT_RULES_REFRESHED"><Text>Technology or civic completed. Options were preserved and planning rules were refreshed.</Text></Row>
         <Row Tag="LOC_AMT_POPUP_TITLE">
             <Text>Auto Map Tacks Planner</Text>
@@ -568,7 +568,7 @@
         <Row Tag="LOC_AMT_MC_UI_STEP_APPLY"><Text>④ Apply</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_QUICK_START"><Text>Quick setup (recommended)</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_QUICK_CHOOSE"><Text>Choose a beginner template</Text></Row>
-        <Row Tag="LOC_AMT_MC_UI_QUICK_OFF"><Text>Quick setup: Off</Text></Row>
+        <Row Tag="LOC_AMT_MC_UI_QUICK_OFF"><Text>Manual</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_QUICK_APPLIED"><Text>{1_Template} · drafted for {2_Count} cities</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_QUICK_CANCEL"><Text>Undo quick setup</Text></Row>
         <Row Tag="LOC_AMT_MC_UI_QUICK_CANCELLED"><Text>Quick setup was undone.</Text></Row>
@@ -620,9 +620,9 @@
         <Row Tag="LOC_AMT_MC_UI_YIELDS_UNAVAILABLE"><Text>Preview yields unavailable (not zero)</Text></Row>
         <Row Tag="LOC_AMT_MC_M7_UNDO_BLOCKED"><Text>Undo was not applied: a target pin changed or a restoration plot is occupied. Your pins and undo record were kept. Resolve the conflict before retrying.</Text></Row>
         <Row Tag="LOC_AMT_MC_M7_UNDO_FAILED"><Text>Undo failed; the state before undo was restored. Your original undo record is still available to retry.</Text></Row>
-    <Row Tag="LOC_AMT_R49_MOD_NAME"><Text>Auto Map Tacks Planner [r49]</Text></Row>
-        <Row Tag="LOC_AMT_R49_MOD_TEASER"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Row>
-        <Row Tag="LOC_AMT_R49_MOD_DESCRIPTION"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Row>
+    <Row Tag="LOC_AMT_R50_MOD_NAME"><Text>Auto Map Tacks Planner [r50]</Text></Row>
+        <Row Tag="LOC_AMT_R50_MOD_TEASER"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Row>
+        <Row Tag="LOC_AMT_R50_MOD_DESCRIPTION"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Row>
         </EnglishText>
     <LocalizedText>
         <Replace Tag="LOC_AMT_MC_SINGLE_CONFIRM_NOTICE" Language="zh_Hans_CN"><Text>未完成放置（{1_Status}）；悬停查看详情。</Text></Replace>
@@ -1222,29 +1222,29 @@
         <Replace Tag="LOC_AMT_MC_SAVE_SETTINGS" Language="zh_Hans_CN"><Text>保存设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SOLVE" Language="zh_Hans_CN"><Text>求解</Text></Replace>
         <Replace Tag="LOC_AMT_MC_CLOSE" Language="zh_Hans_CN"><Text>关闭</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hans_CN"><Text>自动勾选</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hans_CN"><Text>勾选已解锁</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNDO_AUTO_SELECT" Language="zh_Hans_CN"><Text>撤销自动</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hans_CN"><Text>本轮已选择四座真实城市。请先取消勾选一座再选择其他城市；保存设置与地图钉保留。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_OK" Language="zh_Hans_CN"><Text>设置已保存为修订 r{1_Revision}。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hans_CN"><Text>已清除当前设置；仍保留本轮参与资格，未改动地图钉。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hans_CN"><Text>依据 {1_Resources} 种已揭示加成/战略资源，为当前草稿新增 {2_Improvements} 种改良。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hans_CN"><Text>依据 {1_Resources} 种可见资源，为当前草稿新增 {2_Improvements} 种改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE" Language="zh_Hans_CN"><Text>已恢复自动勾选前的改良选择。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_LABEL" Language="zh_Hans_CN"><Text>快速设置</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT" Language="zh_Hans_CN"><Text>普通/默认（商业优先）</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE" Language="zh_Hans_CN"><Text>科技胜利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE" Language="zh_Hans_CN"><Text>文化胜利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION" Language="zh_Hans_CN"><Text>宗教胜利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL" Language="zh_Hans_CN"><Text>海洋文明</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY" Language="zh_Hans_CN"><Text>军事速攻</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE" Language="zh_Hans_CN"><Text>已为 {1_Count} 座城市生成快速草稿。检查后请点“保存全部并继续”。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL" Language="zh_Hans_CN"><Text>已为 {1_Count} 座城市生成快速草稿：政府区锁定在主城，按 {2_Resources} 种已揭示资源自动勾选 {3_Improvements} 种改良（尚未保存）。请检查后点“保存设置”。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT" Language="zh_Hans_CN"><Text>本城优先　商业或港口 → 学院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE" Language="zh_Hans_CN"><Text>本城优先　学院 → 商业中心</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE" Language="zh_Hans_CN"><Text>本城优先　圣地 → 剧院广场</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION" Language="zh_Hans_CN"><Text>本城优先　圣地 → 商业中心</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL" Language="zh_Hans_CN"><Text>本城优先　港口 → 学院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY" Language="zh_Hans_CN"><Text>本城优先　军营 → 学院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE" Language="zh_Hans_CN"><Text>已生成 {1_Count} 城草稿，可逐城调整。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL" Language="zh_Hans_CN"><Text>已生成 {1_Count} 城草稿。可逐城调整区域和改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_NO_CITY" Language="zh_Hans_CN"><Text>请先选择一座城市，再选择快速设置模板。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_UNAVAILABLE" Language="zh_Hans_CN"><Text>快速设置模块不可用。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_TITLE" Language="zh_Hans_CN"><Text>确认求解范围</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_NOTICE" Language="zh_Hans_CN"><Text>请确认本次使用哪些已保存的城市设置。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_TITLE" Language="zh_Hans_CN"><Text>确认规划城市</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_NOTICE" Language="zh_Hans_CN"><Text>请核对各城的区域顺序。预览不会改动地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_CITY_HINT" Language="zh_Hans_CN"><Text>联合规划通常只需 2-4 座核心城市，不必强求联动更多城市。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_CAVEAT" Language="zh_Hans_CN"><Text>仅按当前快照计算：只考虑区域加成现状，不考虑战争风险、伟人点数、间谍槽位等。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_INCLUDED" Language="zh_Hans_CN"><Text>本次参与求解</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_INCLUDED" Language="zh_Hans_CN"><Text>参与规划</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_EXCLUDED" Language="zh_Hans_CN"><Text>本次不参与</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_PROFILE" Language="zh_Hans_CN"><Text>未来人口 {1_Population} · {2_Slots} 个专业槽位</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_CITY_HEADER" Language="zh_Hans_CN"><Text>【{1_City}】</Text></Replace>
@@ -1259,7 +1259,7 @@
         <Replace Tag="LOC_AMT_MC_SCOPE_REASON_UNSELECTED" Language="zh_Hans_CN"><Text>已有设置，但本轮未选择</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_EMPTY" Language="zh_Hans_CN"><Text>请先勾选1–4座真实城市并保存有效设置。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_BACK" Language="zh_Hans_CN"><Text>返回设置</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_CONFIRM" Language="zh_Hans_CN"><Text>开始求解</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_CONFIRM" Language="zh_Hans_CN"><Text>预览方案</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_STALE" Language="zh_Hans_CN"><Text>打开本页后保存设置已变化。请返回并重新确认范围。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SNAPSHOT_FAILED" Language="zh_Hans_CN"><Text>快照生成失败：{1_Reason}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_DRY_RUN_REPORT_TITLE" Language="zh_Hans_CN"><Text>M2 设置快照报告</Text></Replace>
@@ -1278,7 +1278,7 @@
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR" Language="zh_Hans_CN"><Text>逐城清理差异（干运行）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT" Language="zh_Hans_CN"><Text>预计有 {1_Count} 个地图钉进入清理范围。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hans_CN"><Text>没有放置或删除地图钉。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hans_CN"><Text>联合求解（M6）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hans_CN"><Text>正在规划城市</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_NOTICE" Language="zh_Hans_CN"><Text>正在计算完整联合规划（区域、覆盖、奇观、改良），分帧进行，不会放置任何地图钉。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_TITLE" Language="zh_Hans_CN"><Text>联合规划预览（M6 完整范围）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_NOTICE" Language="zh_Hans_CN"><Text>本次仅预览：没有放置或删除任何地图钉。切换方案标签可对比布局。</Text></Replace>
@@ -1422,21 +1422,21 @@
         <Replace Tag="LOC_AMT_MC_CLEAR_SETTINGS" Language="zh_Hant_HK"><Text>清除目前設定</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_SETTINGS" Language="zh_Hant_HK"><Text>儲存設定</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SOLVE" Language="zh_Hant_HK"><Text>求解</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_TITLE" Language="zh_Hant_HK"><Text>確認求解範圍</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_INCLUDED" Language="zh_Hant_HK"><Text>本次參與求解</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_TITLE" Language="zh_Hant_HK"><Text>確認規劃城市</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_INCLUDED" Language="zh_Hant_HK"><Text>參與規劃</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_EXCLUDED" Language="zh_Hant_HK"><Text>本次不參與</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_NOTICE" Language="zh_Hant_HK"><Text>請確認本次使用哪些已儲存的城市設定。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_NOTICE" Language="zh_Hant_HK"><Text>請核對各城的區域順序。預覽不會改動地圖釘。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_CITY_HINT" Language="zh_Hant_HK"><Text>聯合規劃通常只需 2-4 座核心城市，不必強求聯動更多城市。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_CAVEAT" Language="zh_Hant_HK"><Text>僅按目前快照計算：只考慮區域加成現狀，不考慮戰爭風險、偉人點數、間諜槽位等。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_LABEL" Language="zh_Hant_HK"><Text>快速設定</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT" Language="zh_Hant_HK"><Text>普通/預設（商業優先）</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE" Language="zh_Hant_HK"><Text>科技勝利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE" Language="zh_Hant_HK"><Text>文化勝利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION" Language="zh_Hant_HK"><Text>宗教勝利</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL" Language="zh_Hant_HK"><Text>海洋文明</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY" Language="zh_Hant_HK"><Text>軍事速攻</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE" Language="zh_Hant_HK"><Text>已為 {1_Count} 座城市產生快速草稿。檢查後請點「儲存全部並繼續」。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL" Language="zh_Hant_HK"><Text>已為 {1_Count} 座城市產生快速草稿：政府區鎖定在主城，按 {2_Resources} 種已揭示資源自動勾選 {3_Improvements} 種改良（尚未儲存）。請檢查後點「儲存設定」。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_DEFAULT" Language="zh_Hant_HK"><Text>本城優先　商業或港口 → 學院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_SCIENCE" Language="zh_Hant_HK"><Text>本城優先　學院 → 商業中心</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_CULTURE" Language="zh_Hant_HK"><Text>本城優先　聖地 → 劇院廣場</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_RELIGION" Language="zh_Hant_HK"><Text>本城優先　聖地 → 商業中心</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_NAVAL" Language="zh_Hant_HK"><Text>本城優先　港口 → 學院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_TEMPLATE_MILITARY" Language="zh_Hant_HK"><Text>本城優先　軍營 → 學院</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE" Language="zh_Hant_HK"><Text>已產生 {1_Count} 城草稿，可逐城調整。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_QUICK_SETUP_DONE_FULL" Language="zh_Hant_HK"><Text>已產生 {1_Count} 城草稿。可逐城調整區域和改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_NO_CITY" Language="zh_Hant_HK"><Text>請先選擇一座城市，再選擇快速設定模板。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_QUICK_SETUP_UNAVAILABLE" Language="zh_Hant_HK"><Text>快速設定模組不可用。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_CITY_HEADER" Language="zh_Hant_HK"><Text>【{1_City}】</Text></Replace>
@@ -1445,7 +1445,7 @@
         <Replace Tag="LOC_AMT_MC_SCOPE_WONDERS" Language="zh_Hant_HK"><Text>已選奇觀：{1_Names}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_HORIZON" Language="zh_Hant_HK"><Text>規劃期限：{1_Horizon}</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_BACK" Language="zh_Hant_HK"><Text>返回設定</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_SCOPE_CONFIRM" Language="zh_Hant_HK"><Text>開始求解</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_SCOPE_CONFIRM" Language="zh_Hant_HK"><Text>預覽方案</Text></Replace>
         <Replace Tag="LOC_AMT_MC_DRY_RUN_REPORT_TITLE" Language="zh_Hant_HK"><Text>M2 設定快照報告</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_SAVED_PROJECTS" Language="zh_Hant_HK"><Text>已儲存項目：</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_RECOMMENDATIONS" Language="zh_Hant_HK"><Text>自動勾選依據：</Text></Replace>
@@ -1453,7 +1453,7 @@
         <Replace Tag="LOC_AMT_MC_REPORT_NONE" Language="zh_Hant_HK"><Text>無</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR_COUNT" Language="zh_Hant_HK"><Text>預計有 {1_Count} 個地圖釘進入清理範圍。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_NO_PLACEMENT" Language="zh_Hant_HK"><Text>沒有放置或刪除地圖釘。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hant_HK"><Text>聯合求解（M6）</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_M3_SOLVING_TITLE" Language="zh_Hant_HK"><Text>正在規劃城市</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_SOLVING_NOTICE" Language="zh_Hant_HK"><Text>正在計算完整聯合規劃（區域、覆蓋、奇觀、改良），分幀進行，不會放置任何地圖釘。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_TITLE" Language="zh_Hant_HK"><Text>聯合規劃預覽（M6 完整範圍）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M3_PREVIEW_NOTICE" Language="zh_Hant_HK"><Text>本次僅預覽：沒有放置或刪除任何地圖釘。切換方案標籤可對比佈局。</Text></Replace>
@@ -1595,7 +1595,7 @@
         <Replace Tag="LOC_AMT_MC_UI_STEP_APPLY" Language="zh_Hans_CN"><Text>④ 应用</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_START" Language="zh_Hans_CN"><Text>快速设置（推荐）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CHOOSE" Language="zh_Hans_CN"><Text>选择新手模板</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_QUICK_OFF" Language="zh_Hans_CN"><Text>不启用快速设置</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_QUICK_OFF" Language="zh_Hans_CN"><Text>手动选择区域</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_APPLIED" Language="zh_Hans_CN"><Text>{1_Template} · 已应用到 {2_Count} 城</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCEL" Language="zh_Hans_CN"><Text>撤销快速设置</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCELLED" Language="zh_Hans_CN"><Text>已撤销快速设置。</Text></Replace>
@@ -1648,7 +1648,7 @@
         <Replace Tag="LOC_AMT_MC_UI_STEP_APPLY" Language="zh_Hant_HK"><Text>④ 套用</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_START" Language="zh_Hant_HK"><Text>快速設定（推薦）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CHOOSE" Language="zh_Hant_HK"><Text>選擇新手範本</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_QUICK_OFF" Language="zh_Hant_HK"><Text>不啟用快速設定</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_UI_QUICK_OFF" Language="zh_Hant_HK"><Text>手動選擇區域</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_APPLIED" Language="zh_Hant_HK"><Text>{1_Template} · 已套用到 {2_Count} 城</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCEL" Language="zh_Hant_HK"><Text>撤銷快速設定</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_QUICK_CANCELLED" Language="zh_Hant_HK"><Text>已撤銷快速設定。</Text></Replace>
@@ -1676,7 +1676,6 @@
         <Replace Tag="LOC_AMT_MC_UI_CANCEL" Language="zh_Hant_HK"><Text>取消</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_COMPARE_TITLE" Language="zh_Hant_HK"><Text>方案比較</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_COMPARE_HINT" Language="zh_Hant_HK"><Text>選方案看地圖；懸停「套用」查看逐城增刪明細。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_UI_ISSUES_TITLE" Language="zh_Hant_HK"><Text>問題與未完成項</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_NO_ISSUES" Language="zh_Hant_HK"><Text>沒有需要注意的問題。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_ISSUE_UNPLACED" Language="zh_Hant_HK"><Text>{1_City}的{2_Subject}未能安排：{3_Reason}。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UI_BACK_SETTINGS" Language="zh_Hant_HK"><Text>返回設定</Text></Replace>
@@ -1707,41 +1706,41 @@
         <Replace Tag="LOC_AMT_MC_M7_UNDO_FAILED" Language="zh_Hans_CN"><Text>撤销失败，已恢复到撤销前的状态。原撤销记录仍保留，可重试。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M7_UNDO_BLOCKED" Language="zh_Hant_HK"><Text>未執行復原：目標釘已被修改或待恢復位置被佔用。現有地圖釘和原復原記錄均已保留；請解決衝突後重試。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_M7_UNDO_FAILED" Language="zh_Hant_HK"><Text>復原失敗，已恢復到復原前的狀態。原復原記錄仍保留，可重試。</Text></Replace>
-    <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="zh_Hans_CN"><Text>自动地图钉规划 [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r49]</Text></Replace>
+    <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="zh_Hans_CN"><Text>自动地图钉规划 [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="zh_Hans_CN"><Text>从同一入口选择单城规划，或联合规划1–4座真实城市及未来城市。支持区域、改良和奇观的预览、应用与撤销，并保护城市中心钉。[r50]</Text></Replace>
 
 
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="de_DE"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="es_ES"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="fr_FR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="it_IT"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ja_JP"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ko_KR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="pl_PL"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="pt_BR"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="ru_RU"><Text>Auto Map Tacks Planner [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_NAME" Language="zh_Hant_HK"><Text>自動地圖釘規劃 [r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_TEASER" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r49]</Text></Replace>
-        <Replace Tag="LOC_AMT_R49_MOD_DESCRIPTION" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r49]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="de_DE"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="de_DE"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="es_ES"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="es_ES"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="fr_FR"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="fr_FR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="it_IT"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="it_IT"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="ja_JP"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="ja_JP"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="ko_KR"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="ko_KR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="pl_PL"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="pl_PL"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="pt_BR"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="pt_BR"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="ru_RU"><Text>Auto Map Tacks Planner [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="ru_RU"><Text>Plan a single city or jointly plan 1-4 real and future cities from one entry. Preview, apply and undo district, improvement and wonder plans. City-center pins are protected. [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_NAME" Language="zh_Hant_HK"><Text>自動地圖釘規劃 [r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_TEASER" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r50]</Text></Replace>
+        <Replace Tag="LOC_AMT_R50_MOD_DESCRIPTION" Language="zh_Hant_HK"><Text>從同一入口選擇單城規劃，或聯合規劃1–4座真實城市及未來城市。支援區域、改良和奇觀的預覽、套用與復原，並保護城市中心釘。[r50]</Text></Replace>
         <Replace Tag="LOC_AMT_MC_FUTURE_SELECT_PIN" Language="zh_Hant_HK"><Text>選擇一個已有市中心釘（每次必選）</Text></Replace>
         <Replace Tag="LOC_AMT_MC_FUTURE_REAL_POP" Language="zh_Hant_HK"><Text>當前人口</Text></Replace>
         <Replace Tag="LOC_AMT_MC_FUTURE_NAME" Language="zh_Hant_HK"><Text>站點名（不改釘名）</Text></Replace>
@@ -1761,12 +1760,12 @@
         <Replace Tag="LOC_AMT_MC_STATUS_REOPTIMIZE" Language="zh_Hant_HK"><Text>↻ 可重新優化</Text></Replace>
         <Replace Tag="LOC_AMT_MC_STATUS_REVIEW" Language="zh_Hant_HK"><Text>! 需要復核</Text></Replace>
         <Replace Tag="LOC_AMT_MC_CLOSE" Language="zh_Hant_HK"><Text>關閉</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hant_HK"><Text>自動勾選</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Language="zh_Hant_HK"><Text>勾選已解鎖</Text></Replace>
         <Replace Tag="LOC_AMT_MC_UNDO_AUTO_SELECT" Language="zh_Hant_HK"><Text>撤銷自動</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_LIMIT" Language="zh_Hant_HK"><Text>本輪已選擇四座真實城市。請先取消勾選一座再選擇其他城市；保存設置與地圖釘保留。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SAVE_OK" Language="zh_Hant_HK"><Text>設置已保存為修訂 r{1_Revision}。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_CLEAR_OK" Language="zh_Hant_HK"><Text>已清除當前設置；仍保留本輪參與資格，未改動地圖釘。</Text></Replace>
-        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hant_HK"><Text>依據 {1_Resources} 種已揭示加成/戰略資源，為當前草稿新增 {2_Improvements} 種改良。</Text></Replace>
+        <Replace Tag="LOC_AMT_MC_AUTO_SELECT_RESULT" Language="zh_Hant_HK"><Text>依據 {1_Resources} 種可見資源，為當前草稿新增 {2_Improvements} 種改良。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_AUTO_SELECT_UNDONE" Language="zh_Hant_HK"><Text>已恢復自動勾選前的改良選擇。</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_PROFILE" Language="zh_Hant_HK"><Text>未來人口 {1_Population} · {2_Slots} 個專業槽位</Text></Replace>
         <Replace Tag="LOC_AMT_MC_SCOPE_USES_SAVED" Language="zh_Hant_HK"><Text>使用已保存版本，不使用當前草稿</Text></Replace>
@@ -1785,5 +1784,809 @@
         <Replace Tag="LOC_AMT_MC_REPORT_SLOTS" Language="zh_Hant_HK"><Text>現有/正規化槽位</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_ORDER" Language="zh_Hant_HK"><Text>正規化順序：</Text></Replace>
         <Replace Tag="LOC_AMT_MC_REPORT_CLEAR" Language="zh_Hant_HK"><Text>逐城清理差異（干運行）</Text></Replace>
-        </LocalizedText>
+        <Row Tag="LOC_AMT_MC_UX_START" Language="en_US"><Text>Start planning</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_START" Language="zh_Hans_CN"><Text>开始规划</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_START" Language="zh_Hant_HK"><Text>開始規劃</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_YES" Language="en_US"><Text>Yes</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_YES" Language="zh_Hans_CN"><Text>是</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_YES" Language="zh_Hant_HK"><Text>是</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_NO" Language="en_US"><Text>No</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_NO" Language="zh_Hans_CN"><Text>否</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_NO" Language="zh_Hant_HK"><Text>否</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_AUTO_SUMMARY" Language="en_US"><Text>Previous automatic pins will be cleared.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_AUTO_SUMMARY" Language="zh_Hans_CN"><Text>本次将清理旧自动钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_AUTO_SUMMARY" Language="zh_Hant_HK"><Text>本次將清理舊自動釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_MANUAL_SUMMARY" Language="en_US"><Text>Previous pins, including manual pins, will be cleared.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_MANUAL_SUMMARY" Language="zh_Hans_CN"><Text>本次将清理旧钉，包含手动钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_MANUAL_SUMMARY" Language="zh_Hant_HK"><Text>本次將清理舊釘，包含手動釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_SELECTION" Language="en_US"><Text>Remove this district from the selection</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_SELECTION" Language="zh_Hans_CN"><Text>取消选择此区域</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_CLEAR_SELECTION" Language="zh_Hant_HK"><Text>取消選擇此區域</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SLOT_ACTIONS_HINT" Language="en_US"><Text>Drag to reorder · Pin to place · × to remove.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SLOT_ACTIONS_HINT" Language="zh_Hans_CN"><Text>拖动排序 · 点图钉选址 · 点 × 移除。靠前优先选好地块。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SLOT_ACTIONS_HINT" Language="zh_Hant_HK"><Text>拖動排序 · 點圖釘選址 · 點 × 移除。靠前優先選好地塊。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REPORT_TITLE" Language="en_US"><Text>Plan yields and unmet requests</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REPORT_TITLE" Language="zh_Hans_CN"><Text>方案收益与未满足请求</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REPORT_TITLE" Language="zh_Hant_HK"><Text>方案收益與未滿足請求</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN" Language="en_US"><Text>Unknown</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN" Language="zh_Hans_CN"><Text>未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN" Language="zh_Hant_HK"><Text>未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_POSITION" Language="en_US"><Text>Location unknown</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_POSITION" Language="zh_Hans_CN"><Text>位置未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_POSITION" Language="zh_Hant_HK"><Text>位置未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM" Language="en_US"><Text>{1}: {2} at {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM" Language="zh_Hans_CN"><Text>{1}：{2}，位置 {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM" Language="zh_Hant_HK"><Text>{1}：{2}，位置 {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_REASON" Language="en_US"><Text>Reason unclear.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_REASON" Language="zh_Hans_CN"><Text>暂无法判断原因。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_UNKNOWN_REASON" Language="zh_Hant_HK"><Text>暫無法判斷原因。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_UNKNOWN" Language="en_US"><Text>Check the request and fixed pins, then retry.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_UNKNOWN" Language="zh_Hans_CN"><Text>检查该项和固定钉后重试。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_UNKNOWN" Language="zh_Hant_HK"><Text>檢查該項與固定釘後重試。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LEGAL" Language="en_US"><Text>Check placement requirements and fixed pins, then retry.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LEGAL" Language="zh_Hans_CN"><Text>检查地形条件或冲突钉后重试。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LEGAL" Language="zh_Hant_HK"><Text>檢查地形條件或衝突釘後重試。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SELECTION" Language="en_US"><Text>Try another plan or adjust your picks.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SELECTION" Language="zh_Hans_CN"><Text>可换其他方案或调整勾选（不代表不能放）。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SELECTION" Language="zh_Hant_HK"><Text>可換其他方案或調整勾選（不代表不能放）。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_POSITION" Language="en_US"><Text>Check occupied plots and fixed pins.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_POSITION" Language="zh_Hans_CN"><Text>检查占格或固定钉；不会擅自删手动钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_POSITION" Language="zh_Hant_HK"><Text>檢查佔格或固定釘；不會擅自刪手動釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SLOTS" Language="en_US"><Text>Not enough district slots — adjust slots or picks.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SLOTS" Language="zh_Hans_CN"><Text>人口槽位不够，可减少区域或提高槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SLOTS" Language="zh_Hant_HK"><Text>人口槽位不足，可減少區域或提高槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LIMIT" Language="en_US"><Text>City/player/world limit reached.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LIMIT" Language="zh_Hans_CN"><Text>已达每城／玩家／世界建造上限。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_LIMIT" Language="zh_Hant_HK"><Text>已達每城／玩家／世界建造上限。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_BUDGET" Language="en_US"><Text>Improvement budget used up.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_BUDGET" Language="zh_Hans_CN"><Text>改良数量已满。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_BUDGET" Language="zh_Hant_HK"><Text>改良數量已滿。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SUPPORT" Language="en_US"><Text>Check the required district or improvement in this city.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SUPPORT" Language="zh_Hans_CN"><Text>检查该奇观所需的同城区域或改良。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ACTION_SUPPORT" Language="zh_Hant_HK"><Text>檢查該奇觀所需的同城區域或改良。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SHARED" Language="en_US"><Text>Shared / owner not established</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SHARED" Language="zh_Hans_CN"><Text>共享／归属未确定</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SHARED" Language="zh_Hant_HK"><Text>共享／歸屬未確定</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAMPLED_REASON" Language="en_US"><Text>Recorded rejection example (not a complete cause): {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAMPLED_REASON" Language="zh_Hans_CN"><Text>已有拒绝样例（不代表完整原因）：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAMPLED_REASON" Language="zh_Hant_HK"><Text>已有拒絕樣例（不代表完整原因）：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUE" Language="en_US"><Text>Unmet — {1}: {2}. {3} {4}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUE" Language="zh_Hans_CN"><Text>未满足 — {1}：{2}。{3} {4}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUE" Language="zh_Hant_HK"><Text>未滿足 — {1}：{2}。{3} {4}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_ISSUES" Language="en_US"><Text>No unmet requests were reported for this plan. Apply will still revalidate it.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_ISSUES" Language="zh_Hans_CN"><Text>本方案未报告未满足请求；应用时仍会重新验证。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_ISSUES" Language="zh_Hant_HK"><Text>本方案未報告未滿足請求；套用時仍會重新驗證。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES_UNKNOWN" Language="en_US"><Text>Request fulfillment is unknown: omission evidence is unavailable. Review the configuration before applying.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES_UNKNOWN" Language="zh_Hans_CN"><Text>请求满足情况未知：缺少遗漏证据。应用前请核对配置。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES_UNKNOWN" Language="zh_Hant_HK"><Text>請求滿足情況未知：缺少遺漏證據。套用前請核對配置。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_PLAN" Language="en_US"><Text>No available plan. No pins have been applied.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_PLAN" Language="zh_Hans_CN"><Text>没有可用方案；未应用地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_PLAN" Language="zh_Hant_HK"><Text>沒有可用方案；未套用地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCES" Language="en_US"><Text>Resources</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCES" Language="zh_Hans_CN"><Text>资源优先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCES" Language="zh_Hant_HK"><Text>資源優先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_RESOURCES" Language="en_US"><Text>✓ Resources</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_RESOURCES" Language="zh_Hans_CN"><Text>✓ 资源优先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_RESOURCES" Language="zh_Hant_HK"><Text>✓ 資源優先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_BALANCED" Language="en_US"><Text>Balanced</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_BALANCED" Language="zh_Hans_CN"><Text>综合推荐</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_BALANCED" Language="zh_Hant_HK"><Text>綜合推薦</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_BALANCED" Language="en_US"><Text>✓ Balanced</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_BALANCED" Language="zh_Hans_CN"><Text>✓ 综合推荐</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_BALANCED" Language="zh_Hant_HK"><Text>✓ 綜合推薦</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_PLAN" Language="en_US"><Text>Production</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_PLAN" Language="zh_Hans_CN"><Text>生产优先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_PLAN" Language="zh_Hant_HK"><Text>生產優先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PRODUCTION" Language="en_US"><Text>✓ Production</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PRODUCTION" Language="zh_Hans_CN"><Text>✓ 生产优先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PRODUCTION" Language="zh_Hant_HK"><Text>✓ 生產優先</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_TRADE" Language="en_US"><Text>Same districts as Plan 1 · Planned production {1} · Score difference {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_TRADE" Language="zh_Hans_CN"><Text>与方案 1 区域布局相同，规划项目生产力 {1}，规划分差 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION_TRADE" Language="zh_Hant_HK"><Text>與方案 1 區域配置相同，規劃項目生產力 {1}，規劃分差 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_STRATEGIC_GAP" Language="en_US"><Text>{1} of {2} eligible strategic resource tiles are unplanned. Check city limits, occupied tiles, placement rules and search limits.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_STRATEGIC_GAP" Language="zh_Hans_CN"><Text>有 {1} 格战略资源未安排，共 {2} 格候选。请检查各城名额、占地、放置条件和搜索上限。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_STRATEGIC_GAP" Language="zh_Hant_HK"><Text>有 {1} 格戰略資源未安排，共 {2} 格候選。請檢查各城名額、佔地、放置條件和搜尋上限。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_COUNTS" Language="en_US"><Text>New resource improvements {1} · Strategic {4} · Luxury {2} · Quarries {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_COUNTS" Language="zh_Hans_CN"><Text>新规划资源改良 {1} 格 · 战略 {4} 格 · 奢侈 {2} 格 · 采石场 {3} 座</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_COUNTS" Language="zh_Hant_HK"><Text>新規劃資源改良 {1} 格 · 戰略 {4} 格 · 奢侈 {2} 格 · 採石場 {3} 座</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_TRADE" Language="en_US"><Text>Same districts as Plan 1 · {1} more resource tiles · Score difference {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_TRADE" Language="zh_Hans_CN"><Text>与方案 1 区域布局相同，多开发 {1} 格资源，规划分差 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_RESOURCE_TRADE" Language="zh_Hant_HK"><Text>與方案 1 區域配置相同，多開發 {1} 格資源，規劃分差 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLAN" Language="en_US"><Text>Plan {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLAN" Language="zh_Hans_CN"><Text>方案 {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLAN" Language="zh_Hant_HK"><Text>方案 {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REFERENCE" Language="en_US"><Text>Reference layout for comparison</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REFERENCE" Language="zh_Hans_CN"><Text>位置比较的参考方案</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REFERENCE" Language="zh_Hant_HK"><Text>位置比較的參考方案</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_COUNTS" Language="en_US"><Text>Versus plan 1: {1} proposed entries differ in; {2} differ out.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_COUNTS" Language="zh_Hans_CN"><Text>相对方案1：增加 {1} 项布局，减少 {2} 项布局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_COUNTS" Language="zh_Hant_HK"><Text>相對方案1：增加 {1} 項佈局，減少 {2} 項佈局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_UNKNOWN" Language="en_US"><Text>Insufficient location or ownership evidence to compare these plans.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_UNKNOWN" Language="zh_Hans_CN"><Text>位置或归属证据不足，无法比较方案。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_UNKNOWN" Language="zh_Hant_HK"><Text>位置或歸屬證據不足，無法比較方案。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PREVIEW_ONLY" Language="en_US"><Text>Preview only — pins haven't changed yet.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PREVIEW_ONLY" Language="zh_Hans_CN"><Text>仅预览，尚未改动地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PREVIEW_ONLY" Language="zh_Hant_HK"><Text>僅預覽，尚未改動地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PARTIAL" Language="en_US"><Text>Incomplete plan — some items couldn't fit.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PARTIAL" Language="zh_Hans_CN"><Text>部分项目未放下，请查看下方列表。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PARTIAL" Language="zh_Hant_HK"><Text>部分項目未放下，請查看下方列表。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLACEMENTS" Language="en_US"><Text>Proposed locations</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLACEMENTS" Language="zh_Hans_CN"><Text>拟安排的位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PLACEMENTS" Language="zh_Hant_HK"><Text>擬安排的位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_NEW_ITEMS" Language="en_US"><Text>No new automatically planned items. See application changes for additions and removals from manually selected locations.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_NEW_ITEMS" Language="zh_Hans_CN"><Text>无新增自动规划项目（手动选址增删见应用差异）。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_NO_NEW_ITEMS" Language="zh_Hant_HK"><Text>無新增自動規劃項目（手動選址增刪見套用差異）。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES" Language="en_US"><Text>Unmet requests and next steps</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES" Language="zh_Hans_CN"><Text>未满足请求与下一步</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ISSUES" Language="zh_Hant_HK"><Text>未滿足請求與下一步</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE" Language="en_US"><Text>Layout differences from plan 1 (not map-pin deletions)</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE" Language="zh_Hans_CN"><Text>相对方案1的布局差异（不是地图钉删除清单）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE" Language="zh_Hant_HK"><Text>相對方案1的佈局差異（不是地圖釘刪除清單）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAME_LAYOUT" Language="en_US"><Text>Same item types, owners and locations as plan 1. No yield advantage is inferred.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAME_LAYOUT" Language="zh_Hans_CN"><Text>项目类型、归属和位置与方案1相同；不据此推断收益优劣。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SAME_LAYOUT" Language="zh_Hant_HK"><Text>項目類型、歸屬和位置與方案1相同；不據此推斷收益優劣。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_REMOVED" Language="en_US"><Text>Only in reference layout: {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_REMOVED" Language="zh_Hans_CN"><Text>仅参考方案安排：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_REMOVED" Language="zh_Hant_HK"><Text>僅參考方案安排：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_ADDED" Language="en_US"><Text>Only in selected layout: {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_ADDED" Language="zh_Hans_CN"><Text>仅当前方案安排：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPARE_ADDED" Language="zh_Hant_HK"><Text>僅目前方案安排：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_STALE" Language="en_US"><Text>Application changes unavailable: the snapshot changed. Return to configuration and plan again; nothing has been applied.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_STALE" Language="zh_Hans_CN"><Text>应用差异不可用：快照已变化。请返回配置并重新规划；尚未应用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_STALE" Language="zh_Hant_HK"><Text>套用差異不可用：快照已變化。請返回配置並重新規劃；尚未套用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_UNKNOWN" Language="en_US"><Text>Application changes are not available. Additions, deletions and manual-pin risk are unknown; review or rebuild the preview before applying.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_UNKNOWN" Language="zh_Hans_CN"><Text>应用差异尚不可用，增删及手动钉风险未知；请检查或重新生成预览后再应用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_UNKNOWN" Language="zh_Hant_HK"><Text>套用差異尚不可用，增刪及手動釘風險未知；請檢查或重新產生預覽後再套用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF" Language="en_US"><Text>Map pin changes</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF" Language="zh_Hans_CN"><Text>地图钉变更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF" Language="zh_Hant_HK"><Text>地圖釘變更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_CITY" Language="en_US"><Text>{1}: add {2}, remove {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_CITY" Language="zh_Hans_CN"><Text>{1}：新增 {2}，删除 {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_DIFF_CITY" Language="zh_Hant_HK"><Text>{1}：新增 {2}，刪除 {3}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REMOVE" Language="en_US"><Text>Remove: {1} at {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REMOVE" Language="zh_Hans_CN"><Text>删除：{1}，位置 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_REMOVE" Language="zh_Hant_HK"><Text>刪除：{1}，位置 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD" Language="en_US"><Text>Add: {1} at {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD" Language="zh_Hans_CN"><Text>新增：{1}，位置 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD" Language="zh_Hant_HK"><Text>新增：{1}，位置 {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_UNKNOWN" Language="en_US"><Text>Manual-pin deletion classification is unavailable. Do not assume manual pins are safe to delete.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_UNKNOWN" Language="zh_Hans_CN"><Text>缺少手动钉删除分类，不能据此认为可安全删除手动钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_UNKNOWN" Language="zh_Hant_HK"><Text>缺少手動釘刪除分類，不能據此認為可安全刪除手動釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_RISK" Language="en_US"><Text>Will delete {1} manual pin(s) — requires explicit confirmation.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_RISK" Language="zh_Hans_CN"><Text>注意：应用会删除 {1} 个手动钉，需要勾选确认。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_MANUAL_RISK" Language="zh_Hant_HK"><Text>注意：套用會刪除 {1} 個手動釘，需要勾選確認。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_TOTAL" Language="en_US"><Text>Planned yields</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_TOTAL" Language="zh_Hans_CN"><Text>规划收益</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_TOTAL" Language="zh_Hant_HK"><Text>規劃收益</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_VS_FIRST" Language="en_US"><Text>vs. plan 1</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_VS_FIRST" Language="zh_Hans_CN"><Text>较方案1</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_VS_FIRST" Language="zh_Hant_HK"><Text>較方案1</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_BASIS" Language="en_US"><Text>Sum of planned pin yields (not total city income).</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_BASIS" Language="zh_Hans_CN"><Text>仅为规划项目的预览收益汇总，不等于城市总产出。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELD_BASIS" Language="zh_Hant_HK"><Text>僅為規劃項目的預覽收益彙總，不等於城市總產出。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_UNKNOWN" Language="en_US"><Text>Preview yields unavailable; cannot compare.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_UNKNOWN" Language="zh_Hans_CN"><Text>缺少完整预览收益，暂无法比较。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_UNKNOWN" Language="zh_Hant_HK"><Text>缺少完整預覽收益，暫無法比較。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_EQUAL" Language="en_US"><Text>Same preview yields as plan 1</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_EQUAL" Language="zh_Hans_CN"><Text>各项预览收益与方案1相同</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_YIELDS_EQUAL" Language="zh_Hant_HK"><Text>各項預覽收益與方案1相同</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SCIENCE" Language="en_US"><Text>Science</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SCIENCE" Language="zh_Hans_CN"><Text>科学</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SCIENCE" Language="zh_Hant_HK"><Text>科技值</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CULTURE" Language="en_US"><Text>Culture</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CULTURE" Language="zh_Hans_CN"><Text>文化</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CULTURE" Language="zh_Hant_HK"><Text>文化</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_GOLD" Language="en_US"><Text>Gold</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_GOLD" Language="zh_Hans_CN"><Text>金币</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_GOLD" Language="zh_Hant_HK"><Text>金幣</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FOOD" Language="en_US"><Text>Food</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FOOD" Language="zh_Hans_CN"><Text>粮食</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FOOD" Language="zh_Hant_HK"><Text>食物</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION" Language="en_US"><Text>Production</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION" Language="zh_Hans_CN"><Text>生产力</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_PRODUCTION" Language="zh_Hant_HK"><Text>生產力</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FAITH" Language="en_US"><Text>Faith</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FAITH" Language="zh_Hans_CN"><Text>信仰</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_FAITH" Language="zh_Hant_HK"><Text>信仰</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM_NAME" Language="en_US"><Text>{1}: {2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM_NAME" Language="zh_Hans_CN"><Text>{1}：{2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ITEM_NAME" Language="zh_Hant_HK"><Text>{1}：{2}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PLAN" Language="en_US"><Text>✓ Plan {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PLAN" Language="zh_Hans_CN"><Text>✓ 方案 {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_SELECTED_PLAN" Language="zh_Hant_HK"><Text>✓ 方案 {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD_CITY" Language="en_US"><Text>{1} will gain {2} pin(s).</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD_CITY" Language="zh_Hans_CN"><Text>{1} 将新增 {2} 枚地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_ADD_CITY" Language="zh_Hant_HK"><Text>{1} 將新增 {2} 枚地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CLEAR_CITY" Language="en_US"><Text>{1}: applying will clear {2} existing pin(s).</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CLEAR_CITY" Language="zh_Hans_CN"><Text>{1}：应用时会清理 {2} 个已有地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_CLEAR_CITY" Language="zh_Hant_HK"><Text>{1}：套用時會清理 {2} 個已有地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_OPTIONAL_NOTE" Language="en_US"><Text>Optional improvements left out. Other layouts may fit them.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_OPTIONAL_NOTE" Language="zh_Hans_CN"><Text>本方案未选用以下可选改良，其他布局仍可能放下。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_OPTIONAL_NOTE" Language="zh_Hant_HK"><Text>本方案未選用以下可選改良，其他配置仍可能容納。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO" Language="en_US"><Text>Automatic placement</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO" Language="zh_Hans_CN"><Text>自动选址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO" Language="zh_Hant_HK"><Text>自動選址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SPECIFIED" Language="en_US"><Text>Location specified</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SPECIFIED" Language="zh_Hans_CN"><Text>已指定位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SPECIFIED" Language="zh_Hant_HK"><Text>已指定位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY" Language="en_US"><Text>Adjacency under current fixed conditions: {1_Value}. This is not the overall planning score.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY" Language="zh_Hans_CN"><Text>当前固定条件下的相邻加成：{1_Value}。这不是综合规划评分。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY" Language="zh_Hant_HK"><Text>目前固定條件下的相鄰加成：{1_Value}。這不是綜合規劃評分。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNKNOWN" Language="en_US"><Text>Adjacency unknown: effects cannot be calculated reliably under current fixed conditions. Unspecified future layouts are not simulated.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNKNOWN" Language="zh_Hans_CN"><Text>相邻加成未知：当前固定条件下无法可靠计算相关效果。不推演尚未指定的未来布局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNKNOWN" Language="zh_Hant_HK"><Text>相鄰加成未知：目前固定條件下無法可靠計算相關效果。不推演尚未指定的未來佈局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DELETE_PERMISSION" Language="en_US"><Text>This change requires deleting or replacing the existing pin. Authorize this deletion? The map remains unchanged until the final atomic apply; canceling preserves the original pin.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DELETE_PERMISSION" Language="zh_Hans_CN"><Text>此修改需要删除或替换现有地图钉。是否明确授权删除？最终统一应用前不会改变地图；取消将保留原钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DELETE_PERMISSION" Language="zh_Hant_HK"><Text>此修改需要刪除或替換現有地圖釘。是否明確授權刪除？最終統一套用前不會改變地圖；取消將保留原釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT" Language="en_US"><Text>Confirm location for this plan. No map pin is placed until the final apply.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT" Language="zh_Hans_CN"><Text>确认本轮规划的位置。最终应用前不会放置地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT" Language="zh_Hant_HK"><Text>確認本輪規劃的位置。最終套用前不會放置地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_TITLE" Language="en_US"><Text>District placement</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_TITLE" Language="zh_Hans_CN"><Text>区域选址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_TITLE" Language="zh_Hant_HK"><Text>區域選址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PICK_SHORT" Language="en_US"><Text>Place</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PICK_SHORT" Language="zh_Hans_CN"><Text>选址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PICK_SHORT" Language="zh_Hant_HK"><Text>選址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_FIXED_SHORT" Language="en_US"><Text>Fixed</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_FIXED_SHORT" Language="zh_Hans_CN"><Text>已定</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_FIXED_SHORT" Language="zh_Hant_HK"><Text>已定</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_HINT" Language="en_US"><Text>Adjacency based on current fixed pins only.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_HINT" Language="zh_Hans_CN"><Text>仅按当前已有钉计算相邻加成。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_HINT" Language="zh_Hant_HK"><Text>僅按目前已有釘計算相鄰加成。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_UNKNOWN" Language="en_US"><Text>Current adjacency cannot be determined reliably.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_UNKNOWN" Language="zh_Hans_CN"><Text>暂时无法可靠计算此位置的当前相邻加成。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ADJACENCY_UNKNOWN" Language="zh_Hant_HK"><Text>暫時無法可靠計算此位置的目前相鄰加成。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CHOOSE_HINT" Language="en_US"><Text>Click a green tile to place the pin immediately. A new location replaces the previous pin for this district.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CHOOSE_HINT" Language="zh_Hans_CN"><Text>点击绿格立即放钉。更换位置会移走同一区域的旧钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CHOOSE_HINT" Language="zh_Hant_HK"><Text>點擊綠格立即放釘。更換位置會移走同一區域的舊釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_MAP_HINT" Language="en_US"><Text>Numbers show adjacency. Legal zero-yield tiles stay green. You can undo the last pin.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_MAP_HINT" Language="zh_Hans_CN"><Text>数字为相邻加成，零加成格只亮绿框。放钉后可撤销。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_MAP_HINT" Language="zh_Hant_HK"><Text>數字為相鄰加成，零加成格只亮綠框。放釘後可復原。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_NO_CANDIDATES" Language="en_US"><Text>No legal visible locations under the current conditions. Check conflicting pins or population slots.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_NO_CANDIDATES" Language="zh_Hans_CN"><Text>当前没有合法可见位置，请检查冲突钉或人口槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_NO_CANDIDATES" Language="zh_Hant_HK"><Text>目前沒有合法可見位置，請檢查衝突釘或人口槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ERROR" Language="en_US"><Text>Location not changed: {1_Reason}. Check conflicts or population slots; reopen if the map changed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ERROR" Language="zh_Hans_CN"><Text>位置未修改：{1_Reason}。请检查冲突或人口槽位；地图变化后请重新打开。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_ERROR" Language="zh_Hant_HK"><Text>位置未修改：{1_Reason}。請檢查衝突或人口槽位；地圖變化後請重新開啟。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT_SAVED" Language="en_US"><Text>Placement choice saved. Map pins will change only after you apply the plan.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT_SAVED" Language="zh_Hans_CN"><Text>选址已更新；确认应用整体方案后才会改动地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_DRAFT_SAVED" Language="zh_Hant_HK"><Text>選址已更新；確認套用整體方案後才會改動地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PIN_PLACED" Language="en_US"><Text>Pin placed. Click Undo to remove it.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PIN_PLACED" Language="zh_Hans_CN"><Text>已放置地图钉，可点撤销移除。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_PIN_PLACED" Language="zh_Hant_HK"><Text>已放置地圖釘，可點復原移除。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO_RESTORED" Language="en_US"><Text>Automatic placement restored for this slot.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO_RESTORED" Language="zh_Hans_CN"><Text>此槽位已恢复自动选址。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_AUTO_RESTORED" Language="zh_Hant_HK"><Text>此槽位已恢復自動選址。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_OTHER_DRAFTS" Language="en_US"><Text>Other unapplied location choices exist. This click changed nothing; apply or discard them first.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_OTHER_DRAFTS" Language="zh_Hans_CN"><Text>存在其他未应用的选址，本次点击未作任何修改；请先应用或放弃它们。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_OTHER_DRAFTS" Language="zh_Hant_HK"><Text>存在其他未套用的選址，本次點擊未作任何修改；請先套用或捨棄它們。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_RESTORE_AUTO" Language="en_US"><Text>Remove this pin and use automatic placement</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_RESTORE_AUTO" Language="zh_Hans_CN"><Text>移除此钉，恢复自动选址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_RESTORE_AUTO" Language="zh_Hant_HK"><Text>移除此釘，恢復自動選址</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CONFIRM" Language="en_US"><Text>Confirm location</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CONFIRM" Language="zh_Hans_CN"><Text>确定位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_CONFIRM" Language="zh_Hant_HK"><Text>確定位置</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNSAVED" Language="en_US"><Text>Unapplied location choices exist. Continue editing/apply, or discard them. Saving settings does not apply pins.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNSAVED" Language="zh_Hans_CN"><Text>存在尚未应用的选址。请继续编辑/应用，或放弃修改；保存设置不会落钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_UNSAVED" Language="zh_Hant_HK"><Text>存在尚未套用的選址。請繼續編輯/套用，或放棄修改；儲存設定不會落釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SAVED_SESSION" Language="en_US"><Text>Settings saved. Unapplied location choices are retained in this session only.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SAVED_SESSION" Language="zh_Hans_CN"><Text>设置已保存。未应用的选址仅在当前会话保留。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_PLACEMENT_SAVED_SESSION" Language="zh_Hant_HK"><Text>設定已儲存。未套用的選址僅在目前工作階段保留。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE" Language="en_US"><Text>Collapse</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE" Language="zh_Hans_CN"><Text>收起</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE" Language="zh_Hant_HK"><Text>收起</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE_TOOLTIP" Language="en_US"><Text>Hide while computing. Close or ESC cancels.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE_TOOLTIP" Language="zh_Hans_CN"><Text>收起遮罩继续后台计算；关闭或按 ESC 会取消。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_COLLAPSE_TOOLTIP" Language="zh_Hant_HK"><Text>收起遮罩繼續背景計算；關閉或按 ESC 會取消。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING" Language="en_US"><Text>Solving… click to expand</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING" Language="zh_Hans_CN"><Text>计算中，点击展开</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING" Language="zh_Hant_HK"><Text>計算中，點擊展開</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING_TOOLTIP" Language="en_US"><Text>The joint solve is still running on the same job. Click to restore the progress overlay.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING_TOOLTIP" Language="zh_Hans_CN"><Text>联合计算仍在同一任务上继续。点击恢复进度界面。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_RUNNING_TOOLTIP" Language="zh_Hant_HK"><Text>聯合計算仍在同一任務上繼續。點擊恢復進度介面。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY" Language="en_US"><Text>Result waiting, click to review</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY" Language="zh_Hans_CN"><Text>结果待查看，点击打开</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY" Language="zh_Hant_HK"><Text>結果待查看，點擊打開</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY_TOOLTIP" Language="en_US"><Text>Result ready for review (not applied yet). Revalidates when opened.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY_TOOLTIP" Language="zh_Hans_CN"><Text>结果已算好（未落钉），打开时会自动重新核验。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_CHIP_READY_TOOLTIP" Language="zh_Hant_HK"><Text>結果已算好（未落釘），開啟時會自動重新核驗。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_LABEL" Language="en_US"><Text>Planning range</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_LABEL" Language="zh_Hans_CN"><Text>规划范围</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_LABEL" Language="zh_Hant_HK"><Text>規劃範圍</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_2" Language="en_US"><Text>Ring 2</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_2" Language="zh_Hans_CN"><Text>二环</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_2" Language="zh_Hant_HK"><Text>二環</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_3" Language="en_US"><Text>Ring 3</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_3" Language="zh_Hans_CN"><Text>三环</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_3" Language="zh_Hant_HK"><Text>三環</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" Language="en_US"><Text>Limits new placements for this city to Ring 2 or Ring 3. Existing districts and pins are untouched.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" Language="zh_Hans_CN"><Text>限制本城新增规划在二环或三环内，不影响已有区域和钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" Language="zh_Hant_HK"><Text>限制本城新增規劃在二環或三環內，不影響已有區域和釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_SCOPE_RANGE" Language="en_US"><Text>Planning range: {1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_SCOPE_RANGE" Language="zh_Hans_CN"><Text>规划范围：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_SCOPE_RANGE" Language="zh_Hant_HK"><Text>規劃範圍：{1}</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_OBSERVATION" Language="en_US"><Text>Ring-2 planning for {1} has no verifiable center; the joint solve was stopped instead of silently widening the range.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_OBSERVATION" Language="zh_Hans_CN"><Text>{1} 的二环规划缺少可核验的中心，本次联合计算已中止，不会静默扩大范围。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_JOB_RANGE_OBSERVATION" Language="zh_Hant_HK"><Text>{1} 的二環規劃缺少可核驗的中心，本次聯合計算已中止，不會靜默擴大範圍。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SHARED_IMPROVEMENT_BUDGET" Language="en_US"><Text>Improvements: {1} (city target {2}; shared group {3}/{4})</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SHARED_IMPROVEMENT_BUDGET" Language="zh_Hans_CN"><Text>自动改良：{1}（本城目标 {2}；共享组 {3}/{4}）</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SHARED_IMPROVEMENT_BUDGET" Language="zh_Hant_HK"><Text>自動改良：{1}（本城目標 {2}；共享組 {3}/{4}）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TITLE" Language="en_US"><Text>Adjust applied plan</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TITLE" Language="zh_Hans_CN"><Text>调整现有规划</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TITLE" Language="zh_Hant_HK"><Text>調整現有規劃</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TOOLTIP" Language="en_US"><Text>Refine the last applied layout in place. Manual pins and completed districts stay untouched.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TOOLTIP" Language="zh_Hans_CN"><Text>微调上次应用的布局；手动钉和已建区域不会改动。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_TOOLTIP" Language="zh_Hant_HK"><Text>微調上次應用的佈局；手動釘和已建區域不會改動。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_TITLE" Language="en_US"><Text>Adjusting applied plan</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_TITLE" Language="zh_Hans_CN"><Text>正在调整现有规划</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_TITLE" Language="zh_Hant_HK"><Text>正在調整現有規劃</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_NOTICE" Language="en_US"><Text>Refining the current layout. Nothing changes until you apply.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_NOTICE" Language="zh_Hans_CN"><Text>正在微调现有布局，确认前不会改动地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_NOTICE" Language="zh_Hant_HK"><Text>正在微調現有佈局，確認前不會改動地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_STATUS" Language="en_US"><Text>Adjusting layout…</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_STATUS" Language="zh_Hans_CN"><Text>正在调整布局…</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_JOB_STATUS" Language="zh_Hant_HK"><Text>正在調整佈局…</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_TITLE" Language="en_US"><Text>Adjustment preview</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_TITLE" Language="zh_Hans_CN"><Text>调整预览</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_TITLE" Language="zh_Hant_HK"><Text>調整預覽</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_NOTICE" Language="en_US"><Text>Review the changes, then apply. Manual pins and completed districts are never moved.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_NOTICE" Language="zh_Hans_CN"><Text>请核对变更后再应用；手动钉与已建成的区域不会被移动。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_PREVIEW_NOTICE" Language="zh_Hant_HK"><Text>請核對變更後再應用；手動釘與已建成的區域不會被移動。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_APPLY" Language="en_US"><Text>Apply adjustment</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_APPLY" Language="zh_Hans_CN"><Text>应用调整</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_APPLY" Language="zh_Hant_HK"><Text>應用調整</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_SUMMARY" Language="en_US"><Text>Kept {1_kept} · Added {2_added:int} · Removed {3_removed:int}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_SUMMARY" Language="zh_Hans_CN"><Text>保留 {1_kept} · 新增 {2_added:int} · 移除 {3_removed:int}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_SUMMARY" Language="zh_Hant_HK"><Text>保留 {1_kept} · 新增 {2_added:int} · 移除 {3_removed:int}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_NO_CHANGES" Language="en_US"><Text>The applied layout is already locally optimal; nothing was changed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_NO_CHANGES" Language="zh_Hans_CN"><Text>现有布局在局部范围内已是最优，本次无需调整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_NO_CHANGES" Language="zh_Hant_HK"><Text>現有佈局在局部範圍內已是最優，本次無需調整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_CANCELLED" Language="en_US"><Text>Adjustment cancelled; nothing was placed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_CANCELLED" Language="zh_Hans_CN"><Text>调整已取消，未改动任何地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_CANCELLED" Language="zh_Hant_HK"><Text>調整已取消，未改動任何地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_UNCHANGED" Language="en_US"><Text>kept (no better local position)</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_UNCHANGED" Language="zh_Hans_CN"><Text>保留（局部范围内无更优位置）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_UNCHANGED" Language="zh_Hant_HK"><Text>保留（局部範圍內無更優位置）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_REFINED" Language="en_US"><Text>refined by local search</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_REFINED" Language="zh_Hans_CN"><Text>局部搜索优化</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_MOVE_REFINED" Language="zh_Hant_HK"><Text>局部搜索優化</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_NO_RECORD" Language="en_US"><Text>No adjustable record yet: run a joint plan and apply it first.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_NO_RECORD" Language="zh_Hans_CN"><Text>暂无可调整记录：请先完成一次联合规划并应用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_NO_RECORD" Language="zh_Hant_HK"><Text>暫無可調整記錄：請先完成一次聯合規劃並應用。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECORD_INVALID" Language="en_US"><Text>The saved layout record is damaged or from an older version.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECORD_INVALID" Language="zh_Hans_CN"><Text>已保存的布局记录损坏或来自旧版本。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECORD_INVALID" Language="zh_Hant_HK"><Text>已保存的佈局記錄損壞或來自舊版本。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SUSPENDED" Language="en_US"><Text>Another planner job owns the layout right now.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SUSPENDED" Language="zh_Hans_CN"><Text>当前有其他规划任务正在占用布局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SUSPENDED" Language="zh_Hant_HK"><Text>當前有其他規劃任務正在佔用佈局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_JOB_ACTIVE" Language="en_US"><Text>Finish or cancel the current planning job first.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_JOB_ACTIVE" Language="zh_Hans_CN"><Text>请先完成或取消当前规划任务。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_JOB_ACTIVE" Language="zh_Hant_HK"><Text>請先完成或取消當前規劃任務。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECOVERY_REQUIRED" Language="en_US"><Text>An unfinished transaction needs recovery first; adjustment is blocked.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECOVERY_REQUIRED" Language="zh_Hans_CN"><Text>存在未完成的事务需要先恢复，已阻止调整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_RECOVERY_REQUIRED" Language="zh_Hant_HK"><Text>存在未完成的事務需要先恢復，已阻止調整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_DRAFTS_ACTIVE" Language="en_US"><Text>Apply or cancel your placement edits before adjusting.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_DRAFTS_ACTIVE" Language="zh_Hans_CN"><Text>请先应用或取消当前的放置修改，再进行调整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_DRAFTS_ACTIVE" Language="zh_Hant_HK"><Text>請先應用或取消當前的放置修改，再進行調整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_UNAVAILABLE" Language="en_US"><Text>The local refine engine is unavailable in this build.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_UNAVAILABLE" Language="zh_Hans_CN"><Text>当前构建缺少局部调整搜索引擎。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_UNAVAILABLE" Language="zh_Hant_HK"><Text>當前構建缺少局部調整搜索引擎。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_WORLD_CHANGED" Language="en_US"><Text>The world no longer matches the applied layout's record.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_WORLD_CHANGED" Language="zh_Hans_CN"><Text>当前世界与上次应用的布局记录已不一致。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_WORLD_CHANGED" Language="zh_Hant_HK"><Text>當前世界與上次應用的佈局記錄已不一致。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MISSING" Language="en_US"><Text>A recorded participant city no longer exists.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MISSING" Language="zh_Hans_CN"><Text>记录中的参与城市已不存在。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MISSING" Language="zh_Hant_HK"><Text>記錄中的參與城市已不存在。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MOVED" Language="en_US"><Text>A recorded participant city changed its location.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MOVED" Language="zh_Hans_CN"><Text>记录中的参与城市位置发生了变化。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_CITY_MOVED" Language="zh_Hant_HK"><Text>記錄中的參與城市位置發生了變化。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_ANCHOR_MISSING" Language="en_US"><Text>A recorded future site lost its city-center anchor pin.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_ANCHOR_MISSING" Language="zh_Hans_CN"><Text>记录中的未来城市丢失了城中心锚点钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_ANCHOR_MISSING" Language="zh_Hant_HK"><Text>記錄中的未來城市丟失了城中心錨點釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FACT_CHANGED" Language="en_US"><Text>A fixed plot was completed with a different subject than recorded.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FACT_CHANGED" Language="zh_Hans_CN"><Text>某个固定格上建成的项目与记录不一致。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FACT_CHANGED" Language="zh_Hant_HK"><Text>某個固定格上建成的項目與記錄不一致。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FIXED_PIN_CHANGED" Language="en_US"><Text>A recorded manual pin was changed or removed; adjustment refuses to guess.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FIXED_PIN_CHANGED" Language="zh_Hans_CN"><Text>记录中的手动钉被修改或删除，已保守拒绝调整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FIXED_PIN_CHANGED" Language="zh_Hant_HK"><Text>記錄中的手動釘被修改或刪除，已保守拒絕調整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_PIN_IDENTITY_STALE" Language="en_US"><Text>A pin's ownership identity is stale; re-verify the map pins first.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_PIN_IDENTITY_STALE" Language="zh_Hans_CN"><Text>存在归属身份过期的地图钉，请先核对地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_PIN_IDENTITY_STALE" Language="zh_Hant_HK"><Text>存在歸屬身份過期的地圖釘，請先核對地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SNAPSHOT_FAILED" Language="en_US"><Text>Could not rebuild the planning snapshot for the recorded cities.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SNAPSHOT_FAILED" Language="zh_Hans_CN"><Text>无法为记录的城市重建规划快照。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SNAPSHOT_FAILED" Language="zh_Hant_HK"><Text>無法為記錄的城市重建規劃快照。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_INPUT_ERROR" Language="en_US"><Text>Could not compile the joint planning inputs for this scope.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_INPUT_ERROR" Language="zh_Hans_CN"><Text>无法为该范围编译联合规划输入。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_INPUT_ERROR" Language="zh_Hant_HK"><Text>無法為該範圍編譯聯合規劃輸入。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SEED_UNRESOLVED" Language="en_US"><Text>Could not match this subject to a legal candidate; no layout was changed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SEED_UNRESOLVED" Language="zh_Hans_CN"><Text>无法将该项匹配到合法候选，未更改任何布局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SEED_UNRESOLVED" Language="zh_Hant_HK"><Text>無法將該項匹配到合法候選，未更改任何佈局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FUTURE_UNSUPPORTED" Language="en_US"><Text>Future-site adjustment needs its planning module; refusing conservatively.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FUTURE_UNSUPPORTED" Language="zh_Hans_CN"><Text>未来城市的调整需要对应规划模块，已保守拒绝。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_FUTURE_UNSUPPORTED" Language="zh_Hant_HK"><Text>未來城市的調整需要對應規劃模塊，已保守拒絕。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_ERROR" Language="en_US"><Text>The local search failed; nothing was placed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_ERROR" Language="zh_Hans_CN"><Text>局部搜索失败，未放置任何地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_ERROR" Language="zh_Hant_HK"><Text>局部搜索失敗，未放置任何地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_STATUS" Language="en_US"><Text>The local search did not return an applicable layout.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_STATUS" Language="zh_Hans_CN"><Text>局部搜索未返回可应用的布局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_STATUS" Language="zh_Hant_HK"><Text>局部搜索未返回可應用的佈局。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_BUDGET" Language="en_US"><Text>The local search reached its computation budget; nothing was applied.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_BUDGET" Language="zh_Hans_CN"><Text>局部搜索达到计算预算，未应用任何更改。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_BUDGET" Language="zh_Hant_HK"><Text>局部搜索達到計算預算，未應用任何更改。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_RESULT_INVALID" Language="en_US"><Text>The local search result failed validation; nothing was placed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_RESULT_INVALID" Language="zh_Hans_CN"><Text>局部搜索结果未通过校验，未放置任何地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_REFINE_RESULT_INVALID" Language="zh_Hant_HK"><Text>局部搜索結果未通過校驗，未放置任何地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SILENT_DROP" Language="en_US"><Text>The result dropped a planned item without a recorded move; refusing.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SILENT_DROP" Language="zh_Hans_CN"><Text>结果丢失了无移动记录的规划项，已拒绝。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_SILENT_DROP" Language="zh_Hant_HK"><Text>結果丟失了無移動記錄的規劃項，已拒絕。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_VERIFY_FAILED" Language="en_US"><Text>The refined layout failed the final legality check; nothing was placed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_VERIFY_FAILED" Language="zh_Hans_CN"><Text>调整后的布局未通过最终合法性检查，未放置任何地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_VERIFY_FAILED" Language="zh_Hant_HK"><Text>調整後的佈局未通過最終合法性檢查，未放置任何地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_APPLY_BLOCKED" Language="en_US"><Text>Applying the adjustment was blocked; nothing was placed.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_APPLY_BLOCKED" Language="zh_Hans_CN"><Text>应用调整被阻止，未放置任何地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_APPLY_BLOCKED" Language="zh_Hant_HK"><Text>應用調整被阻止，未放置任何地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_UNKNOWN" Language="en_US"><Text>Adjustment is unavailable right now.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_UNKNOWN" Language="zh_Hans_CN"><Text>当前无法进行调整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXADJ_REASON_UNKNOWN" Language="zh_Hant_HK"><Text>當前無法進行調整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_TITLE" Language="en_US"><Text>Estimated discount (unverified)</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_TITLE" Language="zh_Hans_CN"><Text>预计折扣（待核实）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_TITLE" Language="zh_Hant_HK"><Text>預計折扣（待核實）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_BODY" Language="en_US"><Text>Cost {1_cost} vs. ref {2_ref} (~{3_num}%). Unlocked {4_num}, built {5_num}, this type {6_num}.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_BODY" Language="zh_Hans_CN"><Text>当前造价 {1_cost}（同档原价 {2_ref}，约 {3_num}%）。已解锁 {4_num} 种，建成 {5_num} 个，同类 {6_num} 个。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PREDICTED_BODY" Language="zh_Hant_HK"><Text>目前造價 {1_cost}（同檔原價 {2_ref}，約 {3_num}%）。已解鎖 {4_num} 種，建成 {5_num} 個，同類 {6_num} 個。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PENDING_LINE" Language="en_US"><Text>Estimate only — check the production panel for the final cost.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PENDING_LINE" Language="zh_Hans_CN"><Text>仅供参考，实际造价以生产面板为准。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_PENDING_LINE" Language="zh_Hant_HK"><Text>僅供參考，實際造價以生產面板為準。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_UNKNOWN_TITLE" Language="en_US"><Text>Discount state unknown</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_UNKNOWN_TITLE" Language="zh_Hans_CN"><Text>折扣状态未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_UNKNOWN_TITLE" Language="zh_Hant_HK"><Text>折扣狀態未知</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_FUTURE_CITY" Language="en_US"><Text>Future cities make no claim on current discounts.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_FUTURE_CITY" Language="zh_Hans_CN"><Text>未来城市不承诺当前折扣。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_FUTURE_CITY" Language="zh_Hant_HK"><Text>未來城市不承諾當前折扣。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ROW" Language="en_US"><Text>This district has no usable data row.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ROW" Language="zh_Hans_CN"><Text>该区域没有可用的数据行。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ROW" Language="zh_Hant_HK"><Text>該區域沒有可用的資料行。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_MODEL" Language="en_US"><Text>This district type does not use the under-average discount model, so no discount reminder applies.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_MODEL" Language="zh_Hans_CN"><Text>该区域类型不使用同类均摊折扣模型，无折扣提醒。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_MODEL" Language="zh_Hant_HK"><Text>該區域類型不使用同類均攤折扣模型，無折扣提醒。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_LOCKED" Language="en_US"><Text>Not currently unlocked for this player.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_LOCKED" Language="zh_Hans_CN"><Text>当前尚未解锁该区域。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_LOCKED" Language="zh_Hant_HK"><Text>當前尚未解鎖該區域。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNLOCK" Language="en_US"><Text>Some district unlock conditions cannot be verified (mod or scenario rules), so no prediction is shown.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNLOCK" Language="zh_Hans_CN"><Text>部分区域解锁条件无法核实（Mod 或规则包），因此不显示预计。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNLOCK" Language="zh_Hant_HK"><Text>部分區域解鎖條件無法核實（Mod 或規則包），因此不顯示預計。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_COUNTS" Language="en_US"><Text>Rule counts (unlocked types / completed districts / per-type counts) are incomplete.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_COUNTS" Language="zh_Hans_CN"><Text>规则计数（解锁类型数／完成区域数／各类计数）不完整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_COUNTS" Language="zh_Hant_HK"><Text>規則計數（解鎖類型數／完成區域數／各類計數）不完整。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NOT_PRODUCIBLE" Language="en_US"><Text>The engine does not currently list this district as producible here.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NOT_PRODUCIBLE" Language="zh_Hans_CN"><Text>引擎当前判定该区域在此城不可建造。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NOT_PRODUCIBLE" Language="zh_Hant_HK"><Text>引擎當前判定該區域在此城不可建造。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_COST" Language="en_US"><Text>The engine returned no current cost for this district.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_COST" Language="zh_Hans_CN"><Text>引擎未返回该区域的当前成本。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_COST" Language="zh_Hant_HK"><Text>引擎未返回該區域的當前成本。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ANCHOR" Language="en_US"><Text>No measurable undiscounted reference exists right now, so the price evidence cannot be checked.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ANCHOR" Language="zh_Hans_CN"><Text>当前没有可测的未折参考，无法核验价格证据。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_NO_ANCHOR" Language="zh_Hant_HK"><Text>當前沒有可測的未折參考，無法核驗價格證據。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_TOO_FEW" Language="en_US"><Text>Too few same-class districts are measurable to cross-check the price.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_TOO_FEW" Language="zh_Hans_CN"><Text>同类可测成本行太少，无法交叉核验价格。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_TOO_FEW" Language="zh_Hant_HK"><Text>同類可測成本行太少，無法交叉核驗價格。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_INCONSISTENT" Language="en_US"><Text>Engine prices disagree with the standard discount rule, so no prediction is shown.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_INCONSISTENT" Language="zh_Hans_CN"><Text>引擎价格与标准折扣规则不一致，因此不显示预计。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_INCONSISTENT" Language="zh_Hant_HK"><Text>引擎價格與標準折扣規則不一致，因此不顯示預計。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNKNOWN" Language="en_US"><Text>Evidence is insufficient.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNKNOWN" Language="zh_Hans_CN"><Text>依据不足。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_REASON_UNKNOWN" Language="zh_Hant_HK"><Text>依據不足。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_RULE_FOOTER" Language="en_US"><Text>Display hint only — does not affect planning or scoring.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_RULE_FOOTER" Language="zh_Hans_CN"><Text>仅作提示，不影响规划评分或放钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_RULE_FOOTER" Language="zh_Hant_HK"><Text>僅作提示，不影響規劃評分或放釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_TITLE" Language="en_US"><Text>Discount active</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_TITLE" Language="zh_Hans_CN"><Text>当前可享六折</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_TITLE" Language="zh_Hant_HK"><Text>目前可享六折</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_LINE" Language="en_US"><Text>Same-class costs match the discount tier; production panel prevails.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_LINE" Language="zh_Hans_CN"><Text>同类造价与六折档位一致；实际以生产面板为准。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_CONFIRMED_LINE" Language="zh_Hant_HK"><Text>同類造價與六折檔位一致；實際以生產面板為準。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_LINE" Language="en_US"><Text>Suggested build order (discount window first): {1_str}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_LINE" Language="zh_Hans_CN"><Text>建议建造顺序（六折窗口优先）：{1_str}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_LINE" Language="zh_Hant_HK"><Text>建議建造順序（六折窗口優先）：{1_str}</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_MARK" Language="en_US"><Text> (discounted)</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_MARK" Language="zh_Hans_CN"><Text>（六折）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXDISC_ORDER_MARK" Language="zh_Hant_HK"><Text>（六折）</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_CLASSIC" Language="en_US"><Text>Switch to Classic</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_CLASSIC" Language="zh_Hans_CN"><Text>切换至经典单城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_CLASSIC" Language="zh_Hant_HK"><Text>切換至經典單城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_JOINT" Language="en_US"><Text>Switch to Joint</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_JOINT" Language="zh_Hans_CN"><Text>切换至联合规划</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_TO_JOINT" Language="zh_Hant_HK"><Text>切換至聯合規劃</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_SHOW_DETAILS" Language="en_US"><Text>Changes</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_SHOW_DETAILS" Language="zh_Hans_CN"><Text>查看变更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_SHOW_DETAILS" Language="zh_Hant_HK"><Text>查看變更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_HIDE_DETAILS" Language="en_US"><Text>Hide changes</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_HIDE_DETAILS" Language="zh_Hans_CN"><Text>收起变更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_HIDE_DETAILS" Language="zh_Hant_HK"><Text>收起變更</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_FINISH_EDITS" Language="en_US"><Text>Finish or discard your placement edits before switching modes.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_FINISH_EDITS" Language="zh_Hans_CN"><Text>请先完成或放弃点位编辑，再切换模式。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXC_FINISH_EDITS" Language="zh_Hant_HK"><Text>請先完成或放棄點位編輯，再切換模式。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_UNKNOWN" Language="en_US"><Text>Preview yields unavailable</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_UNKNOWN" Language="zh_Hans_CN"><Text>暂无完整预览收益</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_UNKNOWN" Language="zh_Hant_HK"><Text>暫無完整預覽收益</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_SCOPE" Language="en_US"><Text>Joint scope: {1_Num} cities</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_SCOPE" Language="zh_Hans_CN"><Text>联合范围：{1_Num} 座参与城市</Text></Row>
+<Row Tag="LOC_AMT_MC_UXR_COMPACT_SCOPE" Language="zh_Hant_HK"><Text>聯合範圍：{1_Num} 座參與城市</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_FAST" Language="en_US"><Text>Search: Quick</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_FAST" Language="zh_Hans_CN"><Text>规划速度：快速</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_FAST" Language="zh_Hant_HK"><Text>規劃速度：快速</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_DEEP" Language="en_US"><Text>Search: Thorough</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_DEEP" Language="zh_Hans_CN"><Text>规划速度：深搜</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_DEEP" Language="zh_Hant_HK"><Text>規劃速度：深搜</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_HINT" Language="en_US"><Text>Quick searches faster on 4+ districts (may score slightly lower). Thorough uses the full search. Both check all rules.</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_HINT" Language="zh_Hans_CN"><Text>快速档在 4+ 区域时算得更快（收益可能略低）；深搜范围更广。两档都检查放置规则。</Text></Row>
+<Row Tag="LOC_AMT_MC_UX_SEARCH_HINT" Language="zh_Hant_HK"><Text>快速檔在 4+ 區域時算得更快（收益可能略低）；深搜範圍更廣。兩者都檢查放置規則。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FOCUS" Language="en_US"><Text>Locate</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FOCUS" Language="zh_Hans_CN"><Text>定位</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FOCUS" Language="zh_Hant_HK"><Text>定位</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_APPEND" Language="en_US"><Text>Copy last city's picks</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_APPEND" Language="zh_Hans_CN"><Text>补入上座城的区域</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_APPEND" Language="zh_Hant_HK"><Text>補入上座城的區域</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_RESELECT" Language="en_US"><Text>Reopen and reselect · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_RESELECT" Language="zh_Hans_CN"><Text>请重新打开并重选城址 · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_RESELECT" Language="zh_Hant_HK"><Text>請重新開啟並重選城址 · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FULL" Language="en_US"><Text>Free a slot first.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FULL" Language="zh_Hans_CN"><Text>请先腾出一个槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_FULL" Language="zh_Hant_HK"><Text>請先騰出一個槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_NONE" Language="en_US"><Text>No compatible districts or free slots.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_NONE" Language="zh_Hans_CN"><Text>没有可追加的区域或空槽。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_NONE" Language="zh_Hant_HK"><Text>沒有可追加的區域或空槽。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ADDED" Language="en_US"><Text>Districts added · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ADDED" Language="zh_Hans_CN"><Text>已追加区域 · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ADDED" Language="zh_Hant_HK"><Text>已追加區域 · </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITES" Language="en_US"><Text>Future sites</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITES" Language="zh_Hans_CN"><Text>未来城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITES" Language="zh_Hant_HK"><Text>未來城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EMPTY" Language="en_US"><Text>Pin city center first</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EMPTY" Language="zh_Hans_CN"><Text>请先放市中心钉</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EMPTY" Language="zh_Hant_HK"><Text>請先放市中心釘</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_HELP" Language="en_US"><Text>Choose a future city center on the map or use a city center pin. A new center pin is placed only when you apply the plan.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_HELP" Language="zh_Hans_CN"><Text>用已有市中心钉规划未来城市，或在地图上选新城中心。应用方案后才放新钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_HELP" Language="zh_Hant_HK"><Text>用已有市中心釘規劃未來城市，或在地圖上選新城中心。套用方案後才放新釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_HELP" Language="en_US"><Text>Fill empty slots with compatible districts from the last city.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_HELP" Language="zh_Hans_CN"><Text>把上一城可用的区域补进空槽，不影响已选内容。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_HELP" Language="zh_Hant_HK"><Text>把上一城可用的區域補進空槽，不影響已選內容。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SAVE" Language="en_US"><Text>Start saves settings. Only Apply changes pins.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SAVE" Language="zh_Hans_CN"><Text>开始时保存设置，应用时才改动地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SAVE" Language="zh_Hant_HK"><Text>開始時儲存設定，套用時才改動地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EST" Language="en_US"><Text>Est.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EST" Language="zh_Hans_CN"><Text>预估</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_EST" Language="zh_Hant_HK"><Text>預估</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MISS" Language="en_US"><Text>Missing </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MISS" Language="zh_Hans_CN"><Text>未满足 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MISS" Language="zh_Hant_HK"><Text>未滿足 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_REMOVE" Language="en_US"><Text>Delete </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_REMOVE" Language="zh_Hans_CN"><Text>删除 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_REMOVE" Language="zh_Hant_HK"><Text>刪除 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MANUAL" Language="en_US"><Text>Manual </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MANUAL" Language="zh_Hans_CN"><Text>手动 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_MANUAL" Language="zh_Hant_HK"><Text>手動 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_PICK" Language="en_US"><Text>Select a city or site.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_PICK" Language="zh_Hans_CN"><Text>选择城市或城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_PICK" Language="zh_Hant_HK"><Text>選擇城市或城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_JOIN" Language="en_US"><Text>Selected</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_JOIN" Language="zh_Hans_CN"><Text>已参与</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_JOIN" Language="zh_Hant_HK"><Text>已參與</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_DRAFT" Language="en_US"><Text>Draft</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_DRAFT" Language="zh_Hans_CN"><Text>有草稿</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_DRAFT" Language="zh_Hant_HK"><Text>有草稿</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_CITIES" Language="en_US"><Text> cities</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_CITIES" Language="zh_Hans_CN"><Text> 城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_CITIES" Language="zh_Hant_HK"><Text> 城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SELECT" Language="en_US"><Text>Pick districts. Switching cities keeps drafts. Start saves settings.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SELECT" Language="zh_Hans_CN"><Text>点图标选区域，切城保留草稿，开始时统一保存。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SELECT" Language="zh_Hant_HK"><Text>點圖示選區域，切城保留草稿，開始時統一儲存。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ORDER" Language="en_US"><Text>Drag to change priority.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ORDER" Language="zh_Hans_CN"><Text>拖动调整优先顺序。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_ORDER" Language="zh_Hant_HK"><Text>拖動調整優先順序。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_OPTIONAL_LEFT" Language="en_US"><Text>Unused city/type choices </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_OPTIONAL_LEFT" Language="zh_Hans_CN"><Text>各城未用改良类型合计 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_OPTIONAL_LEFT" Language="zh_Hant_HK"><Text>各城未用改良類型合計 </Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK" Language="en_US"><Text>Pick future site</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK" Language="zh_Hans_CN"><Text>地图选新城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK" Language="zh_Hant_HK"><Text>地圖選新城</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_MOVE" Language="en_US"><Text>Move tentative site</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_MOVE" Language="zh_Hans_CN"><Text>移动临时城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_MOVE" Language="zh_Hant_HK"><Text>移動臨時城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_DRAFT" Language="en_US"><Text>New site</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_DRAFT" Language="zh_Hans_CN"><Text>临时城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_DRAFT" Language="zh_Hant_HK"><Text>臨時城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PLUS" Language="en_US"><Text>Incl. center</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PLUS" Language="zh_Hans_CN"><Text>含新城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PLUS" Language="zh_Hant_HK"><Text>含新城址</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK_HELP" Language="en_US"><Text>Select revealed, unowned land. Apply the plan to place the center tack.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK_HELP" Language="zh_Hans_CN"><Text>点击已揭示的无主陆地。应用方案时才会放置市中心钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PICK_HELP" Language="zh_Hant_HK"><Text>點選已揭示的無主陸地。套用方案時才會放置市中心釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_INVALID" Language="en_US"><Text>Choose empty land away from other centers. Avoid luxury and strategic resources.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_INVALID" Language="zh_Hans_CN"><Text>请选择远离其他城市的空地，避开已有钉、奢侈和战略资源。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_INVALID" Language="zh_Hant_HK"><Text>請選擇遠離其他城市的空地，避開已有釘、奢侈和戰略資源。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_SAVED" Language="en_US"><Text>Estimated site. Moving it keeps your district choices. Check city founding in game.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_SAVED" Language="zh_Hans_CN"><Text>城址为预估，移动时保留区域选择。能否建城以游戏为准。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_SAVED" Language="zh_Hant_HK"><Text>城址為預估，移動時保留區域選擇。能否建城以遊戲為準。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PINNED" Language="en_US"><Text>Finish manual tile edits before moving the site.</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PINNED" Language="zh_Hans_CN"><Text>请先处理手动指定的地块，再选择城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_UXF_SITE_PINNED" Language="zh_Hant_HK"><Text>請先處理手動指定的地塊，再選擇城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PRESETS" Language="en_US"><Text>City presets</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PRESETS" Language="zh_Hans_CN"><Text>批量设置</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PRESETS" Language="zh_Hant_HK"><Text>批次設定</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ORDER" Language="en_US"><Text>District priority</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ORDER" Language="zh_Hans_CN"><Text>区域优先顺序</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ORDER" Language="zh_Hant_HK"><Text>區域優先順序</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PICK" Language="en_US"><Text>Use the arrows to reorder planned districts. Placed districts stay fixed.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PICK" Language="zh_Hans_CN"><Text>用右侧箭头调整顺序，已落地区域不可移动。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PICK" Language="zh_Hant_HK"><Text>用右側箭頭調整順序，已落地區域不可移動。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_WONDER" Language="en_US"><Text>Select the wonders to include.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_WONDER" Language="zh_Hans_CN"><Text>选择要规划的奇观。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_WONDER" Language="zh_Hant_HK"><Text>選擇要規劃的奇觀。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREFER" Language="en_US"><Text>City preferences</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREFER" Language="zh_Hans_CN"><Text>城市偏好</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREFER" Language="zh_Hant_HK"><Text>城市偏好</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_OLD" Language="en_US"><Text>Existing map tacks</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_OLD" Language="zh_Hans_CN"><Text>已有地图钉</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_OLD" Language="zh_Hant_HK"><Text>既有地圖釘</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SAFE" Language="en_US"><Text>Check removals in the preview before applying.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SAFE" Language="zh_Hans_CN"><Text>应用前可在预览中核对删除清单。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SAFE" Language="zh_Hant_HK"><Text>套用前可在預覽中核對刪除清單。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SPEED" Language="en_US"><Text>Search</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SPEED" Language="zh_Hans_CN"><Text>搜索方式</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SPEED" Language="zh_Hant_HK"><Text>搜尋方式</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SINGLE" Language="en_US"><Text>Plan one city</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SINGLE" Language="zh_Hans_CN"><Text>规划一座城市</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SINGLE" Language="zh_Hant_HK"><Text>規劃一座城市</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MULTI" Language="en_US"><Text>Up to four cities or sites</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MULTI" Language="zh_Hans_CN"><Text>最多四座城市，含未来城址</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MULTI" Language="zh_Hant_HK"><Text>最多四座城市，含未來城址</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TYPES" Language="en_US"><Text>{1} improvement types</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TYPES" Language="zh_Hans_CN"><Text>{1} 种改良</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TYPES" Language="zh_Hant_HK"><Text>{1} 種改良</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ADD" Language="en_US"><Text>Add </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ADD" Language="zh_Hans_CN"><Text>新增 </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ADD" Language="zh_Hant_HK"><Text>新增 </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TIPS" Language="en_US"><Text>Switching cities keeps your draft.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TIPS" Language="zh_Hans_CN"><Text>切换城市会保留草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_TIPS" Language="zh_Hant_HK"><Text>切換城市會保留草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_HINT" Language="en_US"><Text>Use the pin to choose a tile.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_HINT" Language="zh_Hans_CN"><Text>点图钉指定位置。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_HINT" Language="zh_Hant_HK"><Text>點圖釘指定位置。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_RESOURCES" Language="en_US"><Text>In sight</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_RESOURCES" Language="zh_Hans_CN"><Text>视野内资源</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_RESOURCES" Language="zh_Hant_HK"><Text>視野內資源</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DRAFT" Language="en_US"><Text>Save changes for selected cities?[NEWLINE]Discard drops unsaved drafts for all cities.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DRAFT" Language="zh_Hans_CN"><Text>保存已选城市的修改吗？[NEWLINE]放弃会丢弃所有未保存的草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DRAFT" Language="zh_Hant_HK"><Text>要儲存已選城市的修改嗎？[NEWLINE]放棄會捨棄所有未儲存的草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ONLY_CURRENT" Language="en_US"><Text>Only this city</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ONLY_CURRENT" Language="zh_Hans_CN"><Text>仅规划当前城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_ONLY_CURRENT" Language="zh_Hant_HK"><Text>僅規劃目前城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED" Language="en_US"><Text>Excluded</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED" Language="zh_Hans_CN"><Text>不参与</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED" Language="zh_Hant_HK"><Text>不參與</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EMPTY_FILL" Language="en_US"><Text>Add next city</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EMPTY_FILL" Language="zh_Hans_CN"><Text>填入下一座城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EMPTY_FILL" Language="zh_Hant_HK"><Text>填入下一座城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_SWAP" Language="en_US"><Text>[#{1} ↔ Swap] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_SWAP" Language="zh_Hans_CN"><Text>[槽位{1} ↔ 互换] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_SWAP" Language="zh_Hant_HK"><Text>[槽位{1} ↔ 互換] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_CURRENT" Language="en_US"><Text>[#{1}] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_CURRENT" Language="zh_Hans_CN"><Text>[当前#{1}] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SLOT_CURRENT" Language="zh_Hant_HK"><Text>[目前#{1}] </Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_CARD_HINT" Language="en_US"><Text>Click to edit · Double-click to locate · Right-click to exclude</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_CARD_HINT" Language="zh_Hans_CN"><Text>单击编辑 · 双击定位 · 右键暂停参与</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_CARD_HINT" Language="zh_Hant_HK"><Text>按一下編輯 · 雙擊定位 · 右鍵暫停參與</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED_HINT" Language="en_US"><Text>Click to restore · Add city uses empty slots before paused ones</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED_HINT" Language="zh_Hans_CN"><Text>单击恢复参与 · 空位用完后可替换暂停的城市</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_EXCLUDED_HINT" Language="zh_Hant_HK"><Text>按一下恢復參與 · 空位用完後可替換暫停的城市</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY" Language="en_US"><Text>Nearby cities</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY" Language="zh_Hans_CN"><Text>附近联城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY" Language="zh_Hant_HK"><Text>附近聯城</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_TIP" Language="en_US"><Text>Auto-fill up to 4 slots with the closest cities to this one.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_TIP" Language="zh_Hans_CN"><Text>以当前城为中心，自动填入最近的 4 座城或城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_TIP" Language="zh_Hant_HK"><Text>以目前城為中心，自動填入最近的 4 座城或城址。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_DONE" Language="en_US"><Text>Selected {1} nearby cities.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_DONE" Language="zh_Hans_CN"><Text>已自动选入附近 {1} 座城。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_NEARBY_DONE" Language="zh_Hant_HK"><Text>已自動選入附近 {1} 座城。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIST" Language="en_US"><Text>{1}t</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIST" Language="zh_Hans_CN"><Text>{1}格</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIST" Language="zh_Hant_HK"><Text>{1}格</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL" Language="en_US"><Text>Fill other cities</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL" Language="zh_Hans_CN"><Text>给其他城补空位</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL" Language="zh_Hant_HK"><Text>給其他城補空位</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL_TIP" Language="en_US"><Text>Copy regular districts in this order into spare slots in other selected cities. Existing picks and player-limited districts stay put.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL_TIP" Language="zh_Hans_CN"><Text>按本城顺序补入其他已选城的空位，跳过限一区域，不替换已有选择。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_ALL_TIP" Language="zh_Hant_HK"><Text>依本城順序補入其他已選城的空位，略過限一區域，不替換已有選擇。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_DONE" Language="en_US"><Text>Filled spare slots in {1} cities.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_DONE" Language="zh_Hans_CN"><Text>已为 {1} 座城市补入区域。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_DONE" Language="zh_Hant_HK"><Text>已為 {1} 座城市補入區域。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_NONE" Language="en_US"><Text>No compatible open slots in other cities.</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_NONE" Language="zh_Hans_CN"><Text>其他城市没有合适的空位。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_SYNC_NONE" Language="zh_Hant_HK"><Text>其他城市沒有合適的空位。</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_MAP" Language="en_US"><Text>View map</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_MAP" Language="zh_Hans_CN"><Text>看地图</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_MAP" Language="zh_Hant_HK"><Text>看地圖</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_BACK" Language="en_US"><Text>Show preview</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_BACK" Language="zh_Hans_CN"><Text>返回预览</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_PREVIEW_BACK" Language="zh_Hant_HK"><Text>返回預覽</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIFF_BADGE" Language="en_US"><Text>★ Diff</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIFF_BADGE" Language="zh_Hans_CN"><Text>★ 变动</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_DIFF_BADGE" Language="zh_Hant_HK"><Text>★ 變動</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MANUAL_NOTE" Language="en_US"><Text>{1} manual pin(s) nearby (kept)</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MANUAL_NOTE" Language="zh_Hans_CN"><Text>附近有 {1} 枚手动钉（将保留）</Text></Row>
+<Row Tag="LOC_AMT_MC_DESK_MANUAL_NOTE" Language="zh_Hant_HK"><Text>附近有 {1} 枚手動釘（將保留）</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_TITLE" Language="en_US"><Text>Clear all auto tacks</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_TITLE" Language="zh_Hans_CN"><Text>清除所有自动钉</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_TITLE" Language="zh_Hant_HK"><Text>清除所有自動釘</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BODY" Language="en_US"><Text>Remove {1} AMT tacks across all your cities? Manual tacks and City Centers will stay. This replaces your last undo. You can undo the cleanup.</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BODY" Language="zh_Hans_CN"><Text>清除你在全图的 {1} 枚 AMT 自动钉？保留手动钉和市中心钉。清除后可撤销本次清理，原撤销记录将被替换。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BODY" Language="zh_Hant_HK"><Text>清除你在全圖的 {1} 枚 AMT 自動釘？保留手動釘和市中心釘。清除後可復原本次清理，原復原記錄將被取代。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_NONE" Language="en_US"><Text>No matching AMT tacks to clear.</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_NONE" Language="zh_Hans_CN"><Text>没有可安全清除的自动钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_NONE" Language="zh_Hant_HK"><Text>沒有可安全清除的自動釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BLOCKED" Language="en_US"><Text>Could not clear tacks. Finish pending edits and check the map before retrying.</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BLOCKED" Language="zh_Hans_CN"><Text>未能清除自动钉，请先完成待处理的选址并检查地图钉后重试。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_BLOCKED" Language="zh_Hant_HK"><Text>未能清除自動釘，請先完成待處理的選址並檢查地圖釘後重試。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_DONE" Language="en_US"><Text>Removed {1} AMT tacks. Use Undo to restore them.</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_DONE" Language="zh_Hans_CN"><Text>已清除 {1} 枚自动钉。可用“撤销上次规划”恢复。</Text></Row>
+<Row Tag="LOC_AMT_MC_PURGE_DONE" Language="zh_Hant_HK"><Text>已清除 {1} 枚自動釘。可用「復原上次規劃」恢復。</Text></Row>
+<Row Tag="LOC_AMT_MC_CITY_QUOTA" Language="en_US"><Text>New improvements {1}/{2} after existing tiles. Unused capacity {3}.</Text></Row>
+<Row Tag="LOC_AMT_MC_CITY_QUOTA" Language="zh_Hans_CN"><Text>新增改良 {1}/{2} 块（已扣除现有改良），剩余名额 {3}。</Text></Row>
+<Row Tag="LOC_AMT_MC_CITY_QUOTA" Language="zh_Hant_HK"><Text>新增改良 {1}/{2} 塊（已扣除現有改良），剩餘名額 {3}。</Text></Row>
+<Row Tag="LOC_AMT_MC_QUOTA_SHORT" Language="en_US"><Text>Improvements {1}/{2}</Text></Row>
+<Row Tag="LOC_AMT_MC_QUOTA_SHORT" Language="zh_Hans_CN"><Text>改良 {1}/{2}</Text></Row>
+<Row Tag="LOC_AMT_MC_QUOTA_SHORT" Language="zh_Hant_HK"><Text>改良 {1}/{2}</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PLACED" Language="en_US"><Text>{2_City} has already placed {1_District}. Only one per player.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PLACED" Language="zh_Hans_CN"><Text>{1_District}每位玩家限一，{2_City}已落地。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PLACED" Language="zh_Hant_HK"><Text>{1_District}每位玩家限一，{2_City}已落地。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHOSEN" Language="en_US"><Text>{2_City} already selected {1_District}. Clear it there first.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHOSEN" Language="zh_Hans_CN"><Text>{1_District}每位玩家限一，请先在{2_City}取消选择。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHOSEN" Language="zh_Hant_HK"><Text>{1_District}每位玩家限一，請先在{2_City}取消選擇。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PIN" Language="en_US"><Text>{2_City} already has a pin for {1_District}. Only one per player.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PIN" Language="zh_Hans_CN"><Text>{1_District}每位玩家限一，{2_City}已有地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_PIN" Language="zh_Hant_HK"><Text>{1_District}每位玩家限一，{2_City}已有地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHECK_PINS" Language="en_US"><Text>Check existing pins for {1_District} first.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHECK_PINS" Language="zh_Hans_CN"><Text>{1_District}每位玩家限一，请先检查已有地图钉。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_CHECK_PINS" Language="zh_Hant_HK"><Text>{1_District}每位玩家限一，請先檢查已有地圖釘。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_REVIEW" Language="en_US"><Text>Choose a city with an open slot for these previous picks: {1_Districts}.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_REVIEW" Language="zh_Hans_CN"><Text>旧计划中这些区域需要重新选择，请在有空位的城市点选。{1_Districts}</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_REVIEW" Language="zh_Hant_HK"><Text>舊計畫中這些區域需要重新選擇，請在有空位的城市點選。{1_Districts}</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_FIXED" Language="en_US"><Text>{1_District} (placed)</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_FIXED" Language="zh_Hans_CN"><Text>{1_District}（已落地）</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_FIXED" Language="zh_Hant_HK"><Text>{1_District}（已落地）</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL" Language="en_US"><Text>{1_District} (pin)</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL" Language="zh_Hans_CN"><Text>{1_District}（手动钉）</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL" Language="zh_Hant_HK"><Text>{1_District}（手動釘）</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL_HINT" Language="en_US"><Text>A manual pin reserves this slot for {1_District}.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL_HINT" Language="zh_Hans_CN"><Text>已有{1_District}手动钉，占用此槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MANUAL_HINT" Language="zh_Hant_HK"><Text>已有{1_District}手動釘，佔用此槽位。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVE_CONFIRM" Language="en_US"><Text>{2_City} selected {1_District}. Click again to move it here.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVE_CONFIRM" Language="zh_Hans_CN"><Text>{1_District}已在{2_City}选择，再次点击可移到此城。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVE_CONFIRM" Language="zh_Hant_HK"><Text>{1_District}已在{2_City}選擇，再次點擊可移到此城。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVED" Language="en_US"><Text>Moved {1_District} from {2_City} to this city.</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVED" Language="zh_Hans_CN"><Text>已将{1_District}从{2_City}移到此城。</Text></Row>
+<Row Tag="LOC_AMT_MC_DIST_MOVED" Language="zh_Hant_HK"><Text>已將{1_District}從{2_City}移到此城。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD" Language="en_US"><Text>Add city</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD" Language="zh_Hans_CN"><Text>＋ 添加城市</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD" Language="zh_Hant_HK"><Text>＋ 新增城市</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE" Language="en_US"><Text>Replace active city</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE" Language="zh_Hans_CN"><Text>替换当前城市</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE" Language="zh_Hant_HK"><Text>替換目前城市</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD_TIP" Language="en_US"><Text>Add a city without replacing any current picks.</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD_TIP" Language="zh_Hans_CN"><Text>选择一座城市加入规划，保留其他城市的选择。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_ADD_TIP" Language="zh_Hant_HK"><Text>選擇一座城市加入規劃，保留其他城市的選擇。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE_TIP" Language="en_US"><Text>All four cities are selected. Replace the active city and keep its draft.</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE_TIP" Language="zh_Hans_CN"><Text>已选满四城，替换当前城市并保留它的草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_REPLACE_TIP" Language="zh_Hant_HK"><Text>已選滿四城，替換目前城市並保留它的草稿。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_UP" Language="en_US"><Text>Move up</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_UP" Language="zh_Hans_CN"><Text>上移</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_UP" Language="zh_Hant_HK"><Text>上移</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_DOWN" Language="en_US"><Text>Move down</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_DOWN" Language="zh_Hans_CN"><Text>下移</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_DOWN" Language="zh_Hant_HK"><Text>下移</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_PIN_CONFLICT" Language="en_US"><Text>Multiple manual pins for this district in the same city. Keep just one on the map and try again.</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_PIN_CONFLICT" Language="zh_Hans_CN"><Text>本城有多个同类手动钉。请在地图上只保留一个，再试一次。</Text></Row>
+<Row Tag="LOC_AMT_MC_EDIT_PIN_CONFLICT" Language="zh_Hant_HK"><Text>本城有多個同類手動釘。請在地圖上只保留一個，再試一次。</Text></Row>
+</LocalizedText>
 </GameData>

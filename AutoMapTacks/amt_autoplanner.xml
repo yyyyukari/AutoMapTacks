@@ -5,10 +5,20 @@
 
   <Box ID="SettingsBlocker" Color="0,0,0,140" Size="parent,parent" ConsumeMouse="1">
     <Grid ID="AMTBackground" Anchor="C,C" Size="930,790" Style="WindowFrameTitle" ConsumeMouse="1">
+      <GridButton ID="MCUXModeSwitchButton" Anchor="L,T" Offset="24,8" Size="190,30" Style="ButtonControl" FontStyle="Shadow" Hidden="1" />
       <Label ID="AMTTitle" Anchor="C,T" Offset="0,12" Style="WindowHeader" String="{LOC_AMT_POPUP_TITLE:upper}" />
-      <GridButton ID="MCSettingsHideButton" Anchor="R,T" Offset="16,9" Size="112,28" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_HIDE_PANEL" ToolTip="LOC_AMT_MC_UI_HIDE_PANEL_TOOLTIP" Hidden="1" />
+      <GridButton ID="MCSettingsHideButton" Anchor="R,T" Offset="16,9" Size="112,28" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UI_HIDE_PANEL" ToolTip="LOC_AMT_MC_UI_HIDE_PANEL_TOOLTIP" Hidden="1" />
 
 
+      <Container ID="MCUXShell" Anchor="L,T" Size="parent,parent" Hidden="1" ConsumeMouse="0">
+  <Grid Anchor="L,T" Offset="10,40" Size="910,716" Style="WindowFillHUD" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="10,40" Size="910,69" Color="7,26,47,175" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="20,109" Size="890,1" Color="108,152,163,100" ConsumeMouse="0" />
+  <Box ID="MCUXCityMarker" Anchor="L,T" Offset="92,103" Size="176,4" Color="255,207,107,255" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="22,691" Size="886,1" Color="216,175,100,180" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="678,751" Size="224,1" Color="255,207,107,255" ConsumeMouse="0" />
+  <GridButton ID="MCPurgeButton" Anchor="R,T" Offset="134,9" Size="166,28" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_PURGE_TITLE" />
+</Container>
       <Grid ID="MCStepBar" Anchor="C,T" Offset="0,40" Size="882,34" Color="26,74,99,220">
         <Stack Anchor="C,C" StackGrowth="Right" Padding="6">
           <Label ID="MCStep1" Size="210,28" Align="Center" Style="FontNormal14" String="LOC_AMT_MC_UI_STEP_SETTINGS" />
@@ -22,33 +32,44 @@
       <GridButton ID="MCPreviousCityButton" Anchor="L,T" Offset="24,85" Size="54,40">
         <Image Anchor="C,C" Texture="Controls_ArrowButtonLeft" Size="19,23" StateOffsetIncrement="0,23" />
       </GridButton>
-      <Stack ID="MCCityCards" Anchor="L,T" Offset="84,80" StackGrowth="Right" Padding="6">
-        <GridButton ID="MCCityCard1" Size="184,50" Style="MainButton" FontStyle="Shadow">
-          <Label ID="MCCityCard1Name" Anchor="L,T" Offset="10,5" Size="164,22" Align="Center" Style="FontNormal14" String="" />
-          <Label ID="MCCityCard1Status" Anchor="L,T" Offset="10,26" Size="164,18" Align="Center" Style="FontNormal12" String="" />
+      <Stack ID="MCCityCards" Anchor="L,T" Offset="88,52" StackGrowth="Right" Padding="6">
+        <GridButton ID="MCCityCard1" Size="184,50" Style="ProductionButton" FontStyle="Shadow">
+          <CheckBox ID="MCUXInclude1" Anchor="L,T" Offset="4,4" Size="24,24" Style="MainCheckBox" BoxOnLeft="1" ButtonSize="20,20" CheckSize="20,20" />
+      <Label ID="MCCityCard1Name" Anchor="C,T" Offset="14,6" Size="146,22" Align="Center" Style="FontNormal16" String="" />
+          <Label ID="MCCityCard1Status" Anchor="C,T" Offset="14,27" Size="146,18" Align="Center" Style="FontNormal12" String="" />
         </GridButton>
-        <GridButton ID="MCCityCard2" Size="184,50" Style="MainButton" FontStyle="Shadow">
-          <Label ID="MCCityCard2Name" Anchor="L,T" Offset="10,5" Size="164,22" Align="Center" Style="FontNormal14" String="" />
-          <Label ID="MCCityCard2Status" Anchor="L,T" Offset="10,26" Size="164,18" Align="Center" Style="FontNormal12" String="" />
+        <GridButton ID="MCCityCard2" Size="184,50" Style="ProductionButton" FontStyle="Shadow">
+          <CheckBox ID="MCUXInclude2" Anchor="L,T" Offset="4,4" Size="24,24" Style="MainCheckBox" BoxOnLeft="1" ButtonSize="20,20" CheckSize="20,20" />
+      <Label ID="MCCityCard2Name" Anchor="C,T" Offset="14,6" Size="146,22" Align="Center" Style="FontNormal16" String="" />
+          <Label ID="MCCityCard2Status" Anchor="C,T" Offset="14,27" Size="146,18" Align="Center" Style="FontNormal12" String="" />
         </GridButton>
-        <GridButton ID="MCCityCard3" Size="184,50" Style="MainButton" FontStyle="Shadow">
-          <Label ID="MCCityCard3Name" Anchor="L,T" Offset="10,5" Size="164,22" Align="Center" Style="FontNormal14" String="" />
-          <Label ID="MCCityCard3Status" Anchor="L,T" Offset="10,26" Size="164,18" Align="Center" Style="FontNormal12" String="" />
+        <GridButton ID="MCCityCard3" Size="184,50" Style="ProductionButton" FontStyle="Shadow">
+          <CheckBox ID="MCUXInclude3" Anchor="L,T" Offset="4,4" Size="24,24" Style="MainCheckBox" BoxOnLeft="1" ButtonSize="20,20" CheckSize="20,20" />
+      <Label ID="MCCityCard3Name" Anchor="C,T" Offset="14,6" Size="146,22" Align="Center" Style="FontNormal16" String="" />
+          <Label ID="MCCityCard3Status" Anchor="C,T" Offset="14,27" Size="146,18" Align="Center" Style="FontNormal12" String="" />
         </GridButton>
-        <GridButton ID="MCCityCard4" Size="184,50" Style="MainButton" FontStyle="Shadow">
-          <Label ID="MCCityCard4Name" Anchor="L,T" Offset="10,5" Size="164,22" Align="Center" Style="FontNormal14" String="" />
-          <Label ID="MCCityCard4Status" Anchor="L,T" Offset="10,26" Size="164,18" Align="Center" Style="FontNormal12" String="" />
+        <GridButton ID="MCCityCard4" Size="184,50" Style="ProductionButton" FontStyle="Shadow">
+          <CheckBox ID="MCUXInclude4" Anchor="L,T" Offset="4,4" Size="24,24" Style="MainCheckBox" BoxOnLeft="1" ButtonSize="20,20" CheckSize="20,20" />
+      <Label ID="MCCityCard4Name" Anchor="C,T" Offset="14,6" Size="146,22" Align="Center" Style="FontNormal16" String="" />
+          <Label ID="MCCityCard4Status" Anchor="C,T" Offset="14,27" Size="146,18" Align="Center" Style="FontNormal12" String="" />
         </GridButton>
       </Stack>
       <GridButton ID="MCNextCityButton" Anchor="R,T" Offset="24,85" Size="54,40">
         <Image Anchor="C,C" Texture="Controls_ArrowButtonRight" Size="19,23" StateOffsetIncrement="0,23" />
       </GridButton>
-      <PullDown ID="MCCitySelectionPull" Anchor="L,T" Offset="24,132" Size="300,26" Style="PullDownBlue" ScrollThreshold="300" AutoSizePopUp="1" SpaceForScroll="0" Hidden="1" />
-      <Label ID="MCSettingsStatus" Anchor="R,T" Offset="24,132" Size="560,24" Align="Center" Style="FontNormal14" String="LOC_AMT_MC_STATUS_UNSET" />
+      <PullDown ID="MCCitySelectionPull" Anchor="L,T" Offset="24,116" Size="250,32" Style="PullDownBlue" ScrollThreshold="300" AutoSizePopUp="1" SpaceForScroll="0" Hidden="1" />
+      <GridButton ID="MCUXPickSite" Anchor="L,T" Offset="284,115" Size="196,34" Style="ButtonControl" String="LOC_AMT_MC_UXF_SITE_PICK" ToolTip="LOC_AMT_MC_UXF_SITE_HELP" Hidden="1" />
+      <PullDown ID="MCUXSites" Anchor="L,T" Offset="284,116" Size="196,32" Style="PullDownBlue" ScrollThreshold="260" AutoSizePopUp="1" SpaceForScroll="0" Hidden="1" />
+      <GridButton ID="MCUXFocus" Anchor="L,T" Offset="490,115" Size="82,34" Style="ButtonControl" String="LOC_AMT_MC_UXF_FOCUS" Hidden="1" />
+      <GridButton ID="MCUXAppend" Anchor="L,T" Offset="378,609" Size="226,36" Style="ButtonControl" String="LOC_AMT_MC_UXF_APPEND" Hidden="1" />
+      <GridButton ID="MCUXNearbyFillButton" Anchor="L,T" Offset="582,115" Size="152,34" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_DESK_NEARBY" ToolTip="LOC_AMT_MC_DESK_NEARBY_TIP" Hidden="1" />
+      <GridButton ID="MCUXOnlyCurrent" Anchor="R,T" Offset="26,115" Size="158,34" Style="ButtonControl" String="LOC_AMT_MC_DESK_ONLY_CURRENT" Hidden="1" />
+      <Label ID="MCSettingsStatus" Anchor="R,T" Offset="26,119" Size="166,26" Align="Center" Style="FontNormal16" String="LOC_AMT_MC_STATUS_UNSET" />
 
-      <Label ID="MCQuickSetupLabel" Anchor="L,T" Offset="24,163" Size="180,32" Style="FontNormal16" FontStyle="Glow" String="LOC_AMT_MC_UI_QUICK_START" />
-      <PullDown ID="MCQuickSetupPull" Anchor="L,T" Offset="210,160" Size="420,34" Style="PullDownBlue" ScrollThreshold="300" AutoSizePopUp="1" SpaceForScroll="0" />
-      <GridButton ID="MCAdvancedToggleButton" Anchor="R,T" Offset="24,160" Size="250,34" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_ADVANCED_OPEN" />
+      <Label ID="MCQuickSetupLabel" Anchor="L,T" Offset="26,163" Size="124,30" Style="FontNormal16" FontStyle="Glow" String="LOC_AMT_MC_DESK_PRESETS" />
+      <PullDown ID="MCQuickSetupPull" Anchor="L,T" Offset="148,160" Size="306,34" Style="PullDownBlue" ScrollThreshold="300" AutoSizePopUp="1" SpaceForScroll="0" />
+      <GridButton ID="MCUXSyncAllButton" Anchor="L,T" Offset="464,159" Size="196,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_DESK_SYNC_ALL" ToolTip="LOC_AMT_MC_DESK_SYNC_ALL_TIP" Hidden="1" />
+      <GridButton ID="MCAdvancedToggleButton" Anchor="R,T" Offset="26,159" Size="234,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UI_ADVANCED_OPEN" />
 
 
       <Label ID="MCCityHeader" Hidden="1" String="LOC_AMT_MC_CURRENT_CITY" />
@@ -58,10 +79,25 @@
       <Label ID="CityName" Anchor="C,T" Offset="0,47" Size="300,32" Align="Center" Style="FontFlair20" FontStyle="Stroke" String="LOC_AMT_TARGET_CITY_NONE" />
 
       <Container ID="MCSettingsContent" Anchor="L,T" Size="parent,parent">
-        <Stack ID="CategoryTabs" Anchor="L,T" Offset="24,204" StackGrowth="Right" Padding="8">
-          <GridButton ID="DistrictTabButton" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_DISTRICTS" />
-          <GridButton ID="ImprovementTabButton" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_IMPROVEMENTS" />
-          <GridButton ID="WonderTabButton" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_WONDERS" />
+        <Container ID="MCUXDesk" Anchor="L,T" Size="parent,parent" Hidden="1" ConsumeMouse="0">
+  <Grid Anchor="L,T" Offset="18,200" Size="597,453" Style="DecoFrame" ConsumeMouse="0" />
+  <Grid Anchor="L,T" Offset="623,200" Size="289,476" Style="DecoFrame" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="623,200" Size="289,36" Color="4,30,52,168" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="623,200" Size="4,36" Color="245,196,99,255" ConsumeMouse="0" />
+  <Label ID="MCUXOrderHeading" Anchor="L,T" Offset="640,207" Size="260,24" Style="FontNormal18" Color="255,224,158,255" String="LOC_AMT_MC_DESK_ORDER" />
+  <Box Anchor="L,T" Offset="637,551" Size="261,1" Color="121,169,183,175" ConsumeMouse="0" />
+  <Box Anchor="L,T" Offset="29,602" Size="575,1" Color="121,169,183,175" ConsumeMouse="0" />
+  <Box ID="MCUXTabMarker" Anchor="L,T" Offset="42,243" Size="160,3" Color="255,207,107,255" ConsumeMouse="0" />
+  <Container ID="MCUXResources" Anchor="L,T" Offset="28,649" Size="580,38" Hidden="1" ConsumeMouse="0">
+    <Label ID="MCUXNearby" Anchor="L,C" Offset="3,0" Style="FontNormal14" Color="249,221,159,255" String="LOC_AMT_MC_DESK_RESOURCES" />
+    <Stack ID="MCUXResourceList" Anchor="L,C" Offset="132,0" StackGrowth="Right" Padding="4" />
+    <Label ID="MCUXResourceExtra" Anchor="R,C" Offset="0,0" Style="FontNormal14" Hidden="1" />
+  </Container>
+</Container>
+      <Stack ID="CategoryTabs" Anchor="L,T" Offset="24,204" StackGrowth="Right" Padding="8">
+          <GridButton ID="DistrictTabButton" Size="180,36" Style="TabButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_DISTRICTS" />
+          <GridButton ID="ImprovementTabButton" Size="180,36" Style="TabButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_IMPROVEMENTS" />
+          <GridButton ID="WonderTabButton" Size="180,36" Style="TabButton" FontStyle="Shadow" String="LOC_AMT_CATEGORY_WONDERS" />
         </Stack>
 
         <Label ID="CategoryHint" Anchor="L,T" Offset="24,251" Size="615,34" WrapWidth="615" Style="FontNormal14" String="" />
@@ -69,10 +105,10 @@
           <Label ID="AutoCountLabel" Anchor="L,C" Offset="12,0" Size="591,28" Style="FontNormal16" FontStyle="Glow" Color="255,229,151,255" String="" />
         </Grid>
         <Stack ID="CategoryActions" Anchor="L,T" Offset="24,329" StackGrowth="Right" Padding="8">
-          <GridButton ID="LongTermButton" Size="145,32" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_LONG_TERM" />
-          <GridButton ID="CurrentBuildableButton" Size="145,32" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_CURRENT_BUILDABLE" />
-          <GridButton ID="MCAutoSelectImprovementsButton" Size="115,32" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Hidden="1" />
-          <GridButton ID="MCUndoAutoSelectButton" Size="85,32" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UNDO_AUTO_SELECT" Hidden="1" />
+          <GridButton ID="LongTermButton" Size="145,32" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_LONG_TERM" />
+          <GridButton ID="CurrentBuildableButton" Size="145,32" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_CURRENT_BUILDABLE" />
+          <GridButton ID="MCAutoSelectImprovementsButton" Size="115,32" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_AUTO_SELECT_IMPROVEMENTS" Hidden="1" />
+          <GridButton ID="MCUndoAutoSelectButton" Size="85,32" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UNDO_AUTO_SELECT" Hidden="1" />
           <GridButton ID="ClearCategoryButton" Size="65,32" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_CLEAR_CATEGORY" />
           <Label ID="SelectionCount" Anchor="L,C" Offset="2,0" Size="70,28" Style="FontNormal14" String="" />
         </Stack>
@@ -90,16 +126,20 @@
         </ScrollPanel>
         <Stack ID="SpecialtySlotControls" Anchor="R,T" Offset="24,592" StackGrowth="Right" Padding="4">
           <Label Anchor="L,C" Size="120,28" Align="Right" Style="FontNormal14" String="LOC_AMT_SPECIALTY_SLOT_COUNT_LABEL" />
-          <GridButton ID="RemoveSlotButton" Size="36,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_SLOT_REMOVE" />
+          <GridButton ID="RemoveSlotButton" Size="36,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_REMOVE" />
+          <Container ID="MCSpecialtySpacerA" Anchor="L,C" Size="6,1" Hidden="1" />
           <Label ID="SlotCountLabel" Anchor="L,C" Size="42,28" Align="Center" Style="FontNormal16" />
-          <GridButton ID="AddSlotButton" Size="36,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_SLOT_ADD" />
+          <Container ID="MCSpecialtySpacerB" Anchor="L,C" Size="6,1" Hidden="1" />
+          <GridButton ID="AddSlotButton" Size="36,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_ADD" />
         </Stack>
         <Stack ID="PopulationControls" Anchor="R,T" Offset="24,630" StackGrowth="Right" Padding="4">
           <Image ID="PopulationIcon" Anchor="L,C" Size="22,22" />
           <Label Anchor="L,C" Size="114,28" Align="Right" Style="FontNormal14" String="LOC_AMT_POPULATION_BUDGET_LABEL" />
-          <GridButton ID="RemovePopulationButton" Size="36,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_SLOT_REMOVE" />
+          <GridButton ID="RemovePopulationButton" Size="36,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_REMOVE" />
+          <Container ID="MCPopulationSpacerA" Anchor="L,C" Size="6,1" Hidden="1" />
           <Label ID="PopulationBudgetLabel" Anchor="L,C" Size="42,28" Align="Center" Style="FontNormal16" />
-          <GridButton ID="AddPopulationButton" Size="36,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_SLOT_ADD" />
+          <Container ID="MCPopulationSpacerB" Anchor="L,C" Size="6,1" Hidden="1" />
+          <GridButton ID="AddPopulationButton" Size="36,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_ADD" />
         </Stack>
         <Label ID="PopulationWarning" Anchor="R,T" Offset="24,661" Size="270,16" WrapWidth="270" Style="FontNormal12" Color="255,197,92,255" String="" Hidden="1" />
 
@@ -109,25 +149,50 @@
         <CheckBox ID="ClearCheck" Anchor="L,B" Offset="315,73" Size="270,25" Style="MainCheckBox" ColorSet="Beige_Black" BoxOnLeft="1" String="LOC_AMT_CLEAR" ToolTip="LOC_AMT_CLEAR_TOOLTIP" ButtonSize="20,20" CheckSize="20,20" />
         <CheckBox ID="ClearManualCheck" Anchor="L,B" Offset="600,73" Size="260,25" Style="MainCheckBox" ColorSet="Beige_Black" BoxOnLeft="1" String="LOC_AMT_CLEAR_MANUAL" ToolTip="LOC_AMT_CLEAR_MANUAL_TOOLTIP" ButtonSize="20,20" CheckSize="20,20" />
 
+        <Stack ID="MCJobRangeControls" Anchor="L,T" Offset="30,611" StackGrowth="Right" Padding="6" Hidden="1">
+          <Label ID="MCJobRangeLabel" Anchor="L,C" Size="120,30" Style="FontNormal14" String="LOC_AMT_MC_UX_JOB_RANGE_LABEL" ToolTip="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" />
+          <GridButton ID="MCJobRange2Button" Size="92,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UX_JOB_RANGE_2" ToolTip="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" >
+            <Box ID="MCJobRange2Mark" Anchor="C,B" Offset="0,1" Size="80,3" Color="255,211,91,255" ConsumeMouse="0" Hidden="1" />
+          </GridButton>
+          <GridButton ID="MCJobRange3Button" Size="92,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UX_JOB_RANGE_3" ToolTip="LOC_AMT_MC_UX_JOB_RANGE_TOOLTIP" >
+            <Box ID="MCJobRange3Mark" Anchor="C,B" Offset="0,1" Size="80,3" Color="255,211,91,255" ConsumeMouse="0" Hidden="1" />
+          </GridButton>
+        </Stack>
       </Container>
+
+      <Label ID="MCUXSettingsSummary" Anchor="L,B" Offset="24,88" Size="580,24" WrapWidth="580" Style="FontNormal14" Hidden="1" String="" />
 
       <Label ID="ResultText" Anchor="L,B" Offset="24,47" Size="870,22" WrapWidth="870" Style="FontNormal14" String="" />
       <Label ID="WarningText" Anchor="L,B" Offset="24,44" Size="870,28" WrapWidth="870" Style="FontNormal16" Color="255,56,48,255" Hidden="1" String="" />
 
-      <GridButton ID="UndoButton" Anchor="L,B" Offset="12,10" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_UNDO" />
+      <GridButton ID="UndoButton" Anchor="L,B" Offset="12,10" Size="180,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_UNDO" />
       <GridButton ID="OneClickButton" Anchor="R,B" Offset="320,10" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_HIGH_ADJACENCY_ANALYSIS" ToolTip="LOC_AMT_HIGH_ADJACENCY_ANALYSIS_TOOLTIP" />
       <GridButton ID="OkButton" Anchor="R,B" Offset="170,10" Size="150,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_OK" />
       <GridButton ID="CancelButton" Anchor="R,B" Offset="12,10" Size="150,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_CANCEL" />
-      <GridButton ID="MCClearSettingsButton" Anchor="L,B" Offset="12,10" Size="155,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_CLEAR_SETTINGS" ToolTip="清除当前城市的设置，保留本轮参与资格，不改动地图钉；取消参与请在上方清单取消勾选。" Hidden="1" />
+      <GridButton ID="MCClearSettingsButton" Anchor="L,B" Offset="12,10" Size="155,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_CLEAR_SETTINGS" ToolTip="清除当前城市的设置，保留本轮参与资格，不改动地图钉；取消参与请在上方清单取消勾选。" Hidden="1" />
       <GridButton ID="MCSaveSettingsButton" Anchor="R,B" Offset="292,10" Size="150,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_SAVE_SETTINGS" Hidden="1" />
       <GridButton ID="MCSolveButton" Anchor="R,B" Offset="142,10" Size="140,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_SOLVE" Hidden="1" />
-      <GridButton ID="MCCloseButton" Anchor="R,B" Offset="278,10" Size="120,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_CLOSE" Hidden="1" />
-      <GridButton ID="MCPrimaryActionButton" Anchor="R,B" Offset="12,10" Size="256,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_UI_SAVE_ALL_CONTINUE" Hidden="1" />
+      <GridButton ID="MCCloseButton" Anchor="R,B" Offset="278,10" Size="120,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_CLOSE" Hidden="1" />
+      <GridButton ID="MCPrimaryActionButton" Anchor="R,B" Offset="12,10" Size="256,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_SAVE_ALL_CONTINUE" Hidden="1" />
+      <GridButton ID="MCUXAdjustButton" Anchor="R,B" Offset="404,10" Size="160,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UXADJ_TITLE" Hidden="1" />
 
 
-      <Grid ID="MCAdvancedPanel" Anchor="R,T" Offset="24,202" Size="650,154" Style="WindowFrameTitle" Hidden="1" ConsumeMouse="1">
+      <Grid ID="MCAdvancedPanel" Anchor="R,T" Offset="24,201" Size="882,368" Style="WindowFrameTitle" Hidden="1" ConsumeMouse="1">
         <Label Anchor="L,T" Offset="18,12" Style="FontNormal16" FontStyle="Glow" String="LOC_AMT_MC_UI_ADVANCED_TITLE" />
-        <GridButton ID="MCAdvancedCloseButton" Anchor="R,T" Offset="12,8" Size="160,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_ADVANCED_CLOSE" />
+        <Grid Anchor="L,T" Offset="10,40" Size="862,318" Style="WindowFillHUD" ConsumeMouse="0" />
+<Grid Anchor="L,T" Offset="20,50" Size="416,220" Style="DecoFrame" ConsumeMouse="0" />
+<Box Anchor="L,T" Offset="20,50" Size="416,34" Color="4,30,52,185" ConsumeMouse="0" />
+<Box Anchor="L,T" Offset="20,50" Size="4,34" Color="245,196,99,255" ConsumeMouse="0" />
+<Grid Anchor="L,T" Offset="446,50" Size="416,220" Style="DecoFrame" ConsumeMouse="0" />
+<Box Anchor="L,T" Offset="446,50" Size="416,34" Color="4,30,52,185" ConsumeMouse="0" />
+<Box Anchor="L,T" Offset="446,50" Size="4,34" Color="245,196,99,255" ConsumeMouse="0" />
+<Box Anchor="L,T" Offset="20,276" Size="842,1" Color="121,169,183,165" ConsumeMouse="0" />
+<Label Anchor="L,T" Offset="36,56" Size="364,24" Color="255,224,158,255" Style="FontNormal18" String="LOC_AMT_MC_DESK_PREFER" />
+<Label Anchor="L,T" Offset="462,56" Size="364,24" Color="255,224,158,255" Style="FontNormal18" String="LOC_AMT_MC_DESK_OLD" />
+<Label Anchor="L,T" Offset="462,222" Size="370,42" WrapWidth="370" Style="FontNormal14" Color="205,219,228,255" String="LOC_AMT_MC_DESK_SAFE" />
+<Label Anchor="L,T" Offset="30,284" Size="260,24" Style="FontNormal14" Color="255,224,158,255" String="LOC_AMT_MC_DESK_SPEED" />
+      <GridButton ID="MCAdvancedCloseButton" Anchor="R,T" Offset="12,8" Size="160,30" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_ADVANCED_CLOSE" />
+        <GridButton ID="MCSearchDepthButton" Anchor="R,B" Offset="604,20" Size="250,36" Style="MainButton" FontStyle="Shadow" Hidden="1" String="LOC_AMT_MC_UX_SEARCH_FAST" ToolTip="LOC_AMT_MC_UX_SEARCH_HINT" />
       </Grid>
 
       <Label ID="YieldFocusLabel" Anchor="L,T" Offset="24,78" Style="FontNormal14" String="LOC_AMT_YIELD_FOCUS_LABEL" />
@@ -170,18 +235,21 @@
 
       <Box ID="MCScopeOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,205" Hidden="1" ConsumeMouse="1">
         <Grid ID="MCScopeFrame" Anchor="C,C" Size="790,405" Style="WindowFrameTitle" ConsumeMouse="1">
-          <Label ID="MCScopeTitle" Anchor="C,T" Offset="0,14" Style="WindowHeader" String="{LOC_AMT_MC_SCOPE_TITLE:upper}" />
-          <Label ID="MCScopeNotice" Anchor="L,T" Offset="28,52" Size="734,26" WrapWidth="734" Align="Center" Style="FontNormal16" FontStyle="Glow" Color="255,229,151,255" String="LOC_AMT_MC_SCOPE_NOTICE" />
-          <Grid ID="MCScopeIncludedPanel" Anchor="L,T" Offset="28,82" Size="350,260" Color="26,74,99,225">
-            <Label Anchor="L,T" Offset="16,10" Size="318,32" Style="FontNormal20" FontStyle="Glow" Color="154,221,170,255" String="LOC_AMT_MC_SCOPE_INCLUDED" />
-            <ScrollPanel ID="MCScopeIncludedScroll" Anchor="L,T" Offset="14,48" Size="322,198" Style="ScrollPanelWithRightBar">
-              <Label ID="MCScopeIncludedText" Anchor="L,T" Size="292,188" WrapWidth="292" Style="FontNormal16" String="" />
+          <Box ID="MCUXScopeSurface" Anchor="L,T" Offset="10,40" Size="770,354" Color="11,37,55,255" ConsumeMouse="0" />
+      <Label ID="MCScopeTitle" Anchor="C,T" Offset="0,14" Style="WindowHeader" String="{LOC_AMT_MC_SCOPE_TITLE:upper}" />
+          <Label ID="MCScopeNotice" Anchor="L,T" Offset="28,46" Size="734,42" WrapWidth="734" Align="Center" Style="FontNormal16" FontStyle="Glow" Color="255,229,151,255" String="LOC_AMT_MC_SCOPE_NOTICE" />
+          <Grid ID="MCScopeIncludedPanel" Anchor="L,T" Offset="24,90" Size="512,366" Color="26,74,99,225">
+            <Box Anchor="C,C" Size="parent,parent" Color="24,62,82,255" ConsumeMouse="0" />
+            <Label Anchor="L,T" Offset="16,10" Size="478,32" Style="FontNormal18" FontStyle="Glow" Color="154,221,170,255" ID="MCUXScopeHeading" String="LOC_AMT_MC_SCOPE_INCLUDED" />
+            <ScrollPanel ID="MCScopeIncludedScroll" Anchor="L,T" Offset="14,46" Size="484,304" Style="ScrollPanelWithRightBar">
+              <Label ID="MCScopeIncludedText" Anchor="L,T" Size="454,264" WrapWidth="454" Style="FontNormal16" String="" />
             </ScrollPanel>
           </Grid>
-          <Grid ID="MCScopeExcludedPanel" Anchor="R,T" Offset="28,82" Size="350,260" Color="67,58,55,225">
-            <Label Anchor="L,T" Offset="16,10" Size="318,32" Style="FontNormal20" FontStyle="Glow" Color="255,197,92,255" String="LOC_AMT_MC_SCOPE_EXCLUDED" />
-            <ScrollPanel ID="MCScopeExcludedScroll" Anchor="L,T" Offset="14,48" Size="322,198" Style="ScrollPanelWithRightBar">
-              <Label ID="MCScopeExcludedText" Anchor="L,T" Size="292,188" WrapWidth="292" Style="FontNormal16" String="" />
+          <Grid ID="MCScopeExcludedPanel" Anchor="R,T" Offset="24,90" Size="218,366" Color="67,58,55,225">
+            <Box Anchor="C,C" Size="parent,parent" Color="24,62,82,255" ConsumeMouse="0" />
+            <Label Anchor="L,T" Offset="16,10" Size="188,32" Style="FontNormal18" FontStyle="Glow" Color="255,197,92,255" String="LOC_AMT_MC_SCOPE_EXCLUDED" />
+            <ScrollPanel ID="MCScopeExcludedScroll" Anchor="L,T" Offset="14,46" Size="190,304" Style="ScrollPanelWithRightBar">
+              <Label ID="MCScopeExcludedText" Anchor="L,T" Size="160,264" WrapWidth="160" Style="FontNormal16" String="" />
             </ScrollPanel>
           </Grid>
           <ScrollPanel ID="MCScopeScroll" Anchor="L,T" Offset="28,105" Size="734,470" Style="ScrollPanelWithRightBar" Hidden="1">
@@ -209,31 +277,52 @@
       <Box ID="MCPlanningOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,185" Hidden="1" ConsumeMouse="1">
         <Grid Anchor="C,C" Size="600,370" Style="WindowFrameTitle">
           <Label Anchor="C,T" Offset="0,14" Style="WindowHeader" String="{LOC_AMT_MC_M3_SOLVING_TITLE:upper}" />
-          <Stack ID="MCPlanningStages" Anchor="L,T" Offset="48,54" StackGrowth="Down" Padding="8">
-            <Label ID="MCPlanningStage1" Size="504,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_PREPARE" />
-            <Label ID="MCPlanningStage2" Size="504,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_DISTRICTS" />
-            <Label ID="MCPlanningStage3" Size="504,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_IMPROVEMENTS" />
-            <Label ID="MCPlanningStage4" Size="504,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_VERIFY" />
+          <Grid Anchor="L,T" Offset="10,40" Size="580,320" Style="WindowFillHUD" ConsumeMouse="0" />
+          <Grid Anchor="C,T" Offset="0,53" Size="548,145" Style="DecoFrame" ConsumeMouse="0">
+            <Image Anchor="L,C" Offset="32,0" Size="50,50" IconSize="50" Icon="ICON_DISTRICT_CITY_CENTER" ConsumeMouse="0" />
+            <Box Anchor="L,C" Offset="108,0" Size="1,110" Color="121,169,183,175" ConsumeMouse="0" />
+          </Grid>
+      <Stack ID="MCPlanningStages" Anchor="L,T" Offset="158,68" StackGrowth="Down" Padding="8">
+            <Label ID="MCPlanningStage1" Size="394,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_PREPARE" />
+            <Label ID="MCPlanningStage2" Size="394,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_DISTRICTS" />
+            <Label ID="MCPlanningStage3" Size="394,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_IMPROVEMENTS" />
+            <Label ID="MCPlanningStage4" Size="394,24" Style="FontNormal16" String="LOC_AMT_MC_UI_STAGE_VERIFY" />
           </Stack>
-          <AlphaAnim Anchor="C,T" Offset="0,188" Size="554,44" Cycle="Bounce" Speed="1.2" AlphaStart="1" AlphaEnd="0.55">
+          <AlphaAnim Anchor="C,T" Offset="0,204" Size="554,44" Cycle="Bounce" Speed="1.2" AlphaStart="1" AlphaEnd="0.55">
             <Label ID="MCPlanningStatus" Anchor="C,C" Size="540,48" WrapWidth="540" Align="Center" Style="FontNormal18" String="LOC_AMT_CALCULATING_LONG" />
           </AlphaAnim>
-          <Label ID="MCPlanningTip" Anchor="C,T" Offset="0,240" Size="520,42" WrapWidth="520" Align="Center" Style="FontNormal14" Color="255,229,151,255" String="LOC_AMT_MC_UI_SOLVE_TIP" />
+          <Label ID="MCPlanningTip" Anchor="C,T" Offset="0,255" Size="520,42" WrapWidth="520" Align="Center" Style="FontNormal14" Color="255,229,151,255" String="LOC_AMT_MC_UI_SOLVE_TIP" />
           <Label ID="MCPlanningCaveat" Hidden="1" String="" />
-          <GridButton ID="MCPlanningCancelButton" Anchor="C,B" Offset="0,14" Size="160,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_UI_CANCEL" />
+          <GridButton ID="MCPlanningCancelButton" Anchor="L,B" Offset="26,17" Size="160,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UI_CANCEL" />
+          <GridButton ID="MCPlanningCollapseButton" Anchor="R,B" Offset="26,17" Size="150,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UX_JOB_COLLAPSE" ToolTip="LOC_AMT_MC_UX_JOB_COLLAPSE_TOOLTIP" />
         </Grid>
       </Box>
 
-      <Grid ID="MCSelectionEmpty" Anchor="C,T" Offset="0,292" Size="760,104" Color="26,74,99,220" Hidden="1">
-        <Label ID="MCSelectionEmptyText" Anchor="C,C" Size="712,72" WrapWidth="712" Align="Center" Style="FontNormal16" Color="255,255,255,255" String="" />
+      <Grid ID="MCSelectionEmpty" Anchor="C,T" Offset="0,292" Size="760,138" Color="26,74,99,220" Hidden="1">
+        <Grid Anchor="L,T" Size="parent,parent" Style="DecoFrame" ConsumeMouse="0" />
+        <Box Anchor="L,T" Offset="0,0" Size="4,138" Color="245,196,99,255" ConsumeMouse="0" />
+        <Label ID="MCSelectionEmptyText" Anchor="C,T" Offset="0,16" Size="712,64" WrapWidth="712" Align="Center" Style="FontNormal16" Color="255,255,255,255" String="" />
+        <Stack Anchor="C,B" Offset="0,16" StackGrowth="Right" Padding="12">
+          <GridButton ID="MCUXEmptyFillButton" Size="180,34" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_DESK_EMPTY_FILL" Hidden="1" />
+          <GridButton ID="MCUXEmptySiteButton" Size="160,34" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UXF_SITE_PICK" Hidden="1" />
+        </Stack>
       </Grid>
+      <Box ID="MCPurgeOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,205" Hidden="1" ConsumeMouse="1">
+        <Grid Anchor="C,C" Size="640,226" Style="WindowFrameTitle" ConsumeMouse="1">
+          <Label Anchor="C,T" Offset="0,14" Style="WindowHeader" String="LOC_AMT_MC_PURGE_TITLE" />
+          <Label ID="MCPurgeBody" Anchor="L,T" Offset="28,60" Size="584,98" WrapWidth="584" Align="Center" Style="FontNormal16" String="" />
+          <GridButton ID="MCPurgeConfirm" Anchor="L,B" Offset="18,18" Size="210,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_PURGE_TITLE" />
+          <GridButton ID="MCPurgeCancel" Anchor="R,B" Offset="18,18" Size="210,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_CANCEL" />
+        </Grid>
+      </Box>
       <Box ID="MCUnsavedOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,205" Hidden="1" ConsumeMouse="1">
         <Grid Anchor="C,C" Size="670,250" Style="WindowFrameTitle" ConsumeMouse="1">
           <Label Anchor="C,T" Offset="0,16" Style="WindowHeader" String="{LOC_AMT_MC_UNSAVED_TITLE:upper}" />
-          <Label ID="MCUnsavedMessage" Anchor="L,T" Offset="28,64" Size="614,108" WrapWidth="614" Align="Center" Style="FontNormal16" String="LOC_AMT_MC_UNSAVED_BODY" />
+          <Box ID="MCUXDraftSurface" Anchor="L,T" Offset="10,40" Size="650,144" Color="11,37,55,255" ConsumeMouse="0" />
+      <Label ID="MCUnsavedMessage" Anchor="L,T" Offset="28,62" Size="614,108" WrapWidth="614" Align="Center" Style="FontNormal16" String="LOC_AMT_MC_DESK_DRAFT" />
           <GridButton ID="MCUnsavedSaveButton" Anchor="L,B" Offset="18,18" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UNSAVED_SAVE" />
           <GridButton ID="MCUnsavedDiscardButton" Anchor="C,B" Offset="0,18" Size="180,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_UNSAVED_DISCARD" />
-          <GridButton ID="MCUnsavedCancelButton" Anchor="R,B" Offset="18,18" Size="180,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UNSAVED_CANCEL" />
+          <GridButton ID="MCUnsavedCancelButton" Anchor="R,B" Offset="18,18" Size="180,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UNSAVED_CANCEL" />
         </Grid>
       </Box>
     </Grid>
@@ -241,29 +330,35 @@
 
 
   <GridButton ID="MCSettingsRestoreButton" Anchor="R,C" Offset="12,0" Size="190,40" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_RESTORE_PANEL" ToolTip="LOC_AMT_MC_UI_RESTORE_PANEL_TOOLTIP" Hidden="1" />
+  <GridButton ID="MCUXPreviewRestoreButton" Anchor="R,C" Offset="12,0" Size="150,40" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_DESK_PREVIEW_BACK" Hidden="1" />
+  <GridButton ID="MCJobRestoreChip" Anchor="R,B" Offset="12,56" Size="250,34" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UX_JOB_CHIP_RUNNING" ToolTip="LOC_AMT_MC_UX_JOB_CHIP_RUNNING_TOOLTIP" Hidden="1" />
 
 
-  <Box ID="MCPlanPreviewOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,35" Hidden="1" ConsumeMouse="0">
-    <Grid ID="MCPlanPreviewFrame" Anchor="R,C" Offset="18,0" Size="420,430" Style="WindowFrameTitle" ConsumeMouse="1">
+  <Box ID="MCPlanPreviewOverlay" Anchor="C,C" Size="parent,parent" Color="0,0,0,0" Hidden="1" ConsumeMouse="0">
+    <Grid ID="MCPlanPreviewFrame" Anchor="R,C" Offset="18,0" Size="420,342" Style="WindowFrameTitle" ConsumeMouse="1">
+      <Box ID="MCUXPreviewSurface" Anchor="L,T" Offset="10,40" Size="400,292" Color="11,37,55,255" ConsumeMouse="0" />
       <Label ID="MCPlanPreviewTitle" Anchor="C,T" Offset="0,14" Style="WindowHeader" String="{LOC_AMT_MC_UI_COMPARE_TITLE:upper}" />
-      <Label Anchor="L,T" Offset="22,52" Size="376,42" WrapWidth="376" Align="Center" Style="FontNormal14" Color="255,229,151,255" String="LOC_AMT_MC_UI_COMPARE_HINT" />
-      <Stack ID="MCPlanCards" Anchor="L,T" Offset="22,100" StackGrowth="Down" Padding="7">
-        <GridButton ID="MCPlanCard1" Size="376,42" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
-        <GridButton ID="MCPlanCard2" Size="376,42" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
-        <GridButton ID="MCPlanCard3" Size="376,42" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
+      <GridButton ID="MCUXPreviewHideButton" Anchor="R,T" Offset="12,9" Size="82,26" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_DESK_PREVIEW_MAP" />
+      <Label ID="MCUXPreviewScope" Anchor="L,T" Offset="22,46" Size="376,22" Align="Center" Style="FontNormal14" Color="255,229,151,255" String="" />
+      <Stack ID="MCPlanCards" Anchor="L,T" Offset="22,73" StackGrowth="Down" Padding="5">
+        <GridButton ID="MCPlanCard1" Size="376,52" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
+        <GridButton ID="MCPlanCard2" Size="376,52" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
+        <GridButton ID="MCPlanCard3" Size="376,52" Style="MainButton" FontStyle="Shadow" String="" Hidden="1" />
       </Stack>
-      <Label ID="MCPlanIssueTitle" Anchor="L,T" Offset="22,252" Size="376,24" Style="FontNormal16" FontStyle="Glow" String="LOC_AMT_MC_UI_ISSUES_TITLE" />
-      <ScrollPanel ID="MCPlanIssueScroll" Anchor="L,T" Offset="22,278" Size="376,92" Style="ScrollPanelWithRightBar">
+      <GridButton ID="MCUXPreviewDetailsButton" Anchor="C,T" Offset="0,247" Size="370,34" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_UXC_SHOW_DETAILS" />
+      <Label ID="MCPlanIssueTitle" Anchor="L,T" Offset="22,287" Hidden="1" Size="376,24" Style="FontNormal16" FontStyle="Glow" String="LOC_AMT_MC_UXR_REPORT_TITLE" />
+      <ScrollPanel ID="MCPlanIssueScroll" Anchor="L,T" Offset="22,311" Size="376,286" Hidden="1" Style="ScrollPanelWithRightBar">
         <Label ID="MCPlanIssueText" Anchor="L,T" Size="344,0" WrapWidth="344" Style="FontNormal14" String="" />
       </ScrollPanel>
-      <Grid ID="MCPlanManualRiskPanel" Anchor="L,T" Offset="22,252" Size="376,118" Color="98,54,46,235" Hidden="1">
+      <Grid ID="MCPlanManualRiskPanel" Anchor="L,T" Offset="22,287" Size="376,118" Color="72,30,28,240" Hidden="1">
 
-        <Label ID="MCPlanManualRiskText" Anchor="L,T" Offset="12,10" Size="352,48" WrapWidth="352" Style="FontNormal14" Color="255,197,92,255" String="" />
+        <Box Anchor="L,T" Offset="0,0" Size="4,118" Color="255,112,82,255" ConsumeMouse="0" />
+      <Label ID="MCPlanManualRiskText" Anchor="L,T" Offset="12,10" Size="352,48" WrapWidth="352" Style="FontNormal14" Color="255,197,92,255" String="" />
         <CheckBox ID="MCPlanManualConfirmCheck" Anchor="L,T" Offset="12,70" Size="348,32" Style="MainCheckBox" ColorSet="Beige_Black" BoxOnLeft="1" String="LOC_AMT_MC_UI_MANUAL_CONFIRM" ButtonSize="20,20" CheckSize="20,20" />
       </Grid>
       <GridButton ID="MCPlanPreviewBackButton" Anchor="L,B" Offset="16,14" Size="116,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_BACK_SETTINGS" />
-      <GridButton ID="MCPlanPreviewCloseButton" Anchor="C,B" Offset="0,14" Size="96,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_CLOSE" />
-      <GridButton ID="MCPlanPreviewApplyButton" Anchor="R,B" Offset="16,14" Size="150,36" Style="ButtonRed" FontStyle="Shadow" String="LOC_AMT_MC_UI_APPLY_SELECTED" />
+      <GridButton ID="MCPlanPreviewCloseButton" Anchor="C,B" Offset="0,14" Size="96,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_CLOSE" />
+      <GridButton ID="MCPlanPreviewApplyButton" Anchor="R,B" Offset="16,14" Size="150,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_UI_APPLY_SELECTED" />
     </Grid>
   </Box>
 
@@ -287,12 +382,23 @@
 
 
   <Box ID="ModeChooserBlocker" Anchor="C,C" Size="parent,parent" Color="0,0,0,140" Hidden="1" ConsumeMouse="1">
-    <Grid Anchor="C,C" Size="620,360" Style="WindowFrameTitle" ConsumeMouse="1">
+    <Grid Anchor="C,C" Size="620,300" Style="WindowFrameTitle" ConsumeMouse="1">
       <Label Anchor="C,T" Offset="0,14" Style="WindowHeader" String="{LOC_AMT_MC_MODE_TITLE:upper}" />
-      <GridButton ID="ModeSingleButton" Anchor="C,T" Offset="0,62" Size="400,42" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_MODE_SINGLE" />
-      <GridButton ID="ModeMultiButton" Anchor="C,T" Offset="0,158" Size="400,42" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_MODE_MULTI" />
-      <Label ID="ModeUnavailableLabel" Anchor="C,T" Offset="0,222" Size="564,82" WrapWidth="564" Align="Center" Style="FontNormal14" Color="255,197,92,255" Hidden="1" String="LOC_AMT_MC_MODE_UNAVAILABLE" />
-      <GridButton ID="ModeBackButton" Anchor="C,B" Offset="0,14" Size="160,36" Style="MainButton" FontStyle="Shadow" String="LOC_AMT_MC_MODE_BACK" />
+      <Grid Anchor="L,T" Offset="10,40" Size="600,250" Style="WindowFillHUD" ConsumeMouse="0" />
+<Grid Anchor="L,T" Offset="24,53" Size="282,131" Style="DecoFrame" ConsumeMouse="0">
+  <Image Anchor="C,T" Offset="0,5" Size="50,50" IconSize="50" Icon="ICON_DISTRICT_CITY_CENTER" ConsumeMouse="0" />
+  <Label Anchor="C,B" Offset="0,10" Style="FontNormal14" String="LOC_AMT_MC_DESK_SINGLE" />
+</Grid>
+<Grid Anchor="R,T" Offset="24,53" Size="282,131" Style="DecoFrame" ConsumeMouse="0">
+  <Image Anchor="C,T" Offset="-39,13" Size="38,38" IconSize="38" Icon="ICON_DISTRICT_CITY_CENTER" ConsumeMouse="0" />
+  <Image Anchor="C,T" Offset="39,13" Size="38,38" IconSize="38" Icon="ICON_DISTRICT_CITY_CENTER" ConsumeMouse="0" />
+  <Image Anchor="C,T" Offset="0,5" Size="50,50" IconSize="50" Icon="ICON_DISTRICT_CITY_CENTER" ConsumeMouse="0" />
+  <Label Anchor="C,B" Offset="0,10" Style="FontNormal14" String="LOC_AMT_MC_DESK_MULTI" />
+</Grid>
+      <GridButton ID="ModeSingleButton" Anchor="L,T" Offset="36,108" Size="260,40" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_MODE_SINGLE" />
+      <GridButton ID="ModeMultiButton" Anchor="R,T" Offset="36,108" Size="260,40" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_MODE_MULTI" />
+      <Label ID="ModeUnavailableLabel" Anchor="C,T" Offset="0,185" Size="556,52" WrapWidth="564" Align="Center" Style="FontNormal14" Color="255,197,92,255" Hidden="1" String="LOC_AMT_MC_MODE_UNAVAILABLE" />
+      <GridButton ID="ModeBackButton" Anchor="C,B" Offset="0,14" Size="160,36" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_MC_MODE_BACK" />
     </Grid>
   </Box>
 
@@ -339,6 +445,11 @@
     </Container>
   </Instance>
 
+  <Instance Name="MCUXResourceEntry">
+    <Container ID="Top" Size="38,38">
+      <Image ID="ResourceIcon" Anchor="C,C" Size="38,38" IconSize="38" />
+    </Container>
+  </Instance>
   <Instance Name="PlannerIconEntry">
     <Container ID="Top" Size="43,43">
       <GridButton ID="IconButton" Anchor="C,C" Size="40,40" Style="ButtonControl">
@@ -355,15 +466,50 @@
     </Container>
   </Instance>
 
+  <Instance Name="MCUXPaletteEntry">
+    <Container ID="Top" Size="43,43">
+      <GridButton ID="IconButton" Anchor="C,C" Size="40,40" Style="ButtonControl">
+        <Image ID="Icon" Anchor="C,C" Size="34,34" />
+        <Label ID="CatalogFallback" Anchor="C,C" Style="FontNormal12" Color="245,222,168,255" Hidden="1" />
+      <Box ID="SelectedOverlay" Anchor="C,C" Size="38,38" Color="40,175,255,95" Hidden="1" />
+        <Container ID="SelectedMark" Anchor="R,B" Offset="0,0" Size="20,17" Hidden="1" ConsumeMouse="0">
+          <Box Anchor="C,C" Size="20,17" Color="7,26,47,235" ConsumeMouse="0" />
+          <Image Anchor="C,C" Size="14,11" Texture="Controls_Checkmark" Color="255,229,143,255" ConsumeMouse="0" />
+        </Container>
+        <Grid ID="CatalogBorder" Anchor="C,C" Size="52,52" Style="ButtonSelectionFrame" Hidden="1" ConsumeMouse="0" />
+      <Drag ID="IconDrag" Anchor="C,C" Size="40,40" Buttons="L" SnapBackSpeed="0" DragThreshold="8" Hidden="1" />
+      </GridButton>
+      <Grid ID="EraGroup" Anchor="L,C" Size="575,34" Hidden="1">
+        <Box Anchor="C,C" Size="parent,parent" Color="15,48,72,160" />
+        <Label ID="EraLabel" Anchor="L,C" Offset="12,0" Size="365,30" Style="FontNormal16" />
+        <GridButton ID="EraSelectButton" Anchor="R,C" Offset="4,0" Size="180,30" Style="ButtonControl" FontStyle="Shadow" />
+      </Grid>
+    </Container>
+  </Instance>
+
   <Instance Name="PriorityEntry">
     <Container ID="Top" Size="240,56">
+      <GridButton ID="MoveUp" Anchor="L,T" Offset="1,2" Size="30,25" Style="ButtonControl" Hidden="1" ToolTip="LOC_AMT_MC_EDIT_UP">
+        <Image Anchor="C,C" Size="17,17" Texture="Controls_ScrollbarUp" ConsumeMouse="0" />
+      </GridButton>
+      <GridButton ID="MoveDown" Anchor="L,T" Offset="1,29" Size="30,25" Style="ButtonControl" Hidden="1" ToolTip="LOC_AMT_MC_EDIT_DOWN">
+        <Image Anchor="C,C" Size="17,17" Texture="Controls_ScrollbarDown" ConsumeMouse="0" />
+      </GridButton>
       <Label ID="OrderIndex" Anchor="L,C" Offset="3,0" Size="28,28" Style="FontNormal18" />
-      <Grid ID="SlotFrame" Anchor="R,C" Offset="2,0" Size="204,52" Style="Grid9MainButton">
+      <Grid ID="SlotFrame" Anchor="R,C" Offset="2,0" Size="204,52" Style="Grid9ProductionButton">
         <Image ID="SlotIcon" Anchor="L,C" Offset="8,0" Size="38,38" Hidden="1" />
         <Label ID="SlotName" Anchor="L,C" Offset="52,0" Size="112,42" WrapWidth="112" Style="FontNormal14" />
         <Box ID="DropHighlight" Anchor="C,C" Size="200,48" Color="40,175,255,110" Hidden="1" />
         <Drag ID="SlotDrag" Anchor="C,C" Size="204,52" Buttons="L" SnapBackSpeed="0" DragThreshold="8" />
-        <GridButton ID="ClearSlotButton" Anchor="R,C" Offset="5,0" Size="30,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_CLEAR" />
+        <GridButton ID="ClearSlotButton" Anchor="R,C" Offset="5,0" Size="30,30" Style="ButtonControl" FontStyle="Shadow" String="LOC_AMT_SLOT_CLEAR">
+          <Image ID="ClearSlotIcon" Anchor="C,C" Size="24,24" Texture="Controls_CloseButtonSmall" Hidden="1" />
+        </GridButton>
+        <GridButton ID="LocationButton" Anchor="R,C" Offset="36,0" Size="28,28" Style="ButtonControl" FontStyle="Shadow" Hidden="1" String="">
+          <Box ID="LocationChosenMark" Anchor="C,C" Size="26,26" Color="255,221,92,75" Hidden="1" />
+          <Image ID="LocationIcon" Anchor="C,C" Size="24,24" Texture="MiniMap_MapPins" />
+        </GridButton>
+        <Box ID="DiscountBadge" Anchor="L,C" Offset="2,0" Size="4,38" Color="255,207,107,255" Hidden="1" />
+        <Box ID="DiscountUnknownBadge" Anchor="L,C" Offset="2,0" Size="4,38" Color="145,168,184,180" Hidden="1" />
       </Grid>
     </Container>
   </Instance>
@@ -398,7 +544,7 @@
           </Image>
           <Image ID="SubjectIcon" Anchor="C,T" Offset="0,9" Size="32,32" />
           <Image Texture="Controls_DropShadow4" Color="0,0,0,175" Size="auto,20" Anchor="C,T" AnchorSide="I,O" StretchMode="Fill" AutoSizePadding="12,6" Offset="0,-8">
-            <Label Anchor="C,C" String="LOC_AMT_PREVIEW_BADGE" Style="FontNormal12" FontStyle="Glow" ColorSet="BodyTextBright" />
+            <Label ID="PreviewBadge" Anchor="C,C" String="LOC_AMT_PREVIEW_BADGE" Style="FontNormal12" FontStyle="Glow" ColorSet="BodyTextBright" />
           </Image>
           <Grid ID="YieldContainer" Style="YieldBacking" Size="auto,24" Anchor="C,B" Color="0,0,0,180" Offset="1,-17">
             <Label ID="YieldText" Anchor="C,C" Style="YieldBonusText" />
@@ -408,4 +554,38 @@
     </WorldAnchor>
   </Instance>
 
+<Container ID="MCUXPlacementWorldIcons" Anchor="L,T" Size="parent,parent" />
+<Grid ID="MCUXPlacementPanel" Anchor="R,C" Offset="18,0" Size="400,300" Style="WindowFrameTitle" Hidden="1" ConsumeMouse="1">
+  <Box ID="MCUXPlacementSurface" Anchor="L,T" Offset="10,40" Size="380,250" Color="11,37,55,255" ConsumeMouse="0" />
+  <Box Anchor="L,B" Offset="20,98" Size="360,1" Color="121,169,183,150" ConsumeMouse="0" />
+  <Label Anchor="C,T" Offset="0,14" Style="WindowHeader" String="LOC_AMT_MC_UX_PLACEMENT_TITLE" />
+  <Label ID="MCUXPlacementDetail" Anchor="L,T" Offset="20,52" Size="360,96" WrapWidth="360" Style="FontNormal14" String="" />
+  <Label Anchor="L,B" Offset="20,104" Size="360,44" WrapWidth="360" Style="FontNormal12" String="LOC_AMT_MC_UX_PLACEMENT_MAP_HINT" />
+  <GridButton ID="MCUXPlacementAuto" Anchor="C,B" Offset="0,58" Size="360,32" Style="MainButton" String="LOC_AMT_MC_UX_PLACEMENT_RESTORE_AUTO" />
+  <GridButton ID="MCUXPlacementCancel" Anchor="L,B" Offset="18,16" Size="150,34" Style="ButtonRed" String="LOC_AMT_CANCEL" />
+</Grid>
+<Instance Name="MCUXLocationCandidate">
+  <!-- The full tile must remain clickable when its yield label is hidden. -->
+  <WorldAnchor ID="Anchor">
+    <Button ID="SelectButton" Anchor="C,C" Size="72,72" NoDefaultSound="1">
+      <Container Anchor="C,B" Offset="0,36" Size="50,50">
+        <Grid ID="YieldContainer" Style="YieldBacking" Size="auto,24" Anchor="C,B" Color="0,0,0,180" Offset="1,-17">
+          <Label ID="YieldText" Anchor="C,C" Style="YieldBonusText" />
+        </Grid>
+        <Box ID="SelectedGlow" Anchor="C,C" Size="46,46" Color="255,221,92,110" Hidden="1" />
+      </Container>
+    </Button>
+  </WorldAnchor>
+</Instance>
+
+<Container ID="MCUXSitePicker" Anchor="L,T" Size="parent,parent" Hidden="1">
+  <Button ID="MCUXSiteSurface" Anchor="L,T" Size="parent,parent" ConsumeMouse="1" Hidden="1" />
+  <Grid ID="MCUXSiteBar" Anchor="C,T" Offset="0,60" Size="658,62" Style="WindowFillHUD" ConsumeMouse="1">
+    <Grid Anchor="L,T" Size="parent,parent" Style="DecoFrame" ConsumeMouse="0" />
+    <Box Anchor="L,T" Offset="0,0" Size="4,62" Color="245,196,99,255" ConsumeMouse="0" />
+    <Icon Anchor="L,C" Offset="14,0" Size="38,38" Icon="ICON_DISTRICT_CITY_CENTER" />
+    <Label ID="MCUXSiteHint" Anchor="L,C" Offset="60,0" Size="462,48" WrapWidth="462" Style="FontNormal14" />
+    <GridButton ID="MCUXSiteCancel" Anchor="R,C" Offset="12,0" Size="104,32" Style="ButtonRed" String="LOC_AMT_CANCEL" />
+  </Grid>
+</Container>
 </Context>
